@@ -1,0 +1,170 @@
+name: "Publish Islet release"
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (for example 0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PROJECT_NAME: boringNotch
+  APP_NAME: Islet
+  XCODE_VERSION: "26.6"
+
+jobs:
+  release:
+    name: Build, sign appcast and publish
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ github.event.inputs.version || github.ref_name }}
+      IS_PRERELEASE: ${{ contains(github.ref_name, '-') && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          XCODE_PATH="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [[ ! -d "$XCODE_PATH" ]]; then
+            echo "Xcode ${XCODE_VERSION} not found; using the runner default"
+          else
+            sudo xcode-select -s "$XCODE_PATH"
+          fi
+          xcodebuild -version
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project "$PROJECT_NAME.xcodeproj"
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project "$PROJECT_NAME.xcodeproj" \
+            -scheme "$PROJECT_NAME" \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+
+      - name: Create DMG
+        run: |
+          set -euo pipefail
+          VENV_DIR="$RUNNER_TEMP/venv"
+          python3 -m venv "$VENV_DIR"
+          source "$VENV_DIR/bin/activate"
+          python3 -m pip install --upgrade pip setuptools wheel
+          python3 -m pip install --require-hashes -r Configuration/dmg/requirements.txt
+          chmod +x Configuration/dmg/create_dmg.sh
+          mkdir -p Release
+          ./Configuration/dmg/create_dmg.sh \
+            "build/Build/Products/Release/$APP_NAME.app" \
+            "Release/$APP_NAME.dmg" \
+            "$APP_NAME $VERSION"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ env.VERSION }}
+        run: |
+          set -euo pipefail
+          NOTES="Islet（小岛）${TAG}
+
+          基于 boring.notch 二次开发的中文刘海效率工具。
+
+          ### 安装
+          下载 DMG 后将 Islet 拖入「应用程序」文件夹。首次打开如遇 Gatekeeper 拦截：
+          系统设置 → 隐私与安全性 → 仍要打开。"
+
+          FLAGS=(--title "Islet ${TAG}" --notes "$NOTES")
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            FLAGS+=(--prerelease)
+          fi
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Release/$APP_NAME.dmg" --clobber
+          else
+            gh release create "$TAG" "Release/$APP_NAME.dmg" "${FLAGS[@]}"
+          fi
+
+      - name: Generate signed appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ env.VERSION }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SPARKLE_PRIVATE_KEY:-}" ]]; then
+            echo "::warning::SPARKLE_PRIVATE_KEY 未配置，跳过 appcast 生成（自动更新不可用）"
+            exit 0
+          fi
+
+          # 取出与工程中 pin 的 Sparkle 版本一致的 generate_appcast
+          SPARKLE_VERSION=$(python3 - "$PROJECT_NAME.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          pin = next((p for p in data.get("pins", []) if p.get("identity") == "sparkle"), None)
+          print(pin["state"]["version"] if pin else "")
+          PY
+          )
+          [[ -n "$SPARKLE_VERSION" ]] || { echo "::error::找不到 Sparkle pin"; exit 1; }
+
+          curl -sSL --fail --retry 3 -o "$RUNNER_TEMP/sparkle.tar.xz" \
+            "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
+          mkdir -p "$RUNNER_TEMP/sparkle"
+          tar -xJf "$RUNNER_TEMP/sparkle.tar.xz" -C "$RUNNER_TEMP/sparkle" ./bin/generate_appcast
+          chmod +x "$RUNNER_TEMP/sparkle/bin/generate_appcast"
+
+          printf '%s' "$SPARKLE_PRIVATE_KEY" > "$RUNNER_TEMP/sparkle_private_key.pem"
+
+          APPCAST_ARGS=()
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            APPCAST_ARGS+=(--channel beta)
+          fi
+
+          "$RUNNER_TEMP/sparkle/bin/generate_appcast" \
+            --ed-key-file "$RUNNER_TEMP/sparkle_private_key.pem" \
+            --link "https://github.com/${GITHUB_REPOSITORY}/releases" \
+            --download-url-prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/" \
+            "${APPCAST_ARGS[@]}" \
+            -o "$RUNNER_TEMP/appcast.xml" \
+            "Release/$APP_NAME.dmg"
+
+          cp "$RUNNER_TEMP/appcast.xml" updater/appcast.xml
+
+          # 把 appcast 提交回 main，让 Sparkle 能拉到
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add updater/appcast.xml
+          if git diff --cached --quiet; then
+            echo "appcast 无变化，跳过提交"
+          else
+            git commit -m "Update appcast for ${TAG}"
+            git push origin HEAD:main
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "✅ Islet ${TAG} 发布完成"
+            echo "📦 DMG: ${APP_NAME}.dmg"
+            echo "🔄 自动更新 appcast 已更新"
+          } >> "$GITHUB_STEP_SUMMARY"

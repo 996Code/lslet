@@ -12,9 +12,9 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://TheBoredTeam.github.io/boring.notch/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/OWNER/islet/main/updater/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>B1Y47t8C/v8ImurYA+9arEsuCrpxwJSviekiflMElbI=</string>
+	<string>40KW88BNM+JHRZPxZ5uHCwk7fXNzhHBtS/vmhvpoisw=</string>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict/>
