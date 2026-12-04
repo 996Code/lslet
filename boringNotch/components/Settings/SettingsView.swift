@@ -39,6 +39,18 @@ struct SettingsView: View {
                 NavigationLink(value: "Lyrics") {
                     Label("Lyrics", systemImage: "quote.bubble")
                 }
+                NavigationLink(value: "Weather") {
+                    Label("Weather", systemImage: "cloud.sun.fill")
+                }
+                NavigationLink(value: "Pomodoro") {
+                    Label("Pomodoro", systemImage: "timer")
+                }
+                NavigationLink(value: "Todo") {
+                    Label("To-do", systemImage: "checklist")
+                }
+                NavigationLink(value: "Health") {
+                    Label("Health reminders", systemImage: "heart.text.square")
+                }
                 NavigationLink(value: "Calendar") {
                     Label("Calendar", systemImage: "calendar")
                 }
@@ -82,6 +94,14 @@ struct SettingsView: View {
                     Media()
                 case "Lyrics":
                     LyricsSettings()
+                case "Weather":
+                    WeatherSettings()
+                case "Pomodoro":
+                    PomodoroSettings()
+                case "Todo":
+                    TodoSettings()
+                case "Health":
+                    HealthReminderSettings()
                 case "Calendar":
                     CalendarSettings()
                 case "HUD":

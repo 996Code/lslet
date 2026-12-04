@@ -201,6 +201,16 @@
         }
       }
     },
+    "—" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "—",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "'Now Playing' was the only option on previous versions and works with all media apps." : {
       "localizations" : {
         "ar" : {
@@ -697,6 +707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@"
+          }
+        }
+      }
+    },
+    "%@ pending" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "%@ 项未完成",
+            "state" : "translated"
           }
         }
       }
@@ -1297,6 +1317,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "• 新功能"
+          }
+        }
+      }
+    },
+    "1" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "1",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "1 hour" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "1 小时",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "3" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "3",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "3 hours" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "3 小时",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "5" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "5",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "7" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "7",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "15 minutes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "15 分钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "30 minutes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "30 分钟",
+            "state" : "translated"
           }
         }
       }
@@ -3642,6 +3742,36 @@
         }
       }
     },
+    "Bedtime" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "入睡时间",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Bedtime reminder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "入睡提醒",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Behaviour" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "行为",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Beta" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5082,6 +5212,26 @@
         }
       }
     },
+    "City" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "城市",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Clear completed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "清除已完成",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Clear slot" : {
       "localizations" : {
         "ar" : {
@@ -5782,6 +5932,16 @@
         }
       }
     },
+    "Completed today" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "今日完成",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Connects directly to the Apple Music app." : {
       "localizations" : {
         "zh-Hans" : {
@@ -5797,6 +5957,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "直接连接 Spotify 应用。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Consider going to bed soon. Good night!" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "早点休息，晚安。",
             "state" : "translated"
           }
         }
@@ -6098,6 +6268,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "圆角缩放"
+          }
+        }
+      }
+    },
+    "Current location" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "当前位置",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Current temperature" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "当前温度",
+            "state" : "translated"
           }
         }
       }
@@ -7756,6 +7946,16 @@
         }
       }
     },
+    "Drink water" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "喝水",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Drop files here" : {
       "localizations" : {
         "ar" : {
@@ -7852,6 +8052,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拖放文件到此处"
+          }
+        }
+      }
+    },
+    "Durations" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "时长",
+            "state" : "translated"
           }
         }
       }
@@ -8817,6 +9027,16 @@
         }
       }
     },
+    "Enable to-do list" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "启用待办清单",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Enable window shadow" : {
       "localizations" : {
         "ar" : {
@@ -9428,6 +9648,26 @@
         }
       }
     },
+    "Feels like %@°" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "体感 %@°",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Feels like %lld°" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "体感 %lld°",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Files dropped on the shelf will be shared via this service" : {
       "localizations" : {
         "ar" : {
@@ -9624,6 +9864,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "专注",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Focus duration" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "专注时长",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Focus session finished. Time for a break." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "专注结束，休息一下吧。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Forecast days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "预报天数",
+            "state" : "translated"
           }
         }
       }
@@ -10424,6 +10704,26 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "渐变"
+          }
+        }
+      }
+    },
+    "Health reminder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "健康提醒",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Health reminders" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "健康提醒",
+            "state" : "translated"
           }
         }
       }
@@ -11628,6 +11928,16 @@
         }
       }
     },
+    "Idle" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "空闲",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "In progress" : {
       "localizations" : {
         "ar" : {
@@ -11999,6 +12309,26 @@
         }
       }
     },
+    "Items" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "条目",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Items are stored locally on this Mac and never leave your device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "待办事项仅保存在本机，不会上传。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Karaoke" : {
       "localizations" : {
         "zh-Hans" : {
@@ -12129,11 +12459,61 @@
         }
       }
     },
+    "Loading weather…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "正在加载天气…",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Local music files" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "本地音乐文件",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Location" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "位置",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Long break" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "长休息",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Long break after" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "长休息间隔",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Long break finished. Back to work." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "长休息结束，回到工作。",
             "state" : "translated"
           }
         }
@@ -15230,6 +15610,16 @@
         }
       }
     },
+    "No items yet. Add them from the notch panel." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "还没有条目，可以在刘海面板中添加。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "No lyrics found" : {
       "localizations" : {
         "zh-Hans" : {
@@ -15736,6 +16126,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刘海尺寸"
+          }
+        }
+      }
+    },
+    "Nothing to do. Add your first item above." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "暂无待办，在上方添加第一条吧。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "通知",
+            "state" : "translated"
           }
         }
       }
@@ -16390,6 +16800,16 @@
         }
       }
     },
+    "Pause" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "暂停",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Percentage" : {
       "localizations" : {
         "zh-Hans" : {
@@ -16500,6 +16920,26 @@
         }
       }
     },
+    "Play a sound" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "播放提示音",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Play a sound when a phase ends" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "阶段结束时播放提示音",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Player tinting" : {
       "localizations" : {
         "zh-Hans" : {
@@ -16606,6 +17046,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已接通电源"
+          }
+        }
+      }
+    },
+    "Point this at a mirror if the default endpoint is unreachable." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "默认地址无法访问时，可以把它指向镜像站。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Pomodoro" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "番茄钟",
+            "state" : "translated"
           }
         }
       }
@@ -17230,11 +17690,51 @@
         }
       }
     },
+    "QWeather API key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "和风天气 API Key",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Refetch lyrics" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "重新获取歌词",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "刷新",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Refresh interval" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "刷新间隔",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Refresh now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "立即刷新",
             "state" : "translated"
           }
         }
@@ -17540,6 +18040,16 @@
         }
       }
     },
+    "Reminder time" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "提醒时间",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Reminders" : {
       "localizations" : {
         "ar" : {
@@ -17636,6 +18146,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒事项"
+          }
+        }
+      }
+    },
+    "Reminders are delivered as local notifications; you can verify them in System Settings → Notifications → Islet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "提醒以本地通知发送，可在「系统设置 → 通知 → Islet」中查看。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Reminds you to move around after sitting for a while." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐一段时间后提醒你起身活动。",
+            "state" : "translated"
           }
         }
       }
@@ -18050,6 +18580,16 @@
         }
       }
     },
+    "Reset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "重置",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Reset offset" : {
       "localizations" : {
         "zh-Hans" : {
@@ -18156,6 +18696,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复默认设置"
+          }
+        }
+      }
+    },
+    "Reset today's count" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "重置今日统计",
+            "state" : "translated"
           }
         }
       }
@@ -18682,6 +19232,26 @@
         }
       }
     },
+    "Send a test notification" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "发送测试通知",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Sends a gentle reminder at the set time every day." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "每天在设定时间发送一条温和的提醒。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "ar" : {
@@ -18878,6 +19448,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "置物架"
+          }
+        }
+      }
+    },
+    "Short break" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "短休息",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Short break finished. Back to work." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "短休息结束，回到工作。",
+            "state" : "translated"
           }
         }
       }
@@ -20102,6 +20692,16 @@
         }
       }
     },
+    "Show pomodoro timer in the notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在刘海中显示番茄钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Show power status icons" : {
       "localizations" : {
         "ar" : {
@@ -20502,11 +21102,41 @@
         }
       }
     },
+    "Show the next item in the notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在刘海中显示下一条待办",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Show weather in the notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在刘海中显示天气",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Single line" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "单行",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "跳过",
             "state" : "translated"
           }
         }
@@ -20912,6 +21542,16 @@
         }
       }
     },
+    "Source" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "数据来源",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Sources" : {
       "localizations" : {
         "zh-Hans" : {
@@ -21142,11 +21782,61 @@
         }
       }
     },
+    "Stand up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐起身",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "开始",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Start breaks automatically" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "自动开始休息",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Statistics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "统计",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "状态",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "停止",
             "state" : "translated"
           }
         }
@@ -21249,6 +21939,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已停止"
+          }
+        }
+      }
+    },
+    "Stretch reminder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐提醒",
+            "state" : "translated"
           }
         }
       }
@@ -21554,6 +22254,56 @@
         }
       }
     },
+    "Take a sip of water and stretch a little." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "喝口水，顺便活动一下。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The forecast is cached locally; the app only contacts the weather service when the cache expires." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "天气预报会缓存在本地，只有缓存过期时才会访问天气服务。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The timer keeps running while Islet is in the background, and the countdown follows the system clock so it never drifts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "Islet 在后台时计时依然继续，倒计时以系统时钟为准，不会累积误差。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "This is what the reminder looks like." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "这就是提醒的样子。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Time to drink water" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "该喝水了",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Time to Full Charge: %lld min" : {
       "localizations" : {
         "ar" : {
@@ -21650,6 +22400,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "充满所需时间：%lld 分钟"
+          }
+        }
+      }
+    },
+    "Time to stand up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "该站起来活动了",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Time to wind down" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "该准备休息了",
+            "state" : "translated"
           }
         }
       }
@@ -21760,6 +22530,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用强调色着色进度条"
+          }
+        }
+      }
+    },
+    "To-do" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "待办",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "To-do items are stored locally on this Mac and never leave your device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "待办事项仅保存在本机，不会上传。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "今天",
+            "state" : "translated"
           }
         }
       }
@@ -22665,6 +23465,16 @@
         }
       }
     },
+    "Use QWeather" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "使用和风天气",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Use your macOS system accent color" : {
       "localizations" : {
         "ar" : {
@@ -22761,6 +23571,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用你的 macOS 系统强调色"
+          }
+        }
+      }
+    },
+    "Uses Open-Meteo by default, which is free and needs no API key. Add a QWeather key for more accurate data in China." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "默认使用 Open-Meteo，完全免费且无需 API Key。填写和风天气 Key 可获得更精准的国内数据。",
+            "state" : "translated"
           }
         }
       }
@@ -23161,6 +23981,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 GitHub 上查看：pear-devs/pear-desktop"
+          }
+        }
+      }
+    },
+    "Water reminder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "喝水提醒",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Weather" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "天气",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Weather unavailable" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "暂无天气数据",
+            "state" : "translated"
           }
         }
       }
@@ -23791,6 +24641,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一切就绪！"
+          }
+        }
+      }
+    },
+    "You've been sitting for a while. Move around for a minute." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "坐了挺久了，起来走动一分钟吧。",
+            "state" : "translated"
           }
         }
       }

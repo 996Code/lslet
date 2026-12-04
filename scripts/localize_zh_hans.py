@@ -371,6 +371,110 @@ NEW_KEYS = {
         "歌词来源按顺序尝试，第一个成功的即被采用；失败的来源会被静默跳过。",
     "Change these endpoints to use a mirror or a different provider.":
         "修改这些地址可以切换到镜像站或其他服务。",
+
+    # —— 天气模块 ——
+    "Weather": "天气",
+    "Show weather in the notch": "在刘海中显示天气",
+    "City": "城市",
+    "Current location": "当前位置",
+    "Location": "位置",
+    "Use QWeather": "使用和风天气",
+    "QWeather API key": "和风天气 API Key",
+    "Forecast days": "预报天数",
+    "Refresh": "刷新",
+    "Refresh interval": "刷新间隔",
+    "Refresh now": "立即刷新",
+    "Current temperature": "当前温度",
+    "Source": "数据来源",
+    "Loading weather…": "正在加载天气…",
+    "Weather unavailable": "暂无天气数据",
+    "Feels like %@°": "体感 %@°",
+
+    # —— 番茄钟 ——
+    "Pomodoro": "番茄钟",
+    "Show pomodoro timer in the notch": "在刘海中显示番茄钟",
+    "Focus duration": "专注时长",
+    "Short break": "短休息",
+    "Long break": "长休息",
+    "Long break after": "长休息间隔",
+    "Durations": "时长",
+    "Behaviour": "行为",
+    "Start breaks automatically": "自动开始休息",
+    "Play a sound when a phase ends": "阶段结束时播放提示音",
+    "Statistics": "统计",
+    "Completed today": "今日完成",
+    "Reset today's count": "重置今日统计",
+    "Idle": "空闲",
+    "Focus": "专注",
+    "Today": "今天",
+    "Start": "开始",
+    "Pause": "暂停",
+    "Skip": "跳过",
+    "Stop": "停止",
+    "Reset": "重置",
+    "Focus session finished. Time for a break.": "专注结束，休息一下吧。",
+    "Short break finished. Back to work.": "短休息结束，回到工作。",
+    "Long break finished. Back to work.": "长休息结束，回到工作。",
+
+    # —— 待办清单 ——
+    "To-do": "待办",
+    "Enable to-do list": "启用待办清单",
+    "Show the next item in the notch": "在刘海中显示下一条待办",
+    "Items": "条目",
+    "Clear completed": "清除已完成",
+    "Nothing to do. Add your first item above.": "暂无待办，在上方添加第一条吧。",
+    "To-do items are stored locally on this Mac and never leave your device.":
+        "待办事项仅保存在本机，不会上传。",
+    "%@ pending": "%@ 项未完成",
+
+    # —— 健康提醒 ——
+    "Health reminders": "健康提醒",
+    "Water reminder": "喝水提醒",
+    "Stretch reminder": "久坐提醒",
+    "Bedtime reminder": "入睡提醒",
+    "Bedtime": "入睡时间",
+    "Reminder time": "提醒时间",
+    "Notifications": "通知",
+    "Send a test notification": "发送测试通知",
+    "Time to drink water": "该喝水了",
+    "Take a sip of water and stretch a little.": "喝口水，顺便活动一下。",
+    "Time to stand up": "该站起来活动了",
+    "You've been sitting for a while. Move around for a minute.": "坐了挺久了，起来走动一分钟吧。",
+    "Time to wind down": "该准备休息了",
+    "Consider going to bed soon. Good night!": "早点休息，晚安。",
+    "Health reminder": "健康提醒",
+    "This is what the reminder looks like.": "这就是提醒的样子。",
+    "Reminders are delivered as local notifications; you can verify them in System Settings → Notifications → Islet.":
+        "提醒以本地通知发送，可在「系统设置 → 通知 → Islet」中查看。",
+    "Reminds you to move around after sitting for a while.":
+        "久坐一段时间后提醒你起身活动。",
+    "Sends a gentle reminder at the set time every day.": "每天在设定时间发送一条温和的提醒。",
+
+    # —— M3 补充说明 ——
+    "Drink water": "喝水",
+    "Stand up": "久坐起身",
+    "Play a sound": "播放提示音",
+    "15 minutes": "15 分钟",
+    "30 minutes": "30 分钟",
+    "1 hour": "1 小时",
+    "3 hours": "3 小时",
+    "Uses Open-Meteo by default, which is free and needs no API key. Add a QWeather key for more accurate data in China.":
+        "默认使用 Open-Meteo，完全免费且无需 API Key。填写和风天气 Key 可获得更精准的国内数据。",
+    "The forecast is cached locally; the app only contacts the weather service when the cache expires.":
+        "天气预报会缓存在本地，只有缓存过期时才会访问天气服务。",
+    "Point this at a mirror if the default endpoint is unreachable.":
+        "默认地址无法访问时，可以把它指向镜像站。",
+    "The timer keeps running while Islet is in the background, and the countdown follows the system clock so it never drifts.":
+        "Islet 在后台时计时依然继续，倒计时以系统时钟为准，不会累积误差。",
+    "Items are stored locally on this Mac and never leave your device.":
+        "待办事项仅保存在本机，不会上传。",
+    "No items yet. Add them from the notch panel.": "还没有条目，可以在刘海面板中添加。",
+    "Feels like %lld°": "体感 %lld°",
+    "1": "1",
+    "3": "3",
+    "5": "5",
+    "7": "7",
+    "—": "—",
 }
 
 # 这些 key 在 zh-Hans 下应保持与英文一致（品牌名 / URL / 技术术语）

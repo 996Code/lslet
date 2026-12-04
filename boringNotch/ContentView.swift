@@ -23,6 +23,9 @@ struct ContentView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
+    @ObservedObject var weatherManager = WeatherManager.shared
+    @ObservedObject var pomodoroManager = PomodoroManager.shared
+    @ObservedObject var todoManager = TodoManager.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
@@ -296,6 +299,18 @@ struct ContentView: View {
                            BoringHeader()
                                .frame(height: max(24, vm.effectiveClosedNotchHeight))
                                .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
+                       } else if Defaults[.enablePomodoro], pomodoroManager.isRunning {
+                           // 番茄钟计时中时在收起状态显示倒计时
+                           PomodoroCompactView()
+                               .frame(maxWidth: .infinity, alignment: .center)
+                       } else if Defaults[.enableWeather], weatherManager.snapshot != nil {
+                           // 空闲时显示当前天气
+                           WeatherCompactView()
+                               .frame(maxWidth: .infinity, alignment: .center)
+                       } else if Defaults[.enableTodo], Defaults[.todoShowInNotch], todoManager.currentItem != nil {
+                           // 待办清单的下一条未完成事项
+                           TodoCompactView()
+                               .frame(maxWidth: .infinity, alignment: .center)
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                        }
@@ -346,7 +361,11 @@ struct ContentView: View {
                 VStack {
                     switch coordinator.currentView {
                     case .home:
-                        NotchHomeView(albumArtNamespace: albumArtNamespace)
+                        if hasDashboardModules {
+                            DashboardView()
+                        } else {
+                            NotchHomeView(albumArtNamespace: albumArtNamespace)
+                        }
                     case .shelf:
                         ShelfView()
                     }
@@ -362,6 +381,11 @@ struct ContentView: View {
             }
         }
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
+    }
+
+    /// 是否有任何效率面板模块被启用。
+    private var hasDashboardModules: Bool {
+        Defaults[.enableWeather] || Defaults[.enablePomodoro] || Defaults[.enableTodo]
     }
 
     @ViewBuilder

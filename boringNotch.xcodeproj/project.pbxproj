@@ -151,6 +151,20 @@
 		2D2CF0026F3EB0FA3463D77D /* LyricsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B713D43EED871D542C32CEA6 /* LyricsManager.swift */; };
 		A76105BF930E4A0BEF50B0CA /* LyricsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A541299CC84445F66DDBCFF5 /* LyricsSettings.swift */; };
 		A0FF00786753E59DD0CBC6AD /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692DA054A6CB38FB2AF46F09 /* LyricsView.swift */; };
+		5012E3F360ED52084B143FEB /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B954837C46D7C955C75A1AA5 /* DashboardView.swift */; };
+		FBD7A5CB919059C9ED21FB7A /* HealthReminderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071004DFF75C1E91943D5151 /* HealthReminderManager.swift */; };
+		1D45DCF7AF19A2A2EC4FCEB8 /* HealthReminderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0FE37D79EF48367933141E /* HealthReminderSettings.swift */; };
+		EFC526FFAC5D85A84D6C3305 /* PomodoroManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61836D04964D2A6D0C85A232 /* PomodoroManager.swift */; };
+		074D69F809215D76DB05BFF2 /* PomodoroSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A8A62A365248D583F04F71 /* PomodoroSettings.swift */; };
+		D23269DDD04E633CE3973BAB /* PomodoroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9034753F449B36CBA21546 /* PomodoroView.swift */; };
+		8A23BBCF3D16073857039704 /* TodoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559CABC00E454C4B78441A04 /* TodoManager.swift */; };
+		A26E0572C59641B2D4963321 /* TodoSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8059CD03C9F2E0EA84D7DE5 /* TodoSettings.swift */; };
+		7C405D524E29ED95470D9763 /* TodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3AB2997248A2DFBD8A43EB /* TodoView.swift */; };
+		661D0E55527AFE22E0A56F08 /* WeatherManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F14A5B7135F76927CFF8BE /* WeatherManager.swift */; };
+		8AC0D44A97641A3750180AF7 /* WeatherModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90FBECA8D1D067FAD25DDA45 /* WeatherModels.swift */; };
+		2B9A7FF73A9520BAB59DA9F4 /* WeatherProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80883386F80991B349D06B3B /* WeatherProviders.swift */; };
+		9EE5115EAF5C925372C21737 /* WeatherSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493B9B59F811AC234F67F0AB /* WeatherSettings.swift */; };
+		1142082B1533550A43BF7422 /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -325,6 +339,20 @@
 		B713D43EED871D542C32CEA6 /* LyricsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsManager.swift; sourceTree = "<group>"; };
 		A541299CC84445F66DDBCFF5 /* LyricsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsSettings.swift; sourceTree = "<group>"; };
 		692DA054A6CB38FB2AF46F09 /* LyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsView.swift; sourceTree = "<group>"; };
+		B954837C46D7C955C75A1AA5 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		071004DFF75C1E91943D5151 /* HealthReminderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthReminderManager.swift; sourceTree = "<group>"; };
+		DA0FE37D79EF48367933141E /* HealthReminderSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthReminderSettings.swift; sourceTree = "<group>"; };
+		61836D04964D2A6D0C85A232 /* PomodoroManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroManager.swift; sourceTree = "<group>"; };
+		26A8A62A365248D583F04F71 /* PomodoroSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroSettings.swift; sourceTree = "<group>"; };
+		AB9034753F449B36CBA21546 /* PomodoroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroView.swift; sourceTree = "<group>"; };
+		559CABC00E454C4B78441A04 /* TodoManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoManager.swift; sourceTree = "<group>"; };
+		B8059CD03C9F2E0EA84D7DE5 /* TodoSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoSettings.swift; sourceTree = "<group>"; };
+		4B3AB2997248A2DFBD8A43EB /* TodoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoView.swift; sourceTree = "<group>"; };
+		C3F14A5B7135F76927CFF8BE /* WeatherManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherManager.swift; sourceTree = "<group>"; };
+		90FBECA8D1D067FAD25DDA45 /* WeatherModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherModels.swift; sourceTree = "<group>"; };
+		80883386F80991B349D06B3B /* WeatherProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherProviders.swift; sourceTree = "<group>"; };
+		493B9B59F811AC234F67F0AB /* WeatherSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSettings.swift; sourceTree = "<group>"; };
+		2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -599,6 +627,7 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				B357C14064B15E051349F3A6 /* features */,
 				6A899E3A40414C7C3D3424C8 /* features */,
 				11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */,
 			);
@@ -797,6 +826,76 @@
 			path = features;
 			sourceTree = "<group>";
 		};
+		B96F6E3CE74C96B79B69483C /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				B954837C46D7C955C75A1AA5 /* DashboardView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		EF5A9F2DD4483E94D07EC130 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				071004DFF75C1E91943D5151 /* HealthReminderManager.swift */,
+				DA0FE37D79EF48367933141E /* HealthReminderSettings.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		FABF2104C994E93CC82AFF4F /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		B4E0874512A84FFD2BCB4B16 /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+				61836D04964D2A6D0C85A232 /* PomodoroManager.swift */,
+				26A8A62A365248D583F04F71 /* PomodoroSettings.swift */,
+				AB9034753F449B36CBA21546 /* PomodoroView.swift */,
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		8FADC09EA9CA75A6C88BE934 /* Todo */ = {
+			isa = PBXGroup;
+			children = (
+				559CABC00E454C4B78441A04 /* TodoManager.swift */,
+				B8059CD03C9F2E0EA84D7DE5 /* TodoSettings.swift */,
+				4B3AB2997248A2DFBD8A43EB /* TodoView.swift */,
+			);
+			path = Todo;
+			sourceTree = "<group>";
+		};
+		7C5C21F8B656E332DE2C6EE5 /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+				C3F14A5B7135F76927CFF8BE /* WeatherManager.swift */,
+				90FBECA8D1D067FAD25DDA45 /* WeatherModels.swift */,
+				80883386F80991B349D06B3B /* WeatherProviders.swift */,
+				493B9B59F811AC234F67F0AB /* WeatherSettings.swift */,
+				2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */,
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		B357C14064B15E051349F3A6 /* features */ = {
+			isa = PBXGroup;
+			children = (
+				B96F6E3CE74C96B79B69483C /* Dashboard */,
+				EF5A9F2DD4483E94D07EC130 /* Health */,
+				FABF2104C994E93CC82AFF4F /* Lyrics */,
+				B4E0874512A84FFD2BCB4B16 /* Pomodoro */,
+				8FADC09EA9CA75A6C88BE934 /* Todo */,
+				7C5C21F8B656E332DE2C6EE5 /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -939,6 +1038,20 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5012E3F360ED52084B143FEB /* DashboardView.swift in Sources */,
+				FBD7A5CB919059C9ED21FB7A /* HealthReminderManager.swift in Sources */,
+				1D45DCF7AF19A2A2EC4FCEB8 /* HealthReminderSettings.swift in Sources */,
+				EFC526FFAC5D85A84D6C3305 /* PomodoroManager.swift in Sources */,
+				074D69F809215D76DB05BFF2 /* PomodoroSettings.swift in Sources */,
+				D23269DDD04E633CE3973BAB /* PomodoroView.swift in Sources */,
+				8A23BBCF3D16073857039704 /* TodoManager.swift in Sources */,
+				A26E0572C59641B2D4963321 /* TodoSettings.swift in Sources */,
+				7C405D524E29ED95470D9763 /* TodoView.swift in Sources */,
+				661D0E55527AFE22E0A56F08 /* WeatherManager.swift in Sources */,
+				8AC0D44A97641A3750180AF7 /* WeatherModels.swift in Sources */,
+				2B9A7FF73A9520BAB59DA9F4 /* WeatherProviders.swift in Sources */,
+				9EE5115EAF5C925372C21737 /* WeatherSettings.swift in Sources */,
+				1142082B1533550A43BF7422 /* WeatherView.swift in Sources */,
 				08AA3060B9E1505A7CABCE7D /* LyricLocalProvider.swift in Sources */,
 				577A7601DDD9CC4D616987A8 /* LyricMatcher.swift in Sources */,
 				A85DDE6932D654A7766AF673 /* LyricModels.swift in Sources */,

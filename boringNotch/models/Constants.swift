@@ -210,6 +210,45 @@ extension Defaults.Keys {
         "lyricsDisplayMode",
         default: .singleLine
     )
+
+    // MARK: Weather
+    static let enableWeather = Key<Bool>("enableWeather", default: false)
+    /// 手动选择的城市名（为空表示使用定位）
+    static let weatherCity = Key<String>("weatherCity", default: "")
+    static let weatherUseQWeather = Key<Bool>("weatherUseQWeather", default: false)
+    static let weatherQWeatherKey = Key<String>("weatherQWeatherKey", default: "")
+    static let weatherForecastDays = Key<Int>("weatherForecastDays", default: 3)
+    static let weatherRefreshInterval = Key<Double>("weatherRefreshInterval", default: 1800)
+    static let weatherOpenMeteoEndpoint = Key<String>(
+        "weatherOpenMeteoEndpoint",
+        default: "https://api.open-meteo.com/v1/forecast"
+    )
+
+    // MARK: Pomodoro
+    static let enablePomodoro = Key<Bool>("enablePomodoro", default: false)
+    static let pomodoroWorkMinutes = Key<Int>("pomodoroWorkMinutes", default: 25)
+    static let pomodoroShortBreakMinutes = Key<Int>("pomodoroShortBreakMinutes", default: 5)
+    static let pomodoroLongBreakMinutes = Key<Int>("pomodoroLongBreakMinutes", default: 15)
+    static let pomodoroLongBreakInterval = Key<Int>("pomodoroLongBreakInterval", default: 4)
+    static let pomodoroAutoStartBreaks = Key<Bool>("pomodoroAutoStartBreaks", default: true)
+    static let pomodoroSoundEnabled = Key<Bool>("pomodoroSoundEnabled", default: true)
+    static let pomodoroCompletedToday = Key<Int>("pomodoroCompletedToday", default: 0)
+    static let pomodoroStreak = Key<Int>("pomodoroStreak", default: 0)
+
+    // MARK: Todo
+    static let enableTodo = Key<Bool>("enableTodo", default: false)
+    static let todoItems = Key<[TodoItem]>("todoItems", default: [])
+    static let todoShowInNotch = Key<Bool>("todoShowInNotch", default: true)
+
+    // MARK: Health reminders
+    static let enableWaterReminder = Key<Bool>("enableWaterReminder", default: false)
+    static let waterReminderInterval = Key<Int>("waterReminderInterval", default: 45)
+    static let enableStretchReminder = Key<Bool>("enableStretchReminder", default: false)
+    static let stretchReminderInterval = Key<Int>("stretchReminderInterval", default: 60)
+    static let enableSleepReminder = Key<Bool>("enableSleepReminder", default: false)
+    static let sleepReminderHour = Key<Int>("sleepReminderHour", default: 23)
+    static let sleepReminderMinute = Key<Int>("sleepReminderMinute", default: 0)
+    static let healthReminderSound = Key<Bool>("healthReminderSound", default: true)
     
     // MARK: Battery
     static let showPowerStatusNotifications = Key<Bool>("showPowerStatusNotifications", default: true)

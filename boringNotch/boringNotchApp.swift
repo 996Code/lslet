@@ -422,6 +422,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         setupDragDetectors()
 
+        // 请求通知权限（番茄钟与健康提醒需要），并在启动时加载天气
+        Task { @MainActor in
+            await PomodoroManager.shared.requestNotificationAuthorization()
+            await HealthReminderManager.shared.requestNotificationAuthorization()
+            await WeatherManager.shared.refresh()
+        }
+
         if coordinator.firstLaunch {
             DispatchQueue.main.async {
                 self.showOnboardingWindow()

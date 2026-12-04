@@ -1,0 +1,310 @@
+//
+//  PomodoroManager.swift
+//  Islet · 番茄钟
+//
+//  番茄钟的状态机与计时。计时基于绝对时间戳计算，避免计时器漂移。
+//
+
+import Foundation
+import Combine
+import Defaults
+import UserNotifications
+
+@MainActor
+final class PomodoroManager: ObservableObject {
+
+    static let shared = PomodoroManager()
+
+    // MARK: - 状态
+
+    /// 番茄钟阶段。
+    enum Phase: String, Equatable {
+        case idle
+        case working
+        case shortBreak
+        case longBreak
+
+        var displayName: String {
+            switch self {
+            case .idle: return "Idle"
+            case .working: return "Focus"
+            case .shortBreak: return "Short break"
+            case .longBreak: return "Long break"
+            }
+        }
+
+        var symbolName: String {
+            switch self {
+            case .idle: return "timer"
+            case .working: return "brain.head.profile"
+            case .shortBreak: return "cup.and.saucer.fill"
+            case .longBreak: return "bed.double.fill"
+            }
+        }
+    }
+
+    @Published private(set) var phase: Phase = .idle
+    /// 当前阶段的结束时间（绝对时间戳）
+    @Published private(set) var phaseEndDate: Date?
+    /// 当前阶段的剩余秒数
+    @Published private(set) var remaining: TimeInterval = 0
+    /// 今日已完成的番茄数
+    @Published private(set) var completedToday: Int = 0
+    /// 连续完成的工作番茄数（用于决定何时进入长休息）
+    @Published private(set) var streak: Int = 0
+
+    /// 记录上一个阶段，用于暂停后继续。
+    private var lastPhase: Phase = .working
+
+    private var ticker: Task<Void, Never>?
+    private var notificationAuthorized = false
+
+    private init() {
+        remaining = 0
+        loadTodayCount()
+    }
+
+    // MARK: - 配置
+
+    var workDuration: Int {
+        get { Defaults[.pomodoroWorkMinutes] }
+        set { Defaults[.pomodoroWorkMinutes] = newValue }
+    }
+
+    var shortBreakMinutes: Int {
+        get { Defaults[.pomodoroShortBreakMinutes] }
+        set { Defaults[.pomodoroShortBreakMinutes] = newValue }
+    }
+
+    var longBreakMinutes: Int {
+        get { Defaults[.pomodoroLongBreakMinutes] }
+        set { Defaults[.pomodoroLongBreakMinutes] = newValue }
+    }
+
+    /// 长休息前需要完成的工作番茄数。
+    var longBreakInterval: Int {
+        get { Defaults[.pomodoroLongBreakInterval] }
+        set { Defaults[.pomodoroLongBreakInterval] = newValue }
+    }
+
+    var autoStartBreaks: Bool {
+        get { Defaults[.pomodoroAutoStartBreaks] }
+        set { Defaults[.pomodoroAutoStartBreaks] = newValue }
+    }
+
+    var soundEnabled: Bool {
+        get { Defaults[.pomodoroSoundEnabled] }
+        set { Defaults[.pomodoroSoundEnabled] = newValue }
+    }
+
+    /// 是否正在计时。
+    var isRunning: Bool { phase != .idle }
+
+    // MARK: - 控制
+
+    /// 开始工作阶段。
+    func startWorking() {
+        transition(to: .working, minutes: workDuration)
+    }
+
+    /// 暂停（保留剩余时间）。
+    func pause() {
+        guard isRunning else { return }
+        remaining = max(0, phaseEndDate?.timeIntervalSinceNow ?? remaining)
+        phaseEndDate = nil
+        phase = .idle
+        stopTicker()
+    }
+
+    /// 继续未完成的阶段。
+    func resume() {
+        guard phase == .idle, remaining > 0 else { return }
+        transition(to: lastPhase, seconds: remaining)
+    }
+
+    /// 停止并复位。
+    func stop() {
+        stopTicker()
+        phase = .idle
+        phaseEndDate = nil
+        remaining = 0
+    }
+
+    /// 跳到下一个阶段。
+    func skip() {
+        advance()
+    }
+
+    private func transition(to newPhase: Phase, minutes: Int) {
+        transition(to: newPhase, seconds: TimeInterval(minutes * 60))
+    }
+
+    private func transition(to newPhase: Phase, seconds: TimeInterval) {
+        phase = newPhase
+        lastPhase = newPhase
+        remaining = max(1, seconds)
+        phaseEndDate = Date().addingTimeInterval(remaining)
+        startTicker()
+        scheduleNotification(for: newPhase, after: remaining)
+    }
+
+    /// 阶段结束后的流转。
+    private func advance() {
+        switch phase {
+        case .working:
+            streak += 1
+            completedToday += 1
+            saveTodayCount()
+            let interval = max(1, longBreakInterval)
+            let next: Phase = streak % interval == 0 ? .longBreak : .shortBreak
+            if autoStartBreaks {
+                transition(to: next, minutes: next == .longBreak ? longBreakMinutes : shortBreakMinutes)
+            } else {
+                phase = .idle
+                phaseEndDate = nil
+                remaining = 0
+                stopTicker()
+            }
+        case .shortBreak, .longBreak:
+            if autoStartBreaks {
+                transition(to: .working, minutes: workDuration)
+            } else {
+                phase = .idle
+                phaseEndDate = nil
+                remaining = 0
+                stopTicker()
+            }
+        case .idle:
+            break
+        }
+    }
+
+    // MARK: - 计时
+
+    private func startTicker() {
+        stopTicker()
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard let self, !Task.isCancelled else { return }
+
+                guard let end = self.phaseEndDate else { return }
+                let left = end.timeIntervalSinceNow
+                if left <= 0 {
+                    self.handlePhaseComplete()
+                    return
+                }
+                self.remaining = left
+            }
+        }
+    }
+
+    private func stopTicker() {
+        ticker?.cancel()
+        ticker = nil
+    }
+
+    private func handlePhaseComplete() {
+        let finishedPhase = phase
+        NotificationCenter.default.post(name: .pomodoroPhaseCompleted, object: nil)
+
+        if finishedPhase == .working {
+            let interval = max(1, longBreakInterval)
+            let next: Phase = streak + 1 >= interval ? .longBreak : .shortBreak
+            streak += 1
+            completedToday += 1
+            saveTodayCount()
+            if autoStartBreaks {
+                transition(to: next, minutes: next == .longBreak ? longBreakMinutes : shortBreakMinutes)
+            } else {
+                phase = .idle
+                phaseEndDate = nil
+                remaining = 0
+                stopTicker()
+            }
+        } else {
+            if autoStartBreaks {
+                transition(to: .working, minutes: workDuration)
+            } else {
+                phase = .idle
+                phaseEndDate = nil
+                remaining = 0
+                stopTicker()
+            }
+        }
+
+        playCompletionSound()
+    }
+
+    // MARK: - 通知
+
+    /// 请求通知权限。
+    func requestNotificationAuthorization() async {
+        let center = UNUserNotificationCenter.current()
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        notificationAuthorized = granted
+    }
+
+    private func scheduleNotification(for phase: Phase, after seconds: TimeInterval) {
+        guard notificationAuthorized else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Pomodoro")
+        switch phase {
+        case .working:
+            content.body = String(localized: "Focus session finished. Time for a break.")
+        case .shortBreak:
+            content.body = String(localized: "Short break finished. Back to work.")
+        case .longBreak:
+            content.body = String(localized: "Long break finished. Back to work.")
+        case .idle:
+            return
+        }
+        content.sound = soundEnabled ? .default : nil
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
+        let request = UNNotificationRequest(
+            identifier: "pomodoro-\(phase.rawValue)-\(UUID().uuidString)",
+            content: content,
+            trigger: trigger
+        )
+        UNUserNotificationCenter.current().add(request)
+    }
+
+    private func playCompletionSound() {
+        guard soundEnabled else { return }
+        AudioPlayer().play(fileName: "boring", fileExtension: "m4a")
+    }
+
+    // MARK: - 统计
+
+    private var todayCountKey: String {
+        "pomodoroCompletedToday-\(Self.dayKey(Date()))"
+    }
+
+    private static func dayKey(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+
+    private func loadTodayCount() {
+        completedToday = Defaults[.pomodoroCompletedToday]
+        streak = Defaults[.pomodoroStreak]
+    }
+
+    private func saveTodayCount() {
+        Defaults[.pomodoroCompletedToday] = completedToday
+        Defaults[.pomodoroStreak] = streak
+    }
+
+    /// 重置今日统计（设置页手动触发）。
+    func resetTodayCount() {
+        completedToday = 0
+        saveTodayCount()
+    }
+}
+
+extension Notification.Name {
+    static let pomodoroPhaseCompleted = Notification.Name("pomodoroPhaseCompleted")
+}
