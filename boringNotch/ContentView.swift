@@ -327,11 +327,13 @@ struct ContentView: View {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
                       } else if Defaults[.compactWidgetBar], vm.notchState == .closed, !vm.hideOnClosed, widgetBarHasContent {
-                          // 收起态组件条（对标 Nook X）：只在有内容时出现（播放中/天气/番茄钟/待办），
-                          // 排版学习 Nook X 的层级——标签在上 + 数值在下。
-                          // 宽度严格贴内容（不能用 maxWidth 外框——外框会按父视图提案撑满并居中内容），
-                          // 空闲时不渲染，回落到原来的小药丸形态。
-                          CompactWidgetBarView(height: max(36, vm.effectiveClosedNotchHeight + 6))
+                          // 收起态组件条（对标 Nook X）：组件分列物理刘海两侧（硬件刘海会遮挡
+                          // 屏幕中央像素，内容绝不能画在刘海正上方），空闲时不渲染回落小药丸。
+                          // 刘海宽度来自屏幕派生的 closedNotchSize，按机器自适应。
+                          CompactWidgetBarView(
+                              height: max(34, vm.effectiveClosedNotchHeight + 4),
+                              notchWidth: vm.closedNotchSize.width
+                          )
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)

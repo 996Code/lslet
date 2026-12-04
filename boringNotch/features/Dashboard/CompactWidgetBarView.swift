@@ -3,15 +3,16 @@
 //  Islet · 效率卡片
 //
 //  收起态组件条（对标 Nook X）：
-//  只在有内容时出现（播放音乐/天气有数据/番茄钟计时中/有待办），
-//  排版学习 Nook X 的层级——小标签在上 + 大数值在下，颜色克制。
-//  空闲时不显示，回落到原来的小药丸形态。
+//  组件分列在物理刘海两侧——左簇（音乐+时钟）右缘贴刘海左沿，
+//  右簇（天气/番茄钟/待办）左缘贴刘海右沿，中间刘海区留空。
+//  物理刘海会遮挡屏幕中央的像素，所以内容绝不能画在刘海正上方。
+//  空闲时无内容 → 不渲染，回落经典小药丸。
 //
 
 import SwiftUI
 import Defaults
 
-/// 收起态组件条的内容块排版：标签在上（小、灰），数值在下（大、白）。
+/// 收起态组件条：刘海左右两簇。
 struct CompactWidgetBarView: View {
     @ObservedObject var musicManager: MusicManager = .shared
     @ObservedObject var weatherManager: WeatherManager = .shared
@@ -28,75 +29,102 @@ struct CompactWidgetBarView: View {
     @Default(.widgetBarShowPomodoro) private var showPomodoro
     @Default(.widgetBarShowTodo) private var showTodo
 
-    /// 组件条可用高度（收起态由外层约束）
+    /// 组件条高度（收起态由外层约束，略高于刘海）
     var height: CGFloat
+    /// 物理刘海宽度（用于把两簇推到刘海两侧）
+    var notchWidth: CGFloat
 
-    var body: some View {
-        HStack(spacing: 0) {
-            // 音乐块（播放中且未隐藏）
-            if showMusic, musicManager.isPlaying || !musicManager.isPlayerIdle {
-                musicBlock
-                divider
-            }
+    /// 刘海安全半宽：刘海半径 + 10pt 边距
+    private var notchInset: CGFloat { notchWidth / 2 + 10 }
 
-            // 时钟（默认常驻，可在排版设置中隐藏）
-            if showClock {
-                clockBlock
-            }
-
-            if showWeather, enableWeather, let snapshot = weatherManager.snapshot {
-                divider
-                weatherBlock(snapshot)
-            }
-
-            if showPomodoro, enablePomodoro, pomodoroManager.isRunning {
-                divider
-                pomodoroBlock
-            }
-
-            if showTodo, enableTodo, todoShowInNotch, let item = todoManager.currentItem {
-                divider
-                todoBlock(item)
-            }
-        }
-        .padding(.horizontal, 16)
-        .frame(height: height, alignment: .center)
-        // 内容自适应宽度：只占实际组件所需宽度，外层用 maxWidth 封顶
-        .fixedSize(horizontal: true, vertical: false)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    private var musicActive: Bool {
+        showMusic && (musicManager.isPlaying || !musicManager.isPlayerIdle)
+    }
+    private var hasLeftCluster: Bool {
+        musicActive || showClock
+    }
+    private var hasRightCluster: Bool {
+        (showWeather && enableWeather && weatherManager.snapshot != nil)
+            || (showPomodoro && enablePomodoro && pomodoroManager.isRunning)
+            || (showTodo && enableTodo && todoShowInNotch && todoManager.currentItem != nil)
     }
 
-    /// 细竖分隔线
-    private var divider: some View {
-        Rectangle()
-            .fill(Color.white.opacity(0.14))
-            .frame(width: 1, height: height * 0.44)
-            .padding(.horizontal, 12)
+    var body: some View {
+        GeometryReader { geo in
+            let half = geo.size.width / 2 - notchInset
+
+            HStack(spacing: 0) {
+                // 左簇：内容右对齐（右缘贴刘海左沿）
+                Group {
+                    if hasLeftCluster {
+                        HStack(spacing: 12) {
+                            if musicActive { musicBlock }
+                            if showClock { clockBlock }
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(height: height)
+                        .background(backgroundpill)
+                        .frame(width: half, alignment: .trailing)
+                    } else {
+                        Color.clear.frame(width: half)
+                    }
+                }
+
+                // 右簇：内容左对齐（左缘贴刘海右沿）
+                Group {
+                    if hasRightCluster {
+                        HStack(spacing: 12) {
+                            if showWeather, enableWeather, let snapshot = weatherManager.snapshot {
+                                weatherBlock(snapshot)
+                            }
+                            if showPomodoro, enablePomodoro, pomodoroManager.isRunning {
+                                pomodoroBlock
+                            }
+                            if showTodo, enableTodo, todoShowInNotch, let item = todoManager.currentItem {
+                                todoBlock(item)
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .frame(height: height)
+                        .background(backgroundpill)
+                        .frame(width: half, alignment: .leading)
+                    } else {
+                        Color.clear.frame(width: half)
+                    }
+                }
+            }
+        }
+        .frame(height: height)
+    }
+
+    private var backgroundpill: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.black.opacity(0.92))
     }
 
     // MARK: - 音乐块（封面 + 歌名/歌手）
 
     private var musicBlock: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 7) {
             Image(nsImage: musicManager.albumArt)
                 .resizable()
                 .aspectRatio(1, contentMode: .fit)
-                .frame(width: 28, height: 28)
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .frame(width: 26, height: 26)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(musicManager.songTitle)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Text(musicManager.artistName)
-                    .font(.system(size: 9))
+                    .font(.system(size: 8))
                     .foregroundStyle(.gray)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .frame(maxWidth: 120, alignment: .leading)
+            .frame(maxWidth: 96, alignment: .leading)
         }
     }
 
@@ -105,30 +133,30 @@ struct CompactWidgetBarView: View {
     private var clockBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(Date().formatted(.dateTime.month().day().weekday()))
-                .font(.system(size: 9))
+                .font(.system(size: 8))
                 .foregroundStyle(.gray)
                 .lineLimit(1)
             Text(Date().formatted(.dateTime.hour().minute()))
-                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .font(.system(size: 15, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
                 .lineLimit(1)
         }
     }
 
-    // MARK: - 天气块（图标 + 地名/天气 小字 + 温度大字）
+    // MARK: - 天气块（图标 + 地名小字 + 温度大字）
 
     private func weatherBlock(_ snapshot: WeatherSnapshot) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             Image(systemName: snapshot.current.symbolName)
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.white)
             VStack(alignment: .leading, spacing: 0) {
                 Text(snapshot.locationName ?? "天气")
-                    .font(.system(size: 9))
+                    .font(.system(size: 8))
                     .foregroundStyle(.gray)
                     .lineLimit(1)
                 Text("\(Int(snapshot.current.temperature.rounded()))°")
-                    .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                    .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
             }
         }
@@ -139,10 +167,10 @@ struct CompactWidgetBarView: View {
     private var pomodoroBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(pomodoroManager.phase == .working ? "Focusing" : "On break")
-                .font(.system(size: 9, weight: .medium))
+                .font(.system(size: 8, weight: .medium))
                 .foregroundStyle(pomodoroManager.phase == .working ? .orange : .green)
             Text(pomodoroManager.remaining.formattedTimer)
-                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .font(.system(size: 15, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
         }
     }
@@ -152,14 +180,14 @@ struct CompactWidgetBarView: View {
     private func todoBlock(_ item: TodoItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("To-do")
-                .font(.system(size: 9))
+                .font(.system(size: 8))
                 .foregroundStyle(.gray)
             Text(item.title)
-                .font(.system(size: 11, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: 110, alignment: .leading)
+                .frame(maxWidth: 96, alignment: .leading)
         }
     }
 }
