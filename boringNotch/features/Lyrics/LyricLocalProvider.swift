@@ -98,27 +98,14 @@ enum LyricLocalProvider {
         return .empty
     }
 
-    /// 读取 ID3 中的歌词帧。
+    /// 读取音频文件内嵌歌词（mp3 的 ID3 USLT 帧、m4a 的 iTunes ©lyr 原子）。
     private static func embeddedLyrics(from url: URL) -> String? {
-        guard let asset = AVURLAsset(url: url) else { return nil }
+        let asset = AVURLAsset(url: url)
 
-        // AVFoundation 的通用元数据接口，对 mp3/m4a 都能拿到 unsynced lyrics
-        if let commonMetadata = asset.commonMetadata {
-            for item in commonMetadata {
-                guard item.commonKey == .commonKeyUnsyncedLyrics
-                        || item.commonKey == .commonKeyLyrics else { continue }
-                if let value = item.stringValue, !value.isEmpty {
-                    return value
-                }
-            }
-        }
-
-        // iTunes 风格的 ©lyrics 原子
+        // 遍历所有元数据格式，按 key 识别歌词项
         for format in asset.availableMetadataFormats {
-            guard let metadata = asset.metadata(forFormat: format) else { continue }
-            for item in metadata {
-                guard let key = item.key as String?,
-                      key.lowercased().contains("lyric") else { continue }
+            for item in asset.metadata(forFormat: format) {
+                guard isLyricsKey(item.key) else { continue }
                 if let value = item.stringValue, !value.isEmpty {
                     return value
                 }
@@ -126,6 +113,13 @@ enum LyricLocalProvider {
         }
 
         return nil
+    }
+
+    /// 歌词元数据的 key：ID3 的 USLT/ULT、iTunes 的 ©lyr，都按小写子串识别。
+    private static func isLyricsKey(_ key: Any?) -> Bool {
+        guard let key = key as? String else { return false }
+        let lowered = key.lowercased()
+        return lowered == "uslt" || lowered == "ult" || lowered.contains("lyr")
     }
 
     /// 查找音频同目录下的同名 .lrc 文件。

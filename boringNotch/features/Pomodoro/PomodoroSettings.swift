@@ -34,21 +34,17 @@ struct PomodoroSettings: View {
             }
 
             Section {
-                Stepper("Focus duration", value: $workMinutes, in: 1...120, step: 5) {
-                    Text("\(workMinutes) minutes")
-                        .foregroundStyle(.secondary)
+                Stepper(value: $workMinutes, in: 1...120, step: 5) {
+                    stepperLabel("Focus duration", value: "\(workMinutes) minutes")
                 }
-                Stepper("Short break", value: $shortBreakMinutes, in: 1...30) {
-                    Text("\(shortBreakMinutes) minutes")
-                        .foregroundStyle(.secondary)
+                Stepper(value: $shortBreakMinutes, in: 1...30) {
+                    stepperLabel("Short break", value: "\(shortBreakMinutes) minutes")
                 }
-                Stepper("Long break", value: $longBreakMinutes, in: 1...60, step: 5) {
-                    Text("\(longBreakMinutes) minutes")
-                        .foregroundStyle(.secondary)
+                Stepper(value: $longBreakMinutes, in: 1...60, step: 5) {
+                    stepperLabel("Long break", value: "\(longBreakMinutes) minutes")
                 }
-                Stepper("Long break after", value: $longBreakInterval, in: 2...12) {
-                    Text("\(longBreakInterval) pomodoros")
-                        .foregroundStyle(.secondary)
+                Stepper(value: $longBreakInterval, in: 2...12) {
+                    stepperLabel("Long break after", value: "\(longBreakInterval) pomodoros")
                 }
             } header: {
                 Text("Durations")
@@ -78,5 +74,15 @@ struct PomodoroSettings: View {
             }
         }
         .navigationTitle("Pomodoro")
+    }
+
+    /// Stepper 的标签行：标题在左，当前值在右。
+    private func stepperLabel(_ title: LocalizedStringKey, value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .foregroundStyle(.secondary)
+        }
     }
 }

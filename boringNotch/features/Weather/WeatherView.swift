@@ -10,7 +10,7 @@ import Defaults
 
 /// 刘海内的紧凑天气视图（收起状态）。
 struct WeatherCompactView: View {
-    @ObservedObject var weatherManager: WeatherManager.shared
+    @ObservedObject var weatherManager: WeatherManager = .shared
 
     var body: some View {
         HStack(spacing: 4) {
@@ -35,7 +35,7 @@ struct WeatherCompactView: View {
 
 /// 展开状态的天气视图：今日概览 + 未来几天。
 struct WeatherPanelView: View {
-    @ObservedObject var weatherManager: WeatherManager.shared
+    @ObservedObject var weatherManager: WeatherManager = .shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

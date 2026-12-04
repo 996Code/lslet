@@ -10,7 +10,7 @@ import Defaults
 
 /// 收起状态的番茄钟视图（显示倒计时）。
 struct PomodoroCompactView: View {
-    @ObservedObject var pomodoroManager: PomodoroManager.shared
+    @ObservedObject var pomodoroManager: PomodoroManager = .shared
 
     var body: some View {
         HStack(spacing: 4) {
@@ -34,7 +34,7 @@ struct PomodoroCompactView: View {
 
 /// 展开状态的番茄钟面板。
 struct PomodoroPanelView: View {
-    @ObservedObject var pomodoroManager: PomodoroManager.shared
+    @ObservedObject var pomodoroManager: PomodoroManager = .shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

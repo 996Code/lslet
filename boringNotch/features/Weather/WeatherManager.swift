@@ -182,16 +182,24 @@ final class WeatherManager: NSObject, ObservableObject {
         }
     }
 
+    /// macOS 的授权状态是 .authorized；iOS 上才是 .authorizedWhenInUse。
+    private var isLocationAuthorized: Bool {
+        let status = locationManager.authorizationStatus
+        #if os(macOS)
+        return status == .authorized
+        #else
+        return status == .authorizedWhenInUse || status == .authorizedAlways
+        #endif
+    }
+
     private func awaitAuthorization() async throws -> CLLocation? {
         for _ in 0..<20 {
-            if locationManager.authorizationStatus == .authorizedWhenInUse
-                || locationManager.authorizationStatus == .authorizedAlways {
+            if isLocationAuthorized {
                 break
             }
             try? await Task.sleep(for: .milliseconds(100))
         }
-        let status = locationManager.authorizationStatus
-        guard status == .authorizedWhenInUse || status == .authorizedAlways else {
+        guard isLocationAuthorized else {
             return nil
         }
         return await withCheckedContinuation { continuation in

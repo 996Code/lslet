@@ -10,7 +10,7 @@ import Defaults
 
 /// 收起状态的待办视图（显示最近一条未完成事项）。
 struct TodoCompactView: View {
-    @ObservedObject var todoManager: TodoManager.shared
+    @ObservedObject var todoManager: TodoManager = .shared
 
     var body: some View {
         if let item = todoManager.currentItem {
@@ -29,7 +29,7 @@ struct TodoCompactView: View {
 
 /// 展开状态的待办面板。
 struct TodoPanelView: View {
-    @ObservedObject var todoManager: TodoManager.shared
+    @ObservedObject var todoManager: TodoManager = .shared
     @State private var newTitle: String = ""
     @FocusState private var inputFocused: Bool
 
@@ -94,7 +94,7 @@ struct TodoPanelView: View {
 
 /// 单条待办。
 struct TodoRow: View {
-    @ObservedObject var todoManager: TodoManager.shared
+    @ObservedObject var todoManager: TodoManager = .shared
     let item: TodoItem
 
     var body: some View {

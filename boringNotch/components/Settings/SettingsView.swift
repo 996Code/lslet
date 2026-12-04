@@ -24,60 +24,69 @@ struct SettingsView: View {
         self.updaterController = updaterController
     }
 
+    /// 效率工具分组（Islet 新增的功能区）。
+    /// 侧栏链接拆成两个计算属性，避免单个 ViewBuilder 表达式过大导致类型检查超时。
+    private var efficiencyLinks: some View {
+        Group {
+            NavigationLink(value: "General") {
+                Label("General", systemImage: "gear")
+            }
+            NavigationLink(value: "Appearance") {
+                Label("Appearance", systemImage: "eye")
+            }
+            NavigationLink(value: "Media") {
+                Label("Media", systemImage: "play.laptopcomputer")
+            }
+            NavigationLink(value: "Lyrics") {
+                Label("Lyrics", systemImage: "quote.bubble")
+            }
+            NavigationLink(value: "Weather") {
+                Label("Weather", systemImage: "cloud.sun.fill")
+            }
+            NavigationLink(value: "Pomodoro") {
+                Label("Pomodoro", systemImage: "timer")
+            }
+            NavigationLink(value: "Todo") {
+                Label("To-do", systemImage: "checklist")
+            }
+            NavigationLink(value: "Health") {
+                Label("Health reminders", systemImage: "heart.text.square")
+            }
+        }
+    }
+
+    /// 系统功能分组。
+    private var systemLinks: some View {
+        Group {
+            NavigationLink(value: "Calendar") {
+                Label("Calendar", systemImage: "calendar")
+            }
+            NavigationLink(value: "HUD") {
+                Label("HUDs", systemImage: "dial.medium.fill")
+            }
+            NavigationLink(value: "Battery") {
+                Label("Battery", systemImage: "battery.100.bolt")
+            }
+            NavigationLink(value: "Shelf") {
+                Label("Shelf", systemImage: "books.vertical")
+            }
+            NavigationLink(value: "Shortcuts") {
+                Label("Shortcuts", systemImage: "keyboard")
+            }
+            NavigationLink(value: "Advanced") {
+                Label("Advanced", systemImage: "gearshape.2")
+            }
+            NavigationLink(value: "About") {
+                Label("About", systemImage: "info.circle")
+            }
+        }
+    }
+
     var body: some View {
         NavigationSplitView {
             List(selection: $selectedTab) {
-                NavigationLink(value: "General") {
-                    Label("General", systemImage: "gear")
-                }
-                NavigationLink(value: "Appearance") {
-                    Label("Appearance", systemImage: "eye")
-                }
-                NavigationLink(value: "Media") {
-                    Label("Media", systemImage: "play.laptopcomputer")
-                }
-                NavigationLink(value: "Lyrics") {
-                    Label("Lyrics", systemImage: "quote.bubble")
-                }
-                NavigationLink(value: "Weather") {
-                    Label("Weather", systemImage: "cloud.sun.fill")
-                }
-                NavigationLink(value: "Pomodoro") {
-                    Label("Pomodoro", systemImage: "timer")
-                }
-                NavigationLink(value: "Todo") {
-                    Label("To-do", systemImage: "checklist")
-                }
-                NavigationLink(value: "Health") {
-                    Label("Health reminders", systemImage: "heart.text.square")
-                }
-                NavigationLink(value: "Calendar") {
-                    Label("Calendar", systemImage: "calendar")
-                }
-                NavigationLink(value: "HUD") {
-                    Label("HUDs", systemImage: "dial.medium.fill")
-                }
-                NavigationLink(value: "Battery") {
-                    Label("Battery", systemImage: "battery.100.bolt")
-                }
-//                NavigationLink(value: "Downloads") {
-//                    Label("Downloads", systemImage: "square.and.arrow.down")
-//                }
-                NavigationLink(value: "Shelf") {
-                    Label("Shelf", systemImage: "books.vertical")
-                }
-                NavigationLink(value: "Shortcuts") {
-                    Label("Shortcuts", systemImage: "keyboard")
-                }
-                // NavigationLink(value: "Extensions") {
-                //     Label("Extensions", systemImage: "puzzlepiece.extension")
-                // }
-                NavigationLink(value: "Advanced") {
-                    Label("Advanced", systemImage: "gearshape.2")
-                }
-                NavigationLink(value: "About") {
-                    Label("About", systemImage: "info.circle")
-                }
+                efficiencyLinks
+                systemLinks
             }
             .listStyle(SidebarListStyle())
             .tint(.effectiveAccent)

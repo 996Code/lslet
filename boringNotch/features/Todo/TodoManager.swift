@@ -10,7 +10,7 @@ import Combine
 import Defaults
 
 /// 一条待办事项。
-struct TodoItem: Codable, Equatable, Identifiable {
+struct TodoItem: Codable, Equatable, Identifiable, Defaults.Serializable {
     let id: UUID
     var title: String
     var isCompleted: Bool

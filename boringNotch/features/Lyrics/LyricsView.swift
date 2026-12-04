@@ -10,7 +10,7 @@ import Defaults
 
 /// 刘海内歌词视图。
 struct LyricsView: View {
-    @ObservedObject var musicManager: MusicManager.shared
+    @ObservedObject var musicManager: MusicManager = .shared
     @ObservedObject var lyricsManager: LyricsManager = .shared
     @Default(.lyricsDisplayMode) private var displayMode
 

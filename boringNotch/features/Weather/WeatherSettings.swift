@@ -17,7 +17,7 @@ struct WeatherSettings: View {
     @Default(.weatherRefreshInterval) private var refreshInterval
     @Default(.weatherOpenMeteoEndpoint) private var openMeteoEndpoint
 
-    @ObservedObject private var weatherManager: WeatherManager.shared
+    @ObservedObject private var weatherManager: WeatherManager = .shared
     @State private var showEndpointEditor = false
 
     var body: some View {
