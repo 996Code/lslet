@@ -12239,6 +12239,16 @@
         }
       }
     },
+    "Interface address" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "接口地址",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Interface addresses" : {
       "localizations" : {
         "zh-Hans" : {
@@ -17290,6 +17300,16 @@
         }
       }
     },
+    "QQ Music" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "QQ 音乐",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Quick Share" : {
       "localizations" : {
         "ar" : {
@@ -17695,6 +17715,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "和风天气 API Key",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Reads the system Now Playing session for Chinese music apps; lyrics are fetched automatically." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "读取系统「正在播放」会话，支持国内音乐 App，歌词自动获取。",
             "state" : "translated"
           }
         }

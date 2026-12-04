@@ -15,6 +15,8 @@ COLLATE = ROOT / "scripts" / "collate.swift"
 
 # --- 已存在的 236 个 key 的 zh-Hans 审校结果（未翻译的补上译文） ---
 TRANSLATIONS = {
+    "NetEase Cloud Music": "网易云音乐",
+    "QQ Music": "QQ 音乐",
     # —— 通用 / 品牌 ——
     "Boring Notch": "Islet",
     "boring.notch": "Islet",
@@ -279,6 +281,10 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "NetEase Cloud Music": "网易云音乐",
+    "QQ Music": "QQ 音乐",
+    "Reads the system Now Playing session for Chinese music apps; lyrics are fetched automatically.":
+        "读取系统「正在播放」会话，支持国内音乐 App，歌词自动获取。",
     "Islet is derived from boring.notch by TheBoredTeam (GPL-3.0)":
         "Islet 基于 TheBoredTeam 的 boring.notch 二次开发（GPL-3.0）",
     "Restart Islet": "重启 Islet",
@@ -354,6 +360,7 @@ NEW_KEYS = {
     "Sources": "歌词来源",
     "Advanced": "高级",
     "Interface addresses": "接口地址",
+    "Interface address": "接口地址",
     "NetEase search": "网易云搜索",
     "NetEase lyrics": "网易云歌词",
     "LRCLIB": "LRCLIB",

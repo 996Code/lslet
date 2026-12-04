@@ -305,16 +305,17 @@ struct ContentView: View {
                                .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
                        } else if Defaults[.enablePomodoro], pomodoroManager.isRunning {
                            // 番茄钟计时中时在收起状态显示倒计时
+                           // 尺寸必须约束在收起刘海内，否则黑色背景会撑满整个窗口宽度
                            PomodoroCompactView()
-                               .frame(maxWidth: .infinity, alignment: .center)
+                               .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
                        } else if Defaults[.enableWeather], weatherManager.snapshot != nil {
                            // 空闲时显示当前天气
                            WeatherCompactView()
-                               .frame(maxWidth: .infinity, alignment: .center)
+                               .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
                        } else if Defaults[.enableTodo], Defaults[.todoShowInNotch], todoManager.currentItem != nil {
                            // 待办清单的下一条未完成事项
                            TodoCompactView()
-                               .frame(maxWidth: .infinity, alignment: .center)
+                               .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                        }

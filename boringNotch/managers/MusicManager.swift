@@ -134,6 +134,14 @@ class MusicManager: ObservableObject {
             newController = SpotifyController()
         case .youtubeMusic:
             newController = YouTubeMusicController()
+        case .neteaseMusic, .qqMusic:
+            // 国内播放器客户端没有控制接口，走系统"正在播放"会话被动读取；
+            // 歌词、封面、进度都由该会话提供
+            if !self.isNowPlayingDeprecated {
+                newController = NowPlayingController()
+            } else {
+                return nil
+            }
         }
 
         // Set up state observation for the new controller

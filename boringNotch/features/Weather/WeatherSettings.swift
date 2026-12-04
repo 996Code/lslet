@@ -65,11 +65,12 @@ struct WeatherSettings: View {
                     Text("7").tag(7)
                 }
 
+                // 存储单位是秒（WeatherManager 直接按秒比较缓存年龄）
                 Picker("Refresh interval", selection: $refreshInterval) {
-                    Text("15 minutes").tag(15.0)
-                    Text("30 minutes").tag(30.0)
-                    Text("1 hour").tag(60.0)
-                    Text("3 hours").tag(180.0)
+                    Text("15 minutes").tag(900.0)
+                    Text("30 minutes").tag(1800.0)
+                    Text("1 hour").tag(3600.0)
+                    Text("3 hours").tag(10800.0)
                 }
 
                 Button("Refresh now") {
