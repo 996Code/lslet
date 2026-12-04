@@ -66,26 +66,28 @@ struct DashboardView: View {
                 }
                 .frame(height: rowOneHeight)
 
-                // 第二行：天气 + 番茄钟 + 待办。
-                // 多卡时平分宽度；单卡时限宽 300pt（不再整行拉伸）
+                // 第二行：天气 + 番茄钟 + 待办（对标 Nook X 的组件密度）。
+                // 单内容卡按紧凑宽度（≤250pt）居中排布，多卡平分可用宽度
+                let available = geo.size.width - 20
+                let rowTwoCardWidth = min(250, (available - 8 * CGFloat(max(rowTwoCardCount - 1, 0))) / CGFloat(max(rowTwoCardCount, 1)))
                 HStack(alignment: .top, spacing: 8) {
                     if showCalendar, enableWeather {
                         WeatherPanelView()
                             .dashboardCardStyle()
-                            .frame(maxWidth: .infinity)
+                            .frame(width: rowTwoCardWidth)
                     }
                     if enablePomodoro {
                         PomodoroPanelView()
                             .dashboardCardStyle()
-                            .frame(maxWidth: rowTwoCardCount > 1 ? .infinity : 300)
+                            .frame(width: rowTwoCardWidth)
                     }
                     if enableTodo {
                         TodoPanelView()
                             .dashboardCardStyle()
-                            .frame(maxWidth: rowTwoCardCount > 1 ? .infinity : 300)
+                            .frame(width: rowTwoCardWidth)
                     }
                 }
-                .frame(height: rowTwoHeight, alignment: .top)
+                .frame(maxWidth: .infinity, maxHeight: rowTwoHeight, alignment: .top)
             }
         }
     }
