@@ -14,7 +14,7 @@ struct BoringHeader: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
     @Default(.keepNotchExpanded) private var keepNotchExpanded
-    @State private var showQuickLaunchIcons = true
+    @State private var showQuickLaunchIcons = false // 默认收起，点击按钮展开图标行
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 8) {
@@ -128,6 +128,7 @@ struct BoringHeader: View {
                                 timeToFullCharge: batteryModel.timeToFullCharge,
                                 isForNotification: false
                             )
+                            .fixedSize()
                         }
                     }
                 }
