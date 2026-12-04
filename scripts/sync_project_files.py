@@ -149,15 +149,20 @@ def main() -> int:
 
     # 5) 加入 Sources 编译阶段（boringNotch 主 target 的 Sources 阶段）
     #    XPC helper 也有一个空的 Sources 阶段，需要按内容定位到主 target 的那个。
+    #    注意：必须匹配到每个 phase 自己的完整尾部（runOnlyForDeploymentPostprocessing + };），
+    #    否则空 phase 的闭合 ");" 会让懒惰匹配一路跨进下一个 phase（历史 bug：
+    #    feature 文件因此被登记进了 XPC Helper target）。
     phase_pattern = re.compile(
         r"(\n\t\t[0-9A-F]{24} /\* Sources \*/ = \{\n\t\t\tisa = PBXSourcesBuildPhase;\n"
         r"\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = \(\n)"
+        r"(.*?)"
+        r"\t\t\t\);\n\t\t\trunOnlyForDeploymentPostprocessing = 0;\n\t\t\};",
+        re.DOTALL,
     )
     target_anchor = None
     for match in phase_pattern.finditer(text):
-        # 往后看一段，确认这是主 target 的阶段
-        window = text[match.end():match.end() + 4000]
-        if "OpenNotchHUD.swift in Sources" in window:
+        # 只看这个 phase 自己的 files 列表内容
+        if "OpenNotchHUD.swift in Sources" in match.group(2):
             target_anchor = match.group(1)
             break
 

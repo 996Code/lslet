@@ -1038,6 +1038,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		14CEF40E2C5CAED300855D72 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 				5012E3F360ED52084B143FEB /* DashboardView.swift in Sources */,
 				FBD7A5CB919059C9ED21FB7A /* HealthReminderManager.swift in Sources */,
 				1D45DCF7AF19A2A2EC4FCEB8 /* HealthReminderSettings.swift in Sources */,
@@ -1060,13 +1067,6 @@
 				2D2CF0026F3EB0FA3463D77D /* LyricsManager.swift in Sources */,
 				A76105BF930E4A0BEF50B0CA /* LyricsSettings.swift in Sources */,
 				A0FF00786753E59DD0CBC6AD /* LyricsView.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		14CEF40E2C5CAED300855D72 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 				115C12EC2ED3D003009754CA /* OpenNotchHUD.swift in Sources */,
 				14C08BB92C8DE4B1000F8AA0 /* BoringCalendar.swift in Sources */,
 				5955950D2E900ED800C66711 /* ApplicationRelauncher.swift in Sources */,
