@@ -39,6 +39,26 @@ struct ContentView: View {
     @Default(.useMusicVisualizer) var useMusicVisualizer
 
     @Default(.showNotHumanFace) var showNotHumanFace
+    @Default(.enableWeather) private var enableWeather
+    @Default(.enablePomodoro) private var enablePomodoro
+    @Default(.enableTodo) private var enableTodo
+    @Default(.expandedWidth) private var expandedWidth
+    @Default(.expandedHeight) private var expandedHeight
+
+    /// 窗口的完整内容尺寸。
+    /// NSHostingView 会把 NSPanel 的尺寸适配到 SwiftUI 内容的声明尺寸，
+    /// 所以这个 frame 必须恒等于 fullWindowSize（与展开/收起状态无关），
+    /// 否则窗口会在状态切换时被系统来回改写（表现为刘海反复展开收起）。
+    var fullContentSize: CGSize {
+        let showPanel = enableWeather || enablePomodoro || enableTodo
+        let size = showPanel
+            ? CGSize(
+                width: min(max(expandedWidth, expandedWidthRange.lowerBound), expandedWidthRange.upperBound),
+                height: min(max(expandedHeight, expandedHeightRange.lowerBound), expandedHeightRange.upperBound)
+            )
+            : openNotchSize
+        return CGSize(width: size.width, height: size.height + shadowPadding)
+    }
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
@@ -219,8 +239,8 @@ struct ContentView: View {
         }
         .padding(.bottom, 8)
         .frame(
-            maxWidth: vm.notchState == .open ? vm.notchSize.width : openNotchSize.width,
-            maxHeight: vm.notchState == .open ? vm.notchSize.height + shadowPadding : windowSize.height,
+            maxWidth: fullContentSize.width,
+            maxHeight: fullContentSize.height,
             alignment: .top
         )
         .compositingGroup()

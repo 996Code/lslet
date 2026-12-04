@@ -2,9 +2,9 @@
 //  MusicCardView.swift
 //  Islet · 效率卡片
 //
-//  音乐卡片：封面 + 歌曲信息 + 进度条 + 播放控制。
-//  效率面板启用后，音乐不再是唯一的主视图，而是卡片看板中的常驻卡片，
-//  对标 Nook X 的音乐组件（可控制、可看歌词）。
+//  音乐卡片（对标 Nook X 的迷你播放器组件）：
+//  小封面 + 歌曲信息 + 细进度条 + 紧凑控制按钮。
+//  效率面板启用后，音乐不再是唯一的主视图，而是卡片看板中的常驻卡片。
 //
 
 import SwiftUI
@@ -25,90 +25,59 @@ struct MusicCardView: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            albumArt
-
-            VStack(alignment: .leading, spacing: 6) {
-                songInfo
-                if enableLyrics, musicManager.isPlaying {
-                    if lyricsDisplayMode == .danmaku {
-                        DanmakuLyricsView(width: cardTextWidth)
-                            .frame(height: 34)
-                    } else {
-                        LyricsView(musicManager: musicManager, width: cardTextWidth)
-                            .frame(height: 34)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                albumArt
+                VStack(alignment: .leading, spacing: 2) {
+                    MarqueeText(.constant(musicManager.songTitle), font: .subheadline, nsFont: .subheadline, textColor: .white, frameWidth: cardTextWidth)
+                    MarqueeText(.constant(musicManager.artistName), font: .caption, nsFont: .body, textColor: tint, frameWidth: cardTextWidth)
                 }
-                progressSlider
+                Spacer(minLength: 0)
                 controls
             }
+
+            if enableLyrics, lyricsDisplayMode == .danmaku, musicManager.isPlaying {
+                DanmakuLyricsView(width: cardTextWidth, compact: true)
+                    .frame(height: 16)
+            }
+
+            progressSlider
         }
     }
 
-    /// 专辑封面（1:1，带播放状态缩放）
+    /// 专辑封面（固定 52pt，播放时轻微放大）
     private var albumArt: some View {
         ZStack(alignment: .bottomTrailing) {
             Image(nsImage: musicManager.albumArt)
                 .resizable()
                 .aspectRatio(1, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 52, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(Color.white.opacity(0.1), lineWidth: 1)
                 )
             AppIcon(for: musicManager.bundleIdentifier ?? "com.apple.Music")
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(width: 20, height: 20)
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                .offset(x: 4, y: 4)
+                .frame(width: 16, height: 16)
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .offset(x: 3, y: 3)
         }
-        .scaleEffect(musicManager.isPlaying ? 1 : 0.92)
-        .frame(maxHeight: 130)
+        .scaleEffect(musicManager.isPlaying ? 1 : 0.94)
         .animation(.smooth(duration: 0.3), value: musicManager.isPlaying)
     }
 
-    private var songInfo: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            MarqueeText(.constant(musicManager.songTitle), font: .headline, textColor: .white, frameWidth: cardTextWidth)
-            MarqueeText(.constant(musicManager.artistName), font: .subheadline, textColor: tint, frameWidth: cardTextWidth)
-        }
-    }
-
-    /// 进度条 + 时间
-    private var progressSlider: some View {
-        TimelineView(.animation(minimumInterval: 0.5)) { _ in
-            VStack(spacing: 2) {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.2))
-                        Capsule().fill(tint)
-                            .frame(width: progressFraction * geo.size.width)
-                    }
-                }
-                .frame(height: 5)
-                HStack {
-                    Text(formatTime(musicManager.elapsedTime))
-                    Spacer()
-                    Text(formatTime(musicManager.songDuration))
-                }
-                .font(.system(size: 9, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.6))
-            }
-        }
-    }
-
-    /// 播放控制按钮行
+    /// 播放控制：上一首 / 播放暂停 / 下一首
     private var controls: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 8) {
             HoverButton(icon: "backward.fill", iconColor: .white, scale: .medium) {
                 musicManager.previousTrack()
             }
             HoverButton(
                 icon: musicManager.isPlaying ? "pause.fill" : "play.fill",
                 iconColor: .white,
-                scale: .large
+                scale: .medium
             ) {
                 musicManager.playPause()
             }
@@ -116,7 +85,30 @@ struct MusicCardView: View {
                 musicManager.nextTrack()
             }
         }
-        .frame(maxWidth: .infinity)
+    }
+
+    /// 细进度条 + 时间
+    private var progressSlider: some View {
+        TimelineView(.animation(minimumInterval: 0.5)) { _ in
+            VStack(spacing: 2) {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.18))
+                        Capsule().fill(tint)
+                            .frame(width: progressFraction * geo.size.width)
+                    }
+                }
+                .frame(height: 4)
+                HStack {
+                    Text(formatTime(musicManager.elapsedTime))
+                    Spacer()
+                    Text(formatTime(musicManager.songDuration))
+                }
+                .font(.system(size: 9, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.55))
+            }
+        }
     }
 
     private var progressFraction: CGFloat {
@@ -124,11 +116,12 @@ struct MusicCardView: View {
         return CGFloat(min(musicManager.elapsedTime / musicManager.songDuration, 1))
     }
 
-    /// 文本区可用宽度：卡片内减去封面与间距
+    /// 文本区可用宽度：卡片内减去封面、控制按钮与间距
     private var cardTextWidth: CGFloat {
-        let cardWidth = expandedSize(showPanel: isDashboardEnabled).width
-        let headerAndPadding: CGFloat = 24 * 2 + 12 + 72
-        return max(120, cardWidth / 2 - headerAndPadding)
+        let showPanel = isDashboardEnabled
+        let cardWidth = expandedSize(showPanel: showPanel).width / 2
+        let reserved: CGFloat = 12 * 2 + 52 + 10 + 3 * 30 + 2 * 8
+        return max(120, cardWidth - reserved)
     }
 
     private func formatTime(_ time: TimeInterval) -> String {
