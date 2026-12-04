@@ -1810,6 +1810,11 @@ struct EfficiencySettings: View {
     @Default(.expandedWidth) private var expandedWidth
     @Default(.expandedHeight) private var expandedHeight
     @Default(.cardStyle) private var cardStyle
+    @Default(.enableQuickLaunch) private var enableQuickLaunch
+    @Default(.enableAIChat) private var enableAIChat
+    @Default(.aiBaseURL) private var aiBaseURL
+    @Default(.aiAPIKey) private var aiAPIKey
+    @Default(.aiModel) private var aiModel
 
     var body: some View {
         Form {
@@ -1818,6 +1823,69 @@ struct EfficiencySettings: View {
             PomodoroSettings()
             TodoSettings()
             HealthReminderSettings()
+
+            Section {
+                Defaults.Toggle(key: .enableQuickLaunch) {
+                    Text("Quick launch card")
+                }
+                if enableQuickLaunch {
+                    LauncherPicker()
+                }
+            } header: {
+                Text("Quick launch")
+            } footer: {
+                Text("Pin frequently used apps and launch them from the notch card.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Defaults.Toggle(key: .enableQuickNote) {
+                    Text("Quick note card")
+                }
+            } header: {
+                Text("Quick note")
+            } footer: {
+                Text("Jot a line in the notch; it autosaves locally.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Defaults.Toggle(key: .enableClipboardHistory) {
+                    Text("Clipboard history card")
+                }
+                Button("Clear clipboard history") {
+                    ClipboardManager.shared.clearAll()
+                }
+                .disabled(!ClipboardManager.shared.isRunning)
+            } header: {
+                Text("Clipboard history")
+            } footer: {
+                Text("Keeps the last 8 text items on this Mac only. The card appears once something is copied.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Defaults.Toggle(key: .enableAIChat) {
+                    Text("AI chat card")
+                }
+                if enableAIChat {
+                    TextField("接口地址（OpenAI 兼容）", text: $aiBaseURL)
+                        .textFieldStyle(.roundedBorder)
+                    SecureField("API Key", text: $aiAPIKey)
+                        .textFieldStyle(.roundedBorder)
+                    TextField("模型（如 deepseek-chat）", text: $aiModel)
+                        .textFieldStyle(.roundedBorder)
+                }
+            } header: {
+                Text("AI chat")
+            } footer: {
+                Text("Works with any OpenAI-compatible endpoint (DeepSeek, Qwen, etc.). The key stays on this Mac.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             Section {
                 LabeledContent("Expanded width") {
@@ -1877,5 +1945,48 @@ struct EfficiencySettings: View {
             }
         }
         .navigationTitle("Efficiency panel")
+    }
+}
+
+
+/// 快捷启动的应用选择器：列出本机 /Applications 下的应用，点击加入。
+struct LauncherPicker: View {
+    @ObservedObject private var store = LauncherStore.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if store.apps.isEmpty {
+                Text("尚未添加应用")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(store.apps, id: \.self) { bundleID in
+                HStack {
+                    if let icon = store.icon(for: bundleID) {
+                        Image(nsImage: icon)
+                            .resizable()
+                            .frame(width: 18, height: 18)
+                    }
+                    Text(store.displayName(for: bundleID))
+                    Spacer()
+                    Button("移除") {
+                        store.remove(bundleID)
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.caption)
+                }
+            }
+            Menu {
+                ForEach(store.availableApps, id: \.bundleID) { app in
+                    Button(app.name) {
+                        store.add(app.bundleID)
+                    }
+                }
+            } label: {
+                Text("添加应用…")
+                    .font(.caption)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }

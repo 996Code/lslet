@@ -31,22 +31,30 @@ let expandedHeightRange: ClosedRange<Double> = 240...400
 /// 卡片看板各卡片的紧凑宽度（对标 Nook X：大部分组件 100~200pt）
 let dashboardCardWidths: [String: CGFloat] = [
     "music": 200,
+    "launcher": 200,
+    "note": 200,
+    "clipboard": 180,
     "calendar": 240,
     "weather": 150,
     "pomodoro": 160,
     "todo": 180,
+    "ai": 260,
 ]
 /// 卡片行高（固定）
 let dashboardRowHeight: CGFloat = 120
 
-/// 展开态面板的固有尺寸：按启用的卡片求宽（超宽时按比例压缩），高度 = 行数 × 行高 + 头部/边距。
+/// 展开态面板的固有尺寸：按启用的卡片求宽（超宽时按比例压缩），高度固定 = 行高 + 头部/边距。
 /// 刘海面板贴内容，不再使用固定的大底板。
 @MainActor func dashboardContentSize() -> CGSize {
     var cards: [CGFloat] = [dashboardCardWidths["music"]!]
-    if Defaults[.showCalendar] { cards.append(dashboardCardWidths["calendar"]!) }
+    if Defaults[.enableQuickLaunch] { cards.append(dashboardCardWidths["launcher"]!) }
+    if Defaults[.enableQuickNote] { cards.append(dashboardCardWidths["note"]!) }
+    if Defaults[.enableClipboardHistory] { cards.append(dashboardCardWidths["clipboard"]!) }
     if Defaults[.enableWeather] { cards.append(dashboardCardWidths["weather"]!) }
     if Defaults[.enablePomodoro] { cards.append(dashboardCardWidths["pomodoro"]!) }
     if Defaults[.enableTodo] { cards.append(dashboardCardWidths["todo"]!) }
+    if Defaults[.showCalendar] { cards.append(dashboardCardWidths["calendar"]!) }
+    if Defaults[.enableAIChat] { cards.append(dashboardCardWidths["ai"]!) }
 
     let gap: CGFloat = 8
     let padding: CGFloat = 52 // 内容内距 + 阴影缓冲
@@ -54,10 +62,7 @@ let dashboardRowHeight: CGFloat = 120
     let maxW = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
     let width = min(max(contentWidth, 380), maxW)
 
-    // 日历+天气同开时天气换行到第二行
-    let twoRows = Defaults[.showCalendar] && Defaults[.enableWeather]
-    let rowsHeight = twoRows ? dashboardRowHeight * 2 + 8 : dashboardRowHeight
-    let height = rowsHeight + 32 + 24 // 头部 + 内外边距
+    let height = dashboardRowHeight + 32 + 24 // 头部 + 内外边距
     return CGSize(width: width, height: height)
 }
 

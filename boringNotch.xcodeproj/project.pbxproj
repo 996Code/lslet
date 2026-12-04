@@ -169,6 +169,14 @@
 		1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */; };
 		72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */; };
 		6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB1146F20998718776583BD /* CompactWidgetBarView.swift */; };
+		6F1CC3E15BC2B01379B08810 /* AIChatCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78B542A7B07152C730D95942 /* AIChatCardView.swift */; };
+		6875A82AF53AF71477728CE7 /* AIChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F590F9559CC1E9D05D9E9A /* AIChatService.swift */; };
+		567FBDDD596A227A0F985F19 /* ClipboardCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBB169C45C99B1427C8E0D68 /* ClipboardCardView.swift */; };
+		9998791C4257759C064A8003 /* ClipboardManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D72A619AB2D84C046BB196C /* ClipboardManager.swift */; };
+		0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */; };
+		8C61A7A98D2876B181BE645A /* LauncherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65477A7D9984270C56780CCE /* LauncherStore.swift */; };
+		521447F8F94D7AE6A1E54794 /* QuickNoteCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BF500BC5C5F3387E834DCF /* QuickNoteCardView.swift */; };
+		568625C072C11B2A0A7376DD /* QuickNoteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C569F957C28A5F517AA8CF4 /* QuickNoteStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -361,6 +369,14 @@
 		1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCardView.swift; sourceTree = "<group>"; };
 		5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuLyricsView.swift; sourceTree = "<group>"; };
 		CEB1146F20998718776583BD /* CompactWidgetBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactWidgetBarView.swift; sourceTree = "<group>"; };
+		78B542A7B07152C730D95942 /* AIChatCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIChatCardView.swift; sourceTree = "<group>"; };
+		C8F590F9559CC1E9D05D9E9A /* AIChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIChatService.swift; sourceTree = "<group>"; };
+		CBB169C45C99B1427C8E0D68 /* ClipboardCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardCardView.swift; sourceTree = "<group>"; };
+		8D72A619AB2D84C046BB196C /* ClipboardManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardManager.swift; sourceTree = "<group>"; };
+		8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherCardView.swift; sourceTree = "<group>"; };
+		65477A7D9984270C56780CCE /* LauncherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherStore.swift; sourceTree = "<group>"; };
+		D7BF500BC5C5F3387E834DCF /* QuickNoteCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickNoteCardView.swift; sourceTree = "<group>"; };
+		6C569F957C28A5F517AA8CF4 /* QuickNoteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickNoteStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -635,6 +651,7 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				F4249BEB0E28AAF375A3D5F7 /* features */,
 				AD1149F91B1574F9F25A78B2 /* features */,
 				A43B0321B61EAE31CEBC4110 /* features */,
 				B357C14064B15E051349F3A6 /* features */,
@@ -1029,6 +1046,107 @@
 			path = features;
 			sourceTree = "<group>";
 		};
+		24F2907FD13A653F1A37BA16 /* AIChat */ = {
+			isa = PBXGroup;
+			children = (
+				78B542A7B07152C730D95942 /* AIChatCardView.swift */,
+				C8F590F9559CC1E9D05D9E9A /* AIChatService.swift */,
+			);
+			path = AIChat;
+			sourceTree = "<group>";
+		};
+		78114BE363BF4E4BC781F09F /* Clipboard */ = {
+			isa = PBXGroup;
+			children = (
+				CBB169C45C99B1427C8E0D68 /* ClipboardCardView.swift */,
+				8D72A619AB2D84C046BB196C /* ClipboardManager.swift */,
+			);
+			path = Clipboard;
+			sourceTree = "<group>";
+		};
+		18C410C96798537B97E3202A /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		4ADEE9ED1DC11BF69697CD70 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		BB0A0173563724765EB6B845 /* Launcher */ = {
+			isa = PBXGroup;
+			children = (
+				8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */,
+				65477A7D9984270C56780CCE /* LauncherStore.swift */,
+			);
+			path = Launcher;
+			sourceTree = "<group>";
+		};
+		575764176DE519E065E37DAD /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		5A55B6EF1C705158BD8AF45E /* Note */ = {
+			isa = PBXGroup;
+			children = (
+				D7BF500BC5C5F3387E834DCF /* QuickNoteCardView.swift */,
+				6C569F957C28A5F517AA8CF4 /* QuickNoteStore.swift */,
+			);
+			path = Note;
+			sourceTree = "<group>";
+		};
+		5AB39AD3A154CBA91D294891 /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		E61139F361243D7983580037 /* Todo */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Todo;
+			sourceTree = "<group>";
+		};
+		55E6CC8D73D1F02A05A5F12E /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		F4249BEB0E28AAF375A3D5F7 /* features */ = {
+			isa = PBXGroup;
+			children = (
+				24F2907FD13A653F1A37BA16 /* AIChat */,
+				78114BE363BF4E4BC781F09F /* Clipboard */,
+				18C410C96798537B97E3202A /* Dashboard */,
+				4ADEE9ED1DC11BF69697CD70 /* Health */,
+				BB0A0173563724765EB6B845 /* Launcher */,
+				575764176DE519E065E37DAD /* Lyrics */,
+				5A55B6EF1C705158BD8AF45E /* Note */,
+				5AB39AD3A154CBA91D294891 /* Pomodoro */,
+				E61139F361243D7983580037 /* Todo */,
+				55E6CC8D73D1F02A05A5F12E /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1178,6 +1296,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6F1CC3E15BC2B01379B08810 /* AIChatCardView.swift in Sources */,
+				6875A82AF53AF71477728CE7 /* AIChatService.swift in Sources */,
+				567FBDDD596A227A0F985F19 /* ClipboardCardView.swift in Sources */,
+				9998791C4257759C064A8003 /* ClipboardManager.swift in Sources */,
+				0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */,
+				8C61A7A98D2876B181BE645A /* LauncherStore.swift in Sources */,
+				521447F8F94D7AE6A1E54794 /* QuickNoteCardView.swift in Sources */,
+				568625C072C11B2A0A7376DD /* QuickNoteStore.swift in Sources */,
 				6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */,
 				B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */,
 				1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */,

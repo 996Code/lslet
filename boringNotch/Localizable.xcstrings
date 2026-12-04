@@ -1401,6 +1401,56 @@
         }
       }
     },
+    "接口地址（OpenAI 兼容）" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "接口地址（OpenAI 兼容）",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "模型（如 deepseek-chat）" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "模型（如 deepseek-chat）",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "尚未添加应用" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "尚未添加应用",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "添加应用…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "添加应用…",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "移除" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "移除",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "ar" : {
@@ -2328,6 +2378,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高级"
+          }
+        }
+      }
+    },
+    "AI chat" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "AI 对话",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "AI chat card" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "AI 对话卡",
+            "state" : "translated"
           }
         }
       }
@@ -5348,6 +5418,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清空槽位"
+          }
+        }
+      }
+    },
+    "Clipboard history" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "剪贴板历史",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Clipboard history card" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "剪贴板历史卡",
+            "state" : "translated"
           }
         }
       }
@@ -12459,11 +12549,31 @@
         }
       }
     },
+    "Jot a line in the notch; it autosaves locally." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在刘海里随手记一句话，自动保存到本地。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Karaoke" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "卡拉OK",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Keeps the last 8 text items on this Mac only. The card appears once something is copied." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "仅在本机保留最近 8 条复制的文本；有复制内容后卡片才会出现。",
             "state" : "translated"
           }
         }
@@ -16860,6 +16970,16 @@
         }
       }
     },
+    "Open the music app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "打开音乐应用",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Option key behaviour" : {
       "localizations" : {
         "ar" : {
@@ -17076,6 +17196,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择颜色"
+          }
+        }
+      }
+    },
+    "Pin apps in Settings → Efficiency panel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在 设置 → 效率面板 里钉住常用应用",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Pin frequently used apps and launch them from the notch card." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "钉住常用应用，从刘海卡片一键启动。",
+            "state" : "translated"
           }
         }
       }
@@ -17465,6 +17605,46 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "QQ 音乐",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Quick launch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "快捷启动",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Quick launch card" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "快捷启动卡",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Quick note" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "速记",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Quick note card" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "速记卡",
             "state" : "translated"
           }
         }
@@ -24651,6 +24831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "窗口行为"
+          }
+        }
+      }
+    },
+    "Works with any OpenAI-compatible endpoint (DeepSeek, Qwen, etc.). The key stays on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "兼容任意 OpenAI 接口（DeepSeek、通义等）；API Key 仅保存在本机。",
+            "state" : "translated"
           }
         }
       }
