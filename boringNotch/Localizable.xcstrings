@@ -22954,6 +22954,16 @@
         }
       }
     },
+    "To-do list" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "待办列表",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "zh-Hans" : {

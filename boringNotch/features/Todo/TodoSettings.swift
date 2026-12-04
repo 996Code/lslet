@@ -65,7 +65,7 @@ struct TodoSettings: View {
                     }
                 }
             } header: {
-                Text("Items")
+                Text("To-do list")
             } footer: {
                 if todoManager.items.contains(where: \.isCompleted) {
                     Button("Clear completed") {
