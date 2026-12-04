@@ -37,7 +37,7 @@ let dashboardCardWidths: [String: CGFloat] = [
     "todo": 180,
 ]
 /// 卡片行高（固定）
-let dashboardRowHeight: CGFloat = 110
+let dashboardRowHeight: CGFloat = 120
 
 /// 展开态面板的固有尺寸：按启用的卡片求宽（超宽时按比例压缩），高度 = 行数 × 行高 + 头部/边距。
 /// 刘海面板贴内容，不再使用固定的大底板。

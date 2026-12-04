@@ -24,48 +24,48 @@ struct MusicCardView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                albumArt
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(musicManager.songTitle)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Text(musicManager.artistName)
-                        .font(.system(size: 9))
-                        .foregroundStyle(tint)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                }
-            }
+        // 横排迷你播放器：封面左、信息/歌词/进度/控制右，总高 ~84pt（行高 110 内）
+        HStack(spacing: 8) {
+            albumArt
 
-            // 歌词行：弹幕模式用弹幕层，其余模式复用 LyricsView（压缩到单行高度）
-            if enableLyrics, musicManager.isPlaying {
-                Group {
-                    if lyricsDisplayMode == .danmaku {
-                        DanmakuLyricsView(width: 168, compact: true)
-                    } else {
-                        LyricsView(musicManager: musicManager, width: 168)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(musicManager.songTitle)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Text(musicManager.artistName)
+                    .font(.system(size: 9))
+                    .foregroundStyle(tint)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+
+                // 歌词行：弹幕模式用弹幕层，其余模式复用 LyricsView（压缩到单行高度）
+                if enableLyrics, musicManager.isPlaying {
+                    Group {
+                        if lyricsDisplayMode == .danmaku {
+                            DanmakuLyricsView(width: 118, compact: true)
+                        } else {
+                            LyricsView(musicManager: musicManager, width: 118)
+                        }
                     }
+                    .frame(height: 13, alignment: .topLeading)
+                    .clipped()
                 }
-                .frame(height: 16, alignment: .topLeading)
-                .clipped()
-            }
 
-            progressSlider
-            controls
+                progressSlider
+                controls
+            }
         }
     }
 
-    /// 专辑封面（44pt，播放时轻微放大）
+    /// 专辑封面（40pt，播放时轻微放大）
     private var albumArt: some View {
         ZStack(alignment: .bottomTrailing) {
             Image(nsImage: musicManager.albumArt)
                 .resizable()
                 .aspectRatio(1, contentMode: .fit)
-                .frame(width: 44, height: 44)
+                .frame(width: 40, height: 40)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -74,7 +74,7 @@ struct MusicCardView: View {
             AppIcon(for: musicManager.bundleIdentifier ?? "com.apple.Music")
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(width: 15, height: 15)
+                .frame(width: 14, height: 14)
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .offset(x: 3, y: 3)
         }
@@ -84,7 +84,7 @@ struct MusicCardView: View {
 
     /// 播放控制：上一首 / 播放暂停 / 下一首
     private var controls: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 10) {
             HoverButton(icon: "backward.fill", iconColor: .white, scale: .medium) {
                 musicManager.previousTrack()
             }
@@ -99,7 +99,6 @@ struct MusicCardView: View {
                 musicManager.nextTrack()
             }
         }
-        .frame(maxWidth: .infinity)
     }
 
     /// 细进度条 + 时间
