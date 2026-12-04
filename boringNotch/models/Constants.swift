@@ -284,7 +284,6 @@ extension Defaults.Keys {
     static let pomodoroLongBreakMinutes = Key<Int>("pomodoroLongBreakMinutes", default: 15)
     static let pomodoroLongBreakInterval = Key<Int>("pomodoroLongBreakInterval", default: 4)
     static let pomodoroAutoStartBreaks = Key<Bool>("pomodoroAutoStartBreaks", default: true)
-    static let pomodoroSoundEnabled = Key<Bool>("pomodoroSoundEnabled", default: true)
     static let pomodoroCompletedToday = Key<Int>("pomodoroCompletedToday", default: 0)
     static let pomodoroStreak = Key<Int>("pomodoroStreak", default: 0)
 

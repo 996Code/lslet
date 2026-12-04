@@ -15,7 +15,6 @@ struct PomodoroSettings: View {
     @Default(.pomodoroLongBreakMinutes) private var longBreakMinutes
     @Default(.pomodoroLongBreakInterval) private var longBreakInterval
     @Default(.pomodoroAutoStartBreaks) private var autoStartBreaks
-    @Default(.pomodoroSoundEnabled) private var soundEnabled
 
     @ObservedObject private var pomodoroManager = PomodoroManager.shared
 
@@ -53,9 +52,6 @@ struct PomodoroSettings: View {
             Section {
                 Defaults.Toggle(key: .pomodoroAutoStartBreaks) {
                     Text("Start breaks automatically")
-                }
-                Defaults.Toggle(key: .pomodoroSoundEnabled) {
-                    Text("Play a sound when a phase ends")
                 }
             } header: {
                 Text("Behaviour")

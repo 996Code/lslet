@@ -14,6 +14,7 @@ struct BoringHeader: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
     @Default(.keepNotchExpanded) private var keepNotchExpanded
+    @State private var showQuickLaunchIcons = true
     var body: some View {
         HStack(spacing: 0) {
             HStack(spacing: 8) {
@@ -22,9 +23,25 @@ struct BoringHeader: View {
                 } else if vm.notchState == .open {
                     EmptyView()
                 }
-                // 快捷启动入口：钉住的 App 图标排在标签页后面（对标 Nook X 顶栏）
+                // 快捷启动（参照置物架）：点按钮切换显示钉住的 App 图标行
                 if Defaults[.enableQuickLaunch] {
-                    QuickLaunchHeaderIcons()
+                    Button {
+                        withAnimation(.smooth(duration: 0.25)) {
+                            showQuickLaunchIcons.toggle()
+                        }
+                    } label: {
+                        Image(systemName: showQuickLaunchIcons ? "grid" : "square.grid.2x2")
+                            .foregroundStyle(showQuickLaunchIcons ? Color.effectiveAccent : .white)
+                            .padding(6)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Quick launch")
+
+                    if showQuickLaunchIcons {
+                        QuickLaunchHeaderIcons()
+                            .transition(.opacity)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

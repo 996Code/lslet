@@ -92,11 +92,6 @@ final class PomodoroManager: ObservableObject {
         set { Defaults[.pomodoroAutoStartBreaks] = newValue }
     }
 
-    var soundEnabled: Bool {
-        get { Defaults[.pomodoroSoundEnabled] }
-        set { Defaults[.pomodoroSoundEnabled] = newValue }
-    }
-
     /// 是否正在计时。
     var isRunning: Bool { phase != .idle }
 
@@ -260,7 +255,7 @@ final class PomodoroManager: ObservableObject {
         case .idle:
             return
         }
-        content.sound = soundEnabled ? .default : nil
+        content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
         let request = UNNotificationRequest(
@@ -272,7 +267,6 @@ final class PomodoroManager: ObservableObject {
     }
 
     private func playCompletionSound() {
-        guard soundEnabled else { return }
         AudioPlayer().play(fileName: "boring", fileExtension: "m4a")
     }
 

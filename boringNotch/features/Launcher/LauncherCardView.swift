@@ -86,4 +86,5 @@ struct QuickLaunchHeaderIcons: View {
             }
         }
     }
+
 }
