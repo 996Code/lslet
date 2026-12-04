@@ -327,10 +327,10 @@ struct ContentView: View {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
                       } else if Defaults[.compactWidgetBar], vm.notchState == .closed, !vm.hideOnClosed {
-                          // 收起态宽组件条（对标 Nook X）：时钟/音乐/天气/番茄钟/待办横排，
-                          // 取代原来的 185pt 小药丸。瞬时的电池/HUD 通知分支在其之前优先显示。
+                          // 收起态宽组件条（对标 Nook X）：时钟/音乐/天气/番茄钟/待办横排。
+                          // 宽度随内容自适应（空闲时紧凑，组件多时最多 ~520pt），不再固定撑满。
                           CompactWidgetBarView(height: max(36, vm.effectiveClosedNotchHeight + 6))
-                              .frame(width: expandedSize(showPanel: isDashboardEnabled).width - 48)
+                              .frame(maxWidth: 520)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)

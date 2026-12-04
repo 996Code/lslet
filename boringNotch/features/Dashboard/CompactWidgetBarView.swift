@@ -56,6 +56,8 @@ struct CompactWidgetBarView: View {
         }
         .padding(.horizontal, 14)
         .frame(height: height, alignment: .center)
+        // 内容自适应宽度：HStack 只占实际组件所需宽度，外层用 maxWidth 封顶
+        .fixedSize(horizontal: true, vertical: false)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
@@ -88,7 +90,7 @@ struct CompactWidgetBarView: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .frame(maxWidth: 150, alignment: .leading)
+            .frame(maxWidth: 130, alignment: .leading)
         }
     }
 
@@ -159,7 +161,7 @@ struct CompactWidgetBarView: View {
                 .foregroundStyle(.white.opacity(0.85))
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: 130, alignment: .leading)
+                .frame(maxWidth: 110, alignment: .leading)
         }
     }
 }
