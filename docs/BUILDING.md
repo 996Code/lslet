@@ -1,23 +1,46 @@
-# Islet 构建指南
+# 构建与发布指南（Islet）
 
-本文档介绍如何从源码构建 Islet（小岛）并打出可分发的 DMG。
+本文档说明如何从源码构建 Islet（小岛）并打出可分发的 DMG。
 
 ## 环境要求
 
 | 依赖 | 要求 | 说明 |
 |---|---|---|
 | macOS | **15.6+**（推荐 26+） | 运行要求 macOS 14+，从源码构建要求 15.6+ |
-| Xcode | **26+** | 含 SwiftUI / SDK 26；App Store 或 developer.apple.com 下载 |
+| Xcode | **26 或更高** | 必须是完整版 Xcode，不是 Command Line Tools |
 | 命令行工具 | `xcode-select` 指向完整版 Xcode | `sudo xcode-select -s /Applications/Xcode.app` |
 | 网络 | 能访问 GitHub（SPM 依赖） | 需要时可配置代理：`export https_proxy=...` |
 
+### 确认 Xcode 已正确安装
+
+```bash
+xcodebuild -version
+# 期望输出：Xcode 26.x 或更高
+# 若提示 "requires Xcode, but active developer directory ... is a command line tools instance"，
+# 说明装的是 Command Line Tools，需要安装完整版 Xcode 并执行：
+sudo xcode-select -s /Applications/Xcode.app
+```
+
 ## 从源码构建
 
-### 方式一：Xcode 图形界面（推荐日常开发）
+### 方式一：一键脚本（推荐）
 
 ```bash
 git clone https://github.com/<你的用户名>/islet.git
 cd islet
+
+# 只构建 App
+python3 scripts/build_local.py
+
+# 构建并额外打包 DMG
+python3 scripts/build_local.py --dmg
+```
+
+脚本会依次完成：工具链检查 → SPM 依赖解析 → Release 构建（ad-hoc 签名）→ 产物校验 → 打包 DMG。
+
+### 方式二：Xcode 图形界面（推荐日常开发）
+
+```bash
 open boringNotch.xcodeproj
 ```
 
@@ -28,7 +51,7 @@ Xcode 打开后：
 
 > 工程使用 **ad-hoc 签名**（`CODE_SIGN_IDENTITY = "-"`），无需任何 Apple 开发者账号即可构建运行。
 
-### 方式二：命令行（CI 同款流程）
+### 方式三：命令行
 
 ```bash
 # 解析依赖
@@ -64,11 +87,14 @@ chmod +x Configuration/dmg/create_dmg.sh
 
 ## GitHub Actions 自动构建
 
-仓库自带 CI（`.github/workflows/build.yml`）：
+仓库自带两个工作流：
 
-- **push 到 `main`**：自动构建，产出 DMG 构建产物（Artifacts）
-- **打 tag（`v*`）**：构建并自动创建 GitHub Release，上传 `Islet.dmg`
-- **无需任何 secrets**：使用 ad-hoc 签名，公开仓库 macOS runner 免费
+| 工作流 | 触发条件 | 产物 |
+|---|---|---|
+| `.github/workflows/build.yml` | push 到 `main` / PR | 构建产物 Artifact（`Islet.dmg`） |
+| `.github/workflows/release.yml` | 打 `v*` tag | GitHub Release + 签名 appcast（自动更新） |
+
+两者都使用 **ad-hoc 签名**，**不需要配置任何 secrets**（自动更新除外，见下）。
 
 发布流程：
 
@@ -76,6 +102,28 @@ chmod +x Configuration/dmg/create_dmg.sh
 git tag v0.1.0
 git push origin v0.1.0
 # CI 完成后自动出现带 DMG 的 Release
+```
+
+### 自动更新（Sparkle）
+
+自动更新需要配置一个仓库 Secret：
+
+```bash
+# 导出私钥（只需一次）
+/path/to/generate_keys -x sparkle_private_key.pem
+```
+
+然后在仓库 **Settings → Secrets and variables → Actions** 新建：
+
+- 名称：`SPARKLE_PRIVATE_KEY`
+- 值：上一步导出的 `.pem` 文件内容
+
+未配置时 release 工作流会跳过 appcast 生成并给出提示，其余步骤照常完成。
+
+本地生成 appcast：
+
+```bash
+python3 scripts/update_appcast.py --version 0.1.0 --dmg Release/Islet.dmg
 ```
 
 > 提示：GitHub Actions 在国内访问不稳定时，可在仓库 Settings → Actions 开启后直接使用，
@@ -99,6 +147,19 @@ xattr -dr com.apple.quarantine "/Applications/Islet.app"
 ```
 
 > macOS 15/26 上「系统设置」方法对部分用户可能失效，终端命令是可靠兜底。
+
+## 开发辅助脚本
+
+| 脚本 | 用途 |
+|---|---|
+| `scripts/build_local.py` | 本地一键构建（含 DMG） |
+| `scripts/localize_zh_hans.py` | 审校/补齐简体中文翻译，保持 Xcode 兼容的 key 排序 |
+| `scripts/sync_project_files.py` | 把 `boringNotch/features/` 下新增文件登记进 Xcode 工程 |
+| `scripts/test_lyric_parser.py` | 歌词解析器单元测试（YRC/KRC/LRC） |
+| `scripts/test_lyrics_pipeline.py` | 歌词链路端到端测试（真实请求网易云接口） |
+| `scripts/test_weather.py` | 天气模块测试（真实请求 Open-Meteo + WMO 映射断言） |
+| `scripts/test_pomodoro.py` | 番茄钟计时精度与状态流转测试 |
+| `scripts/update_appcast.py` | 生成签名的 Sparkle appcast |
 
 ## 常见问题
 
