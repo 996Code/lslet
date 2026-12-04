@@ -47,16 +47,33 @@ enum MediaControllerType: String, CaseIterable, Identifiable, Defaults.Serializa
     case appleMusic = "Apple Music"
     case spotify = "Spotify"
     case youtubeMusic = "YouTube Music"
-    
+
     var id: String { self.rawValue }
+
+    /// Localized name shown in the settings picker and the onboarding list.
+    var displayName: LocalizedStringKey {
+        switch self {
+        case .nowPlaying: return "Now Playing"
+        case .appleMusic: return "Apple Music"
+        case .spotify: return "Spotify"
+        case .youtubeMusic: return "YouTube Music"
+        }
+    }
 }
 
 // Sneak peek styles for selection in settings
 enum SneakPeekStyle: String, CaseIterable, Identifiable, Defaults.Serializable {
     case standard = "Default"
     case inline = "Inline"
-    
+
     var id: String { self.rawValue }
+
+    var displayName: LocalizedStringKey {
+        switch self {
+        case .standard: return "Default"
+        case .inline: return "Inline"
+        }
+    }
 }
 
 // Action to perform when Option (⌥) is held while pressing media keys
@@ -66,6 +83,14 @@ enum OptionKeyAction: String, CaseIterable, Identifiable, Defaults.Serializable 
     case none = "No Action"
 
     var id: String { self.rawValue }
+
+    var displayName: LocalizedStringKey {
+        switch self {
+        case .openSettings: return "Open System Settings"
+        case .showHUD: return "Show HUD"
+        case .none: return "No Action"
+        }
+    }
 }
 
 extension Defaults.Keys {
