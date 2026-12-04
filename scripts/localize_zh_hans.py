@@ -341,6 +341,36 @@ NEW_KEYS = {
     "Connects directly to the Spotify app.": "直接连接 Spotify 应用。",
     "Connects directly to the Apple Music app.": "直接连接 Apple Music 应用。",
     "Requires a third-party client with API plugin enabled.": "需要启用 API 插件的第三方客户端。",
+
+    # —— 歌词模块 ——
+    "Lyrics": "歌词",
+    "Display mode": "显示方式",
+    "Single line": "单行",
+    "Scrolling": "滚动",
+    "Karaoke": "卡拉OK",
+    "Lyrics offset": "歌词偏移",
+    "Reset offset": "重置偏移",
+    "Timing": "时间轴",
+    "Sources": "歌词来源",
+    "Advanced": "高级",
+    "Interface addresses": "接口地址",
+    "NetEase search": "网易云搜索",
+    "NetEase lyrics": "网易云歌词",
+    "LRCLIB": "LRCLIB",
+    "Status": "状态",
+    "Current track": "当前歌曲",
+    "Matched source": "匹配来源",
+    "Refetch lyrics": "重新获取歌词",
+    "NetEase Cloud Music": "网易云音乐",
+    "Local music files": "本地音乐文件",
+    "When enabled, Islet fetches lyrics for the currently playing track and scrolls them along with playback progress.":
+        "开启后，Islet 会为当前播放的歌曲获取歌词，并跟随播放进度滚动。",
+    "Adjust the offset if the lyrics appear ahead of or behind the music. Positive values delay the lyrics.":
+        "如果歌词比音乐快或慢，可以在这里调整偏移。正值表示歌词延后显示。",
+    "Sources are tried in order and the first one that returns lyrics wins. Failing sources are skipped silently.":
+        "歌词来源按顺序尝试，第一个成功的即被采用；失败的来源会被静默跳过。",
+    "Change these endpoints to use a mirror or a different provider.":
+        "修改这些地址可以切换到镜像站或其他服务。",
 }
 
 # 这些 key 在 zh-Hans 下应保持与英文一致（品牌名 / URL / 技术术语）

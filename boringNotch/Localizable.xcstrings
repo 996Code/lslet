@@ -2122,6 +2122,16 @@
         }
       }
     },
+    "Adjust the offset if the lyrics appear ahead of or behind the music. Positive values delay the lyrics." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "如果歌词比音乐快或慢，可以在这里调整偏移。正值表示歌词延后显示。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Advanced" : {
       "localizations" : {
         "ar" : {
@@ -4252,6 +4262,16 @@
         }
       }
     },
+    "Change these endpoints to use a mirror or a different provider." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "修改这些地址可以切换到镜像站或其他服务。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Charging" : {
       "localizations" : {
         "ar" : {
@@ -6082,6 +6102,16 @@
         }
       }
     },
+    "Current track" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "当前歌曲",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Currently selected: %@" : {
       "localizations" : {
         "ar" : {
@@ -7281,6 +7311,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已禁用"
+          }
+        }
+      }
+    },
+    "Display mode" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "显示方式",
+            "state" : "translated"
           }
         }
       }
@@ -11889,6 +11929,16 @@
         }
       }
     },
+    "Interface addresses" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "接口地址",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Islet" : {
       "localizations" : {
         "zh-Hans" : {
@@ -11944,6 +11994,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "Islet 设置",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Karaoke" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "卡拉OK",
             "state" : "translated"
           }
         }
@@ -12064,6 +12124,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "正在加载歌词…",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Local music files" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "本地音乐文件",
             "state" : "translated"
           }
         }
@@ -12365,6 +12435,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低电量模式"
+          }
+        }
+      }
+    },
+    "LRCLIB" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "LRCLIB",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Lyrics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "歌词",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Lyrics offset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "歌词偏移",
+            "state" : "translated"
           }
         }
       }
@@ -12965,6 +13065,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "匹配真实刘海高度"
+          }
+        }
+      }
+    },
+    "Matched source" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "匹配来源",
+            "state" : "translated"
           }
         }
       }
@@ -14465,6 +14575,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名称"
+          }
+        }
+      }
+    },
+    "NetEase Cloud Music" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "网易云音乐",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "NetEase lyrics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "网易云歌词",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "NetEase search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "网易云搜索",
+            "state" : "translated"
           }
         }
       }
@@ -17090,6 +17230,16 @@
         }
       }
     },
+    "Refetch lyrics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "重新获取歌词",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Release name" : {
       "localizations" : {
         "ar" : {
@@ -17900,6 +18050,16 @@
         }
       }
     },
+    "Reset offset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "重置偏移",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Reset to Defaults" : {
       "localizations" : {
         "ar" : {
@@ -18208,6 +18368,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行中"
+          }
+        }
+      }
+    },
+    "Scrolling" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "滚动",
+            "state" : "translated"
           }
         }
       }
@@ -20332,6 +20502,16 @@
         }
       }
     },
+    "Single line" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "单行",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Slider color" : {
       "localizations" : {
         "ar" : {
@@ -20732,6 +20912,26 @@
         }
       }
     },
+    "Sources" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "歌词来源",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Sources are tried in order and the first one that returns lyrics wins. Failing sources are skipped silently." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "歌词来源按顺序尝试，第一个成功的即被采用；失败的来源会被静默跳过。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Speed" : {
       "localizations" : {
         "ar" : {
@@ -20938,6 +21138,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "方形"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "状态",
+            "state" : "translated"
           }
         }
       }
@@ -21440,6 +21650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "充满所需时间：%lld 分钟"
+          }
+        }
+      }
+    },
+    "Timing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "时间轴",
+            "state" : "translated"
           }
         }
       }
@@ -23151,6 +23371,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新内容"
+          }
+        }
+      }
+    },
+    "When enabled, Islet fetches lyrics for the currently playing track and scrolls them along with playback progress." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "开启后，Islet 会为当前播放的歌曲获取歌词，并跟随播放进度滚动。",
+            "state" : "translated"
           }
         }
       }
