@@ -20,7 +20,7 @@ struct PomodoroSettings: View {
     @ObservedObject private var pomodoroManager = PomodoroManager.shared
 
     var body: some View {
-        Form {
+        Group {
             Section {
                 Defaults.Toggle(key: .enablePomodoro) {
                     Text("Show pomodoro timer in the notch")
@@ -73,7 +73,6 @@ struct PomodoroSettings: View {
                 Text("Statistics")
             }
         }
-        .navigationTitle("Pomodoro")
         .onChange(of: enablePomodoro) { _, _ in
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }

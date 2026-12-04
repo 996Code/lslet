@@ -21,7 +21,7 @@ struct WeatherSettings: View {
     @State private var showEndpointEditor = false
 
     var body: some View {
-        Form {
+        Group {
             Section {
                 Defaults.Toggle(key: .enableWeather) {
                     Text("Show weather in the notch")
@@ -115,7 +115,6 @@ struct WeatherSettings: View {
                 Text("Status")
             }
         }
-        .navigationTitle("Weather")
         .onAppear {
             weatherManager.cityName = weatherCity
         }

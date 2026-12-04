@@ -25,7 +25,7 @@ struct LyricsSettings: View {
     @State private var showEndpoints = false
 
     var body: some View {
-        Form {
+        Group {
             Section {
                 Defaults.Toggle(key: .enableLyrics) {
                     Text("Show lyrics below artist name")
@@ -158,7 +158,6 @@ struct LyricsSettings: View {
                 Text("Status")
             }
         }
-        .navigationTitle("Lyrics")
     }
 
     private var offetLabel: String {

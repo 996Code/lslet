@@ -22,7 +22,7 @@ struct HealthReminderSettings: View {
     @State private var sleepTime = Date()
 
     var body: some View {
-        Form {
+        Group {
             Section {
                 Defaults.Toggle(key: .enableWaterReminder) {
                     Text("Water reminder")
@@ -85,7 +85,6 @@ struct HealthReminderSettings: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Health reminders")
         .onAppear {
             var components = DateComponents()
             components.hour = sleepHour

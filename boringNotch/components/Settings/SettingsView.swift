@@ -28,30 +28,18 @@ struct SettingsView: View {
     /// 侧栏链接拆成两个计算属性，避免单个 ViewBuilder 表达式过大导致类型检查超时。
     private var efficiencyLinks: some View {
         Group {
-            NavigationLink(value: "General") {
-                Label("General", systemImage: "gear")
-            }
-            NavigationLink(value: "Appearance") {
-                Label("Appearance", systemImage: "eye")
-            }
-            NavigationLink(value: "Media") {
-                Label("Media", systemImage: "play.laptopcomputer")
-            }
-            NavigationLink(value: "Lyrics") {
-                Label("Lyrics", systemImage: "quote.bubble")
-            }
-            NavigationLink(value: "Weather") {
-                Label("Weather", systemImage: "cloud.sun.fill")
-            }
-            NavigationLink(value: "Pomodoro") {
-                Label("Pomodoro", systemImage: "timer")
-            }
-            NavigationLink(value: "Todo") {
-                Label("To-do", systemImage: "checklist")
-            }
-            NavigationLink(value: "Health") {
-                Label("Health reminders", systemImage: "heart.text.square")
-            }
+                NavigationLink(value: "General") {
+                    Label("General", systemImage: "gear")
+                }
+                NavigationLink(value: "Appearance") {
+                    Label("Appearance", systemImage: "eye")
+                }
+                NavigationLink(value: "Media") {
+                    Label("Media", systemImage: "play.laptopcomputer")
+                }
+                NavigationLink(value: "Efficiency") {
+                    Label("Efficiency panel", systemImage: "square.grid.2x2")
+                }
         }
     }
 
@@ -101,16 +89,8 @@ struct SettingsView: View {
                     Appearance()
                 case "Media":
                     Media()
-                case "Lyrics":
-                    LyricsSettings()
-                case "Weather":
-                    WeatherSettings()
-                case "Pomodoro":
-                    PomodoroSettings()
-                case "Todo":
-                    TodoSettings()
-                case "Health":
-                    HealthReminderSettings()
+                case "Efficiency":
+                    EfficiencySettings()
                 case "Calendar":
                     CalendarSettings()
                 case "HUD":
@@ -1190,9 +1170,6 @@ struct Appearance: View {
     @Default(.useMusicVisualizer) var useMusicVisualizer
     @Default(.customVisualizers) var customVisualizers
     @Default(.selectedVisualizer) var selectedVisualizer
-    @Default(.expandedWidth) var expandedWidth
-    @Default(.expandedHeight) var expandedHeight
-    @Default(.cardStyle) var cardStyle
 
     let icons: [String] = ["logo2"]
     @State private var selectedIcon: String = "logo2"
@@ -1211,63 +1188,6 @@ struct Appearance: View {
 
             } header: {
                 Text("General")
-            }
-
-            Section {
-                LabeledContent("Expanded width") {
-                    Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
-                        .onChange(of: expandedWidth) { _, _ in
-                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                        }
-                }
-                LabeledContent("Expanded height") {
-                    Slider(value: $expandedHeight, in: expandedHeightRange, step: 10)
-                        .onChange(of: expandedHeight) { _, _ in
-                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                        }
-                }
-                Picker("Card style", selection: $cardStyle) {
-                    ForEach(CardStyle.allCases) { style in
-                        Text(style.displayName).tag(style)
-                    }
-                }
-            } header: {
-                Text("Dashboard panel")
-            } footer: {
-                Text("The size applies when any efficiency module (weather, pomodoro, to-do) is enabled. Height needs 240 or more to fit the two-row card layout.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .compactWidgetBar) {
-                    Text("Compact widget bar in the closed notch")
-                }
-                LabeledContent("Arrangement") {
-                    HStack(spacing: 12) {
-                        Defaults.Toggle(key: .widgetBarShowClock) {
-                            Text("Clock")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowMusic) {
-                            Text("Music")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowWeather) {
-                            Text("Weather")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowPomodoro) {
-                            Text("Pomodoro")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowTodo) {
-                            Text("To-do")
-                        }
-                    }
-                }
-            } header: {
-                Text("Widget bar")
-            } footer: {
-                Text("The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
             Section {
@@ -1882,4 +1802,80 @@ func warningBadge(_ text: String, _ description: String) -> some View {
 
 #Preview {
     HUD()
+}
+
+/// 效率面板设置：天气 / 番茄钟 / 待办 / 健康提醒 + 面板尺寸 + 组件条，
+/// 合并原先侧栏的五个独立标签（对标 Nook X 的收纳式设置）。
+struct EfficiencySettings: View {
+    @Default(.expandedWidth) private var expandedWidth
+    @Default(.expandedHeight) private var expandedHeight
+    @Default(.cardStyle) private var cardStyle
+
+    var body: some View {
+        Form {
+            LyricsSettings()
+            WeatherSettings()
+            PomodoroSettings()
+            TodoSettings()
+            HealthReminderSettings()
+
+            Section {
+                LabeledContent("Expanded width") {
+                    Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
+                        .onChange(of: expandedWidth) { _, _ in
+                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
+                }
+                LabeledContent("Expanded height") {
+                    Slider(value: $expandedHeight, in: expandedHeightRange, step: 10)
+                        .onChange(of: expandedHeight) { _, _ in
+                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
+                }
+                Picker("Card style", selection: $cardStyle) {
+                    ForEach(CardStyle.allCases) { style in
+                        Text(style.displayName).tag(style)
+                    }
+                }
+            } header: {
+                Text("Panel size")
+            } footer: {
+                Text("The expanded panel hugs its content; the width cap limits how far it can grow when every card is enabled.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Defaults.Toggle(key: .compactWidgetBar) {
+                    Text("Compact widget bar in the closed notch")
+                }
+                LabeledContent("Arrangement") {
+                    HStack(spacing: 12) {
+                        Defaults.Toggle(key: .widgetBarShowClock) {
+                            Text("Clock")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowMusic) {
+                            Text("Music")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowWeather) {
+                            Text("Weather")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowPomodoro) {
+                            Text("Pomodoro")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowTodo) {
+                            Text("To-do")
+                        }
+                    }
+                }
+            } header: {
+                Text("Widget bar")
+            } footer: {
+                Text("The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Efficiency panel")
+    }
 }

@@ -8346,6 +8346,16 @@
         }
       }
     },
+    "Efficiency panel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "效率面板",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Enable Accessibility Access" : {
       "localizations" : {
         "zh-Hans" : {

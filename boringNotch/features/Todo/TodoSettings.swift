@@ -15,7 +15,7 @@ struct TodoSettings: View {
     @ObservedObject private var todoManager = TodoManager.shared
 
     var body: some View {
-        Form {
+        Group {
             Section {
                 Defaults.Toggle(key: .enableTodo) {
                     Text("Enable to-do list")
@@ -74,7 +74,6 @@ struct TodoSettings: View {
                 }
             }
         }
-        .navigationTitle("To-do")
         .onChange(of: enableTodo) { _, _ in
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }
