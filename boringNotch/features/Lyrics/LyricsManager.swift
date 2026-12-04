@@ -135,7 +135,7 @@ final class LyricsManager: ObservableObject {
                 fileURL = await LyricLocalProvider.currentLocalTrackURL()
             }
             if let fileURL {
-                let document = LyricLocalProvider.lyrics(forAudioFile: fileURL, duration: duration)
+                let document = await LyricLocalProvider.lyrics(forAudioFile: fileURL, duration: duration)
                 if !document.isEmpty { return document }
             }
         }

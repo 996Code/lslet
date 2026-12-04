@@ -107,12 +107,39 @@ def verify_app():
     subprocess.run(["codesign", "-dv", str(app)], check=False)
 
 
+def ensure_dmg_venv(venv: pathlib.Path) -> pathlib.Path:
+    """返回一个满足 dmgbuild（Python >= 3.10）的 venv 解释器。
+
+    系统/Xcode 自带的 python3 常是 3.9，装不了 dmgbuild 1.6.7；
+    有 uv 就用 `uv venv --python 3.12 --seed`，否则回退到当前解释器。
+    """
+    python = venv / "bin" / "python"
+
+    if python.exists():
+        result = subprocess.run(
+            [str(python), "--version"], capture_output=True, text=True
+        )
+        parts = result.stdout.strip().split()[-1].split(".")
+        if len(parts) >= 2 and (int(parts[0]), int(parts[1])) >= (3, 10):
+            return python  # 已满足版本要求，复用
+        shutil.rmtree(venv)
+
+    if shutil.which("uv"):
+        run(["uv", "venv", str(venv), "--python", "3.12", "--seed"])
+    else:
+        print(
+            "⚠️ 检测到 Python < 3.10 且未安装 uv，dmgbuild 可能无法安装。\n"
+            "   建议安装 uv：curl -LsSf https://astral.sh/uv/install.sh | sh",
+            file=sys.stderr,
+        )
+        run([sys.executable, "-m", "venv", str(venv)])
+    return python
+
+
 def build_dmg():
     print("\n== 打包 DMG ==")
     venv = pathlib.Path("/tmp/islet-dmg-venv")
-    if not venv.exists():
-        run([sys.executable, "-m", "venv", str(venv)])
-    python = venv / "bin" / "python"
+    python = ensure_dmg_venv(venv)
 
     requirements = ROOT / "Configuration" / "dmg" / "requirements.txt"
     run([str(python), "-m", "pip", "install", "--upgrade", "pip", "setuptools", "wheel"])

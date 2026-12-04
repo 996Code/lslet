@@ -66,9 +66,9 @@ enum LyricLocalProvider {
     /// - Parameters:
     ///   - url: 音频文件地址
     ///   - duration: 歌曲时长（用于给纯文本分配时间轴）
-    static func lyrics(forAudioFile url: URL, duration: Double) -> LyricDocument {
+    static func lyrics(forAudioFile url: URL, duration: Double) async -> LyricDocument {
         // 1. ID3 内嵌歌词
-        if let embedded = embeddedLyrics(from: url) {
+        if let embedded = await embeddedLyrics(from: url) {
             let trimmed = embedded.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty {
                 // 带时间戳就按 LRC 解析，否则当纯文本
@@ -99,14 +99,16 @@ enum LyricLocalProvider {
     }
 
     /// 读取音频文件内嵌歌词（mp3 的 ID3 USLT 帧、m4a 的 iTunes ©lyr 原子）。
-    private static func embeddedLyrics(from url: URL) -> String? {
+    private static func embeddedLyrics(from url: URL) async -> String? {
         let asset = AVURLAsset(url: url)
 
         // 遍历所有元数据格式，按 key 识别歌词项
-        for format in asset.availableMetadataFormats {
-            for item in asset.metadata(forFormat: format) {
+        let formats = (try? await asset.load(.availableMetadataFormats)) ?? []
+        for format in formats {
+            let items = (try? await asset.loadMetadata(for: format)) ?? []
+            for item in items {
                 guard isLyricsKey(item.key) else { continue }
-                if let value = item.stringValue, !value.isEmpty {
+                if let value = try? await item.load(.stringValue), !value.isEmpty {
                     return value
                 }
             }
