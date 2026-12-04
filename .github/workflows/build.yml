@@ -1,0 +1,116 @@
+name: Build Islet
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and package DMG
+    runs-on: macos-latest
+    permissions:
+      contents: write # only used when publishing tag releases
+    env:
+      PROJECT_NAME: boringNotch
+      APP_NAME: Islet
+      XCODE_VERSION: "26.6"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          XCODE_PATH="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [[ ! -d "$XCODE_PATH" ]]; then
+            echo "Xcode ${XCODE_VERSION} not found, falling back to default"
+            echo "Available:"
+            ls -d /Applications/Xcode*.app 2>/dev/null || true
+          else
+            sudo xcode-select -s "$XCODE_PATH"
+          fi
+          xcodebuild -version
+          swift --version
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project "$PROJECT_NAME.xcodeproj"
+
+      - name: Build (ad-hoc signed, no cert needed)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project "$PROJECT_NAME.xcodeproj" \
+            -scheme "$PROJECT_NAME" \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+
+      - name: Verify app bundle
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release/$APP_NAME.app"
+          [[ -d "$APP" ]] || { echo "::error::$APP missing"; exit 1; }
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist"
+          codesign -dv "$APP" 2>&1 | head -5 || true
+
+      - name: Create DMG
+        run: |
+          set -euo pipefail
+          VENV_DIR="$RUNNER_TEMP/venv"
+          python3 -m venv "$VENV_DIR"
+          source "$VENV_DIR/bin/activate"
+          python3 -m pip install --upgrade pip setuptools wheel
+          python3 -m pip install --require-hashes -r Configuration/dmg/requirements.txt
+          chmod +x Configuration/dmg/create_dmg.sh
+          mkdir -p Release
+          ./Configuration/dmg/create_dmg.sh \
+            "build/Build/Products/Release/$APP_NAME.app" \
+            "Release/$APP_NAME.dmg" \
+            "$APP_NAME"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}.dmg
+          path: Release/${{ env.APP_NAME }}.dmg
+
+      - name: Publish GitHub release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          NOTES="Islet（小岛）$TAG
+
+          基于 boring.notch 二次开发的中文刘海效率工具。
+
+          ### 安装
+          下载 DMG 后将 Islet 拖入「应用程序」文件夹。首次打开如遇 Gatekeeper 拦截：
+          系统设置 → 隐私与安全性 → 仍要打开。
+          详见 README 中的下载与安装指引。"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Release/$APP_NAME.dmg" --clobber
+          else
+            gh release create "$TAG" "Release/$APP_NAME.dmg" \
+              --title "Islet $TAG" \
+              --notes "$NOTES"
+          fi

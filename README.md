@@ -1,199 +1,103 @@
 <h1 align="center">
   <br>
-  <a href="http://theboring.name"><img src="https://framerusercontent.com/images/RFK4vs0kn8pRMuOO58JeyoemXA.png?scale-down-to=256" alt="Boring Notch" width="150"></a>
+  <img src="docs/images/icon-512.png" alt="Islet" width="150">
   <br>
-  Boring Notch
+  Islet · 小岛
   <br>
 </h1>
 
-
 <p align="center">
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/boring-notch"><img src="https://badges.crowdin.net/boring-notch/localized.svg"></a>
-  <img src="https://github.com/TheBoredTeam/boring.notch/actions/workflows/cicd.yml/badge.svg" alt="TheBoringNotch Build & Test" style="margin-right: 10px;" />
-  <a href="https://discord.gg/c8JXA7qrPm">
-    <img src="https://dcbadge.limes.pink/api/server/https://discord.gg/c8JXA7qrPm?style=flat" alt="Discord Badge" />
-  </a>
-  <a href="https://www.ko-fi.com/alexander5015">
-    <img src="https://srv-cdn.himpfen.io/badges/kofi/kofi-flat.svg" alt="Ko-Fi" />
-  </a>
+  <strong>让你的 MacBook 刘海变成一座效率小岛</strong>
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/14815?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-14815" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/14815" alt="TheBoredTeam%2Fboring.notch |    Trendshift" width="250" height="55"/></a>
-</p>
-<!--Welcome to **Boring.Notch**, the coolest way to make your MacBook's notch the star of the show! Forget about those boring status bars—our notch turns into a dynamic music control center, complete with a snazzy visualizer and all the music controls you need. It's like having a mini concert right at the top of your screen! -->
-
-Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with AirDrop support, a complete MacOS HUD replacement and more!
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/2d5f69c1-6e7b-4bc2-a6f1-bb9e27cf88a8" alt="Demo GIF" />
+  <a href="#下载与安装">下载与安装</a> ·
+  <a href="#功能">功能</a> ·
+  <a href="docs/BUILDING.md">从源码构建</a> ·
+  <a href="#开源声明">开源声明</a>
 </p>
 
-<!--https://github.com/user-attachments/assets/19b87973-4b3a-4853-b532-7e82d1d6b040-->
----
-<!--## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Roadmap](#-roadmap)
-- [Building from Source](#building-from-source)
-- [Contributing](#-contributing)
-- [Join our Discord Server](#join-our-discord-server)
-- [Star History](#star-history)
-- [Buy us a coffee!](#buy-us-a-coffee)
-- [Acknowledgments](#-acknowledgments)-->
-
-## Installation
-
-**System Requirements:**
-- macOS **14 Sonoma** or later
-- Apple Silicon or Intel Mac
-
 ---
 
-### Option 1: Download and Install Manually
-
-<a href="https://github.com/TheBoredTeam/boring.notch/releases/latest/download/boringNotch.dmg" target="_self"><img width="200" src="https://github.com/user-attachments/assets/e3179be1-8416-4b8a-b417-743e1ecc67d6" alt="Download for macOS" /></a>
-
-Once downloaded, open the `.dmg` and move **Boring Notch** to your `/Applications` folder.
-
-> [!IMPORTANT]
-> We don't have an Apple Developer account (yet 👀), so macOS will warn you that Boring Notch is from an unidentified developer on first launch. This is expected behavior.
->
-> You'll need to bypass this before the app will open. You only need to do this once. Use one of the methods below.
-
----
-
-#### Recommended: Terminal (Always Works)
-
-This is the quickest and easiest method. It only requires a single command and works consistently for all users. System Settings can sometimes fail and won't work for non-admin users.
-
-After moving Boring Notch to your Applications folder, run:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/Boring Notch.app"
-```
-
-Then open the app normally.
-
----
-
-#### Alternative: System Settings
+**Islet（小岛）** 是一款面向中文用户的 macOS 刘海效率工具：把原本「无聊」的刘海变成音乐控制中心、歌词滚动屏、天气面板、番茄钟与待办清单。悬停即展开，离开即收起，安静地待在屏幕顶部中央。
 
 > [!NOTE]
-> This method doesn't work for all users. If this doesn't work, use the Terminal method above.
+> Islet 基于开源项目 [boring.notch](https://github.com/TheBoredTeam/boring.notch)（GPL-3.0）二次开发，
+> 面向国内用户做了全量简体中文本地化与功能扩展。**不上架 App Store、不收费、完全开源**，
+> 通过 GitHub Releases 分发 DMG 安装包。
 
-1. Try to open the app — you'll see a security warning.
-2. Click **OK** to dismiss it.
-3. Open **System Settings** > **Privacy & Security**.
-4. Scroll to the bottom and click **Open Anyway** next to the Boring Notch warning.
-5. Confirm if prompted.
+## 系统要求
 
----
+- macOS **14 Sonoma** 及以上
+- Apple Silicon 或 Intel Mac
+- 无刘海屏的 Mac 同样可用（自动在屏幕顶部绘制仿真刘海）
 
-### Option 2: Install via Homebrew
+## 下载与安装
 
-You can also install using [Homebrew](https://brew.sh). The Homebrew installation automatically bypasses the macOS security warning described above.
+### 方式一：GitHub Releases（主渠道）
+
+从 [Releases 最新版本](https://github.com/OWNER/islet/releases/latest) 下载 `Islet.dmg`，
+打开后将 **Islet** 拖入「应用程序」文件夹。
+
+国内访问 GitHub 不稳定时，可使用 [Gitee 镜像仓库](https://gitee.com/) 的 Releases 页下载（同步发布）。
+
+### 方式二：从源码构建
+
+见 [构建指南](docs/BUILDING.md)。
+
+### 首次打开（重要）
+
+Islet 无 Apple 开发者证书签名，首次打开会被 macOS Gatekeeper 拦截，**这是预期行为**，放行一次即可：
+
+1. 双击打开 App，出现安全警告，点「好」
+2. 打开 **系统设置 → 隐私与安全性**
+3. 滚动到底部，点 **「仍要打开」**，确认
+
+终端党可以一步到位：
 
 ```bash
-brew install --cask TheBoredTeam/boring-notch/boring-notch
+xattr -dr com.apple.quarantine "/Applications/Islet.app"
 ```
 
-## Usage
+## 功能
 
-- Launch the app, and voilà—your notch is now the coolest part of your screen.
-- Hover over the notch to see it expand and reveal all its secrets.
-- Use the controls to manage your music like a rockstar.
-- Click the star in your menu bar to customize your notch to your heart's content.
+### 源自 boring.notch 的基础能力
 
-## 📋 Roadmap
-- [x] Playback live activity 🎧
-- [x] Calendar integration 📆
-- [x] Reminders integration ☑️
-- [x] Mirror 📷
-- [x] Charging indicator and current percentage 🔋
-- [x] Customizable gesture control 👆🏻
-- [x] Shelf functionality with AirDrop 📚
-- [x] Notch sizing customization, finetuning on different display sizes 🖥️
-- [x] System HUD replacements (volume, brightness, backlight) 🎚️💡⌨️
-- [ ] Bluetooth Live Activity (connect/disconnect for bluetooth devices) 
-- [ ] Weather integration ⛅️
-- [ ] Customizable Layout options 🛠️
-- [ ] Lock Screen Widgets 🔒
-- [ ] Extension system 🧩
-- [ ] Notifications (under consideration) 🔔
-<!-- - [ ] Clipboard history manager 📌 `Extension` -->
-<!-- - [ ] Download indicator of different browsers (Safari, Chromium browsers, Firefox) 🌍 `Extension`-->
-<!-- - [ ] Customizable function buttons 🎛️ -->
-<!-- - [ ] App switcher 🪄 -->
+- 🎵 **音乐控制**：控制 Apple Music / Spotify / 网易云音乐 / QQ 音乐等一切上报「正在播放」的客户端，带可视化频谱
+- 📆 **日历与提醒事项**：刘海内一览今日日程
+- 📚 **文件置物架（Shelf）**：临时存放文件，支持 AirDrop 快速分享
+- 🎚️ **系统 HUD 替换**：音量 / 亮度 / 键盘背光的浮动提示
+- 🔋 **充电指示**：连接电源时的动效与百分比
+- 📷 **镜子**：快速照一下自己
+- ⌨️ **可自定义手势与快捷键**
 
-<!-- ## 🧩 Extensions
-> [!NOTE]
-> We’re hard at work on some awesome extensions! Stay tuned, and we’ll keep you updated as soon as they’re released. -->
+### Islet 新增（路线图）
 
-## Building from Source
+- [x] **M1 · 全量简体中文**：设置、菜单、引导、通知全部中文（en/zh-Hans 双语，可扩展更多语言）
+- [ ] **M2 · 桌面歌词**：网易云公开接口匹配歌词，卡拉 OK 逐字 / 逐行滚动，支持偏移校准；Apple Music / 本地歌词兜底
+- [ ] **M3 · 效率三件套**：天气（Open-Meteo 免费无 key，可选和风天气）、番茄钟（25/5 循环 + 统计）、待办清单、喝水/久坐/入睡提醒
+- [ ] **M4 · 无刘海 Mac 支持**：外接显示器上绘制仿真刘海，Sparkle 自动更新
 
-### Prerequisites
+## 从源码构建
 
-- **macOS 15.6 or later**
-- **Xcode 26 or later**
+见 **[docs/BUILDING.md](docs/BUILDING.md)**（环境要求、Xcode/命令行构建、DMG 打包、CI 说明）。
 
-### Installation
+## 开源声明
 
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/TheBoredTeam/boring.notch.git
-   cd boring.notch
-   ```
+- Islet 基于 [TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.notch) 二次开发，感谢上游团队的出色工作
+- 本项目沿用 **GPL-3.0** 开源协议，见 [LICENSE](LICENSE)；第三方依赖许可见 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES)
+- 上游致谢：[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)、[NotchDrop](https://github.com/Lakr233/NotchDrop)
 
-2. **Open the Project in Xcode**:
-   ```bash
-   open boringNotch.xcodeproj
-   ```
+## 路线图与里程碑
 
-3. **Build and Run**:
-    - Click the "Run" button or press `Cmd + R`. Watch the magic unfold!
+| 里程碑 | 内容 | 状态 |
+|---|---|---|
+| M0 | 构建跑通 + CI + 文档 | ✅ |
+| M1 | 简体中文本地化 + 品牌改名 | ✅ |
+| M2 | 歌词模块 | 🚧 |
+| M3 | 天气 + 番茄钟 + Todo + 健康提醒 | 📅 |
+| M4 | 模拟刘海 + 发布打磨 | 📅 |
 
-## 🤝 Contributing
+## 参与贡献
 
-We’re all about good vibes and awesome contributions! Read [CONTRIBUTING.md](CONTRIBUTING.md) to learn how you can join the fun!
-
-## Join our Discord Server
-
-<a href="https://discord.gg/GvYcYpAKTu" target="_blank"><img src="https://iili.io/28m3GHv.png" alt="Join The Boring Server!" style="height: 60px !important;width: 217px !important;" ></a>
-
-## Star History
-<!-- BROKEN: GitHub now restricts the stargazer API for privacy reasons
-<a href="https://www.star-history.com/#TheBoredTeam/boring.notch&Timeline">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
- </picture>
-</a>
--->
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-dark.svg">
-   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-light.svg">
-   <img src="https://raw.githubusercontent.com/TheBoredTeam/org-star-chart-updater/main/projects/boring.notch/chart-light.svg" alt="TheBoredTeam/boring.notch GitHub star history">
- </picture>
-
-## Support us on Ko-fi!
-<!-- <a href="https://www.buymeacoffee.com/jfxh67wvfxq" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-red.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a> -->
-<a href="https://www.ko-fi.com/alexander5015" target="_blank"><img src="https://github.com/user-attachments/assets//a76175ef-7e93-475a-8b67-4922ba5964c2" alt="Support us on Ko-fi" style="height: 70px !important;width: 346px !important;" ></a>
-
-## 🎉 Acknowledgments
-
-We would like to express our gratitude to the authors and maintainers of the open-source projects that made this possible. 
-
-## Notable Projects
-- **[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)** –  An open-source project that allowed us to use the Now Playing source in macOS 15.4+
-- **[NotchDrop](https://github.com/Lakr233/NotchDrop)** – An open-source project that has been instrumental in developing the first version of the "Shelf" feature in Boring Notch.
-
-For a full list of licenses and attributions, please see the [Third-Party Licenses](./THIRD_PARTY_LICENSES.md) file.
-
-### Icon credits: [@maxtron95](https://github.com/maxtron95)
-### Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv)
-
-- **SwiftUI**: For making us look like coding wizards.
-- **You**: For being awesome and checking out **boring.notch**!
-
+欢迎 Issue 与 PR。提交信息使用 conventional commits 格式（`feat:` / `fix:` / `docs:` 等）。
