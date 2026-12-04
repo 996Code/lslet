@@ -302,10 +302,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // 打开状态下的视图立即使用新尺寸
         if vm.notchState == .open {
-            vm.notchSize = expandedSize(showPanel: showPanel)
+            vm.notchSize = expandedSize()
         }
         for viewModel in viewModels.values where viewModel.notchState == .open {
-            viewModel.notchSize = expandedSize(showPanel: showPanel)
+            viewModel.notchSize = expandedSize()
         }
     }
 

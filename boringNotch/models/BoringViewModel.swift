@@ -191,7 +191,7 @@ class BoringViewModel: NSObject, ObservableObject {
 
     func open() {
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
-        self.notchSize = expandedSize(showPanel: isDashboardEnabled)
+        self.notchSize = expandedSize()
         self.notchState = .open
 
         // Force music information update when notch is opened

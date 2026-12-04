@@ -2,9 +2,9 @@
 //  DashboardView.swift
 //  Islet · 效率卡片
 //
-//  展开态卡片看板（对标 Nook X）：
-//  第一行 = 音乐卡（常驻、320pt）+ 日历卡；第二行 = 天气/番茄钟/待办（紧凑块，≤250pt，居中）。
-//  看板始终生效——不再回落到上游的大音乐视图（那正是"展开超级大"的来源）。
+//  展开态卡片看板（对标 Nook X，单行流式排布）：
+//  所有启用的卡片并排一行（音乐 200 / 日历 240 / 天气 150 / 番茄钟 160 / 待办 180），
+//  行高固定 110pt；总宽超出面板上限时按比例压缩，面板整体贴内容居中。
 //
 
 import SwiftUI
@@ -20,55 +20,61 @@ struct DashboardView: View {
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.enableTodo) private var enableTodo
+    @Default(.expandedWidth) private var expandedWidth
+
+    /// 启用卡片的实际宽度：基准宽度超出面板上限时等比压缩
+    private var widths: (music: CGFloat, calendar: CGFloat, weather: CGFloat, pomodoro: CGFloat, todo: CGFloat) {
+        var cards: [(key: String, base: CGFloat)] = [("music", 200)]
+        if showCalendar { cards.append(("calendar", 240)) }
+        if enableWeather { cards.append(("weather", 150)) }
+        if enablePomodoro { cards.append(("pomodoro", 160)) }
+        if enableTodo { cards.append(("todo", 180)) }
+
+        let gaps = 8 * CGFloat(max(cards.count - 1, 0))
+        let padding: CGFloat = 52 // 内容内距 + 阴影缓冲
+        let maxW = min(max(expandedWidth, expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
+        let baseTotal = cards.reduce(CGFloat(0)) { $0 + $1.base } + gaps
+        let factor = min(1, (maxW - padding) / max(baseTotal, 1))
+
+        func width(_ key: String) -> CGFloat {
+            let base = cards.first { $0.key == key }?.base ?? 0
+            return cards.contains { $0.key == key } ? base * factor : 0
+        }
+        return (width("music"), width("calendar"), width("weather"), width("pomodoro"), width("todo"))
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let rowTwoCardCount = (showCalendar && enableWeather ? 1 : 0) + (enablePomodoro ? 1 : 0) + (enableTodo ? 1 : 0)
-            // 第二行没有卡片时第一行吃满高度上限（音乐卡本身 ~110pt）
-            let rowOneHeight = rowTwoCardCount == 0
-                ? min(110, geo.size.height)
-                : geo.size.height * 0.42
-            let rowTwoHeight = rowTwoCardCount == 0 ? 0 : geo.size.height - rowOneHeight - 8
+        let w = widths
 
-            VStack(spacing: 8) {
-                // 第一行：音乐卡（320pt）+ 日历卡（日历开启时平分剩余宽度）
-                HStack(spacing: 8) {
-                    MusicCardView()
-                        .dashboardCardStyle(tintColor: cardTint)
-                        .frame(width: 320)
-
-                    if showCalendar {
-                        CalendarView()
-                            .dashboardCardStyle()
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .frame(height: rowOneHeight, alignment: .top)
-                .frame(maxWidth: .infinity, alignment: .center)
-
-                // 第二行：天气 + 番茄钟 + 待办（紧凑块 ≤250pt，居中排布）
-                let available = geo.size.width - 20
-                let rowTwoCardWidth = min(250, (available - 8 * CGFloat(max(rowTwoCardCount - 1, 0))) / CGFloat(max(rowTwoCardCount, 1)))
-                HStack(alignment: .top, spacing: 8) {
-                    if showCalendar, enableWeather {
-                        WeatherPanelView()
-                            .dashboardCardStyle()
-                            .frame(width: rowTwoCardWidth)
-                    }
-                    if enablePomodoro {
-                        PomodoroPanelView()
-                            .dashboardCardStyle()
-                            .frame(width: rowTwoCardWidth)
-                    }
-                    if enableTodo {
-                        TodoPanelView()
-                            .dashboardCardStyle()
-                            .frame(width: rowTwoCardWidth)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: rowTwoHeight, alignment: .top)
+        return HStack(alignment: .top, spacing: 8) {
+            if w.music > 0 {
+                MusicCardView()
+                    .dashboardCardStyle(tintColor: cardTint)
+                    .frame(width: w.music)
+            }
+            if showCalendar, w.calendar > 0 {
+                CalendarView()
+                    .dashboardCardStyle()
+                    .frame(width: w.calendar, height: dashboardRowHeight - 10)
+            }
+            if enableWeather, w.weather > 0 {
+                WeatherPanelView()
+                    .dashboardCardStyle()
+                    .frame(width: w.weather)
+            }
+            if enablePomodoro, w.pomodoro > 0 {
+                PomodoroPanelView()
+                    .dashboardCardStyle()
+                    .frame(width: w.pomodoro)
+            }
+            if enableTodo, w.todo > 0 {
+                TodoPanelView()
+                    .dashboardCardStyle()
+                    .frame(width: w.todo)
             }
         }
+        .frame(height: dashboardRowHeight, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     /// 渐变主题下音乐卡使用专辑主色

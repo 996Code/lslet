@@ -28,18 +28,47 @@ let expandedHeightRange: ClosedRange<Double> = 240...400
         || Defaults[.showCalendar]
 }
 
-/// 展开态实际尺寸：读用户设置（对标 Nook X 的宽高参数可调），并夹在合法范围内。
-/// - 当效率卡片面板关闭时回落到基线的 openNotchSize，保持与上游一致的观感。
-@MainActor func expandedSize(showPanel: Bool) -> CGSize {
-    guard showPanel else { return openNotchSize }
-    let width = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
-    let height = min(max(Defaults[.expandedHeight], expandedHeightRange.lowerBound), expandedHeightRange.upperBound)
+/// 卡片看板各卡片的紧凑宽度（对标 Nook X：大部分组件 100~200pt）
+let dashboardCardWidths: [String: CGFloat] = [
+    "music": 200,
+    "calendar": 240,
+    "weather": 150,
+    "pomodoro": 160,
+    "todo": 180,
+]
+/// 卡片行高（固定）
+let dashboardRowHeight: CGFloat = 110
+
+/// 展开态面板的固有尺寸：按启用的卡片求宽（超宽时按比例压缩），高度 = 行数 × 行高 + 头部/边距。
+/// 刘海面板贴内容，不再使用固定的大底板。
+@MainActor func dashboardContentSize() -> CGSize {
+    var cards: [CGFloat] = [dashboardCardWidths["music"]!]
+    if Defaults[.showCalendar] { cards.append(dashboardCardWidths["calendar"]!) }
+    if Defaults[.enableWeather] { cards.append(dashboardCardWidths["weather"]!) }
+    if Defaults[.enablePomodoro] { cards.append(dashboardCardWidths["pomodoro"]!) }
+    if Defaults[.enableTodo] { cards.append(dashboardCardWidths["todo"]!) }
+
+    let gap: CGFloat = 8
+    let padding: CGFloat = 52 // 内容内距 + 阴影缓冲
+    let contentWidth = cards.reduce(0, +) + gap * CGFloat(max(cards.count - 1, 0)) + padding
+    let maxW = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
+    let width = min(max(contentWidth, 380), maxW)
+
+    // 日历+天气同开时天气换行到第二行
+    let twoRows = Defaults[.showCalendar] && Defaults[.enableWeather]
+    let rowsHeight = twoRows ? dashboardRowHeight * 2 + 8 : dashboardRowHeight
+    let height = rowsHeight + 32 + 24 // 头部 + 内外边距
     return CGSize(width: width, height: height)
+}
+
+/// 展开态实际尺寸（兼容旧调用点）
+@MainActor func expandedSize() -> CGSize {
+    dashboardContentSize()
 }
 
 /// 窗口总尺寸 = 展开尺寸 + 底部阴影缓冲（窗口始终全尺寸，收起态内容画小药丸，其余透明）
 @MainActor func fullWindowSize(showPanel: Bool) -> CGSize {
-    let size = expandedSize(showPanel: showPanel)
+    let size = expandedSize()
     return CGSize(width: size.width, height: size.height + shadowPadding)
 }
 
