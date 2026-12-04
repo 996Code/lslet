@@ -281,6 +281,8 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "Launch at login": "登录时启动",
+    "Music": "音乐",
     "Compact widget bar in the closed notch": "收起态显示组件条",
     "Arrangement": "排版",
     "Clock": "时钟",

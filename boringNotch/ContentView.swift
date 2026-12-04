@@ -329,9 +329,9 @@ struct ContentView: View {
                       } else if Defaults[.compactWidgetBar], vm.notchState == .closed, !vm.hideOnClosed, widgetBarHasContent {
                           // 收起态组件条（对标 Nook X）：只在有内容时出现（播放中/天气/番茄钟/待办），
                           // 排版学习 Nook X 的层级——标签在上 + 数值在下。
+                          // 宽度严格贴内容（不能用 maxWidth 外框——外框会按父视图提案撑满并居中内容），
                           // 空闲时不渲染，回落到原来的小药丸形态。
                           CompactWidgetBarView(height: max(36, vm.effectiveClosedNotchHeight + 6))
-                              .frame(maxWidth: 520)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
@@ -432,11 +432,11 @@ struct ContentView: View {
             && Defaults[.lyricsDisplayMode] == .danmaku
     }
 
-    /// 收起态组件条是否有内容（空闲时回落经典小药丸，对标"默认和以前一样"）
+    /// 收起态组件条是否有内容（空闲时回落经典小药丸，对标"默认和以前一样"）。
+    /// 时钟不作为触发条件——否则组件条会常驻，空闲形态就回不到小药丸了。
     private var widgetBarHasContent: Bool {
         let music = Defaults[.widgetBarShowMusic]
             && (musicManager.isPlaying || !musicManager.isPlayerIdle)
-        let clock = Defaults[.widgetBarShowClock]
         let weather = Defaults[.widgetBarShowWeather]
             && Defaults[.enableWeather] && weatherManager.snapshot != nil
         let pomodoro = Defaults[.widgetBarShowPomodoro]
@@ -444,7 +444,7 @@ struct ContentView: View {
         let todo = Defaults[.widgetBarShowTodo]
             && Defaults[.enableTodo] && Defaults[.todoShowInNotch]
             && todoManager.currentItem != nil
-        return music || clock || weather || pomodoro || todo
+        return music || weather || pomodoro || todo
     }
 
     @ViewBuilder

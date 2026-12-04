@@ -471,6 +471,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.showOnboardingWindow()
             }
             playWelcomeSound()
+        } else if ProcessInfo.processInfo.arguments.contains("-showSettings") {
+            // 临时调试入口：用于截图检查设置界面
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                SettingsWindowController.shared.showWindow()
+            }
         } else if MusicManager.shared.isNowPlayingDeprecated
             && Defaults[.mediaController] == .nowPlaying
         {

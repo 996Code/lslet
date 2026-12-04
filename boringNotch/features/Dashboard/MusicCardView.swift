@@ -29,8 +29,17 @@ struct MusicCardView: View {
             HStack(spacing: 10) {
                 albumArt
                 VStack(alignment: .leading, spacing: 2) {
-                    MarqueeText(.constant(musicManager.songTitle), font: .subheadline, nsFont: .subheadline, textColor: .white, frameWidth: cardTextWidth)
-                    MarqueeText(.constant(musicManager.artistName), font: .caption, nsFont: .body, textColor: tint, frameWidth: cardTextWidth)
+                    // MarqueeText 在卡片里偶发不渲染，这里直接用普通文本
+                    Text(musicManager.songTitle)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Text(musicManager.artistName)
+                        .font(.system(size: 10))
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                 }
                 Spacer(minLength: 0)
                 controls

@@ -39,9 +39,13 @@ struct DashboardView: View {
     /// 第二行 = 天气/番茄钟/待办（日历启用时天气仍在第二行），行高占 58%。
     private var cardBoard: some View {
         GeometryReader { geo in
+            let rowTwoCardCount = (showCalendar && enableWeather ? 1 : 0) + (enablePomodoro ? 1 : 0) + (enableTodo ? 1 : 0)
             let rowOneHasPartner = showCalendar || enableWeather
-            let rowOneHeight = rowOneHasPartner ? geo.size.height * 0.42 : min(100, geo.size.height * 0.42)
-            let rowTwoHeight = geo.size.height - rowOneHeight - 8
+            // 第二行没有卡片时第一行吃满高度（如只开了天气）
+            let rowOneHeight = rowTwoCardCount == 0
+                ? geo.size.height
+                : (rowOneHasPartner ? geo.size.height * 0.42 : min(100, geo.size.height * 0.42))
+            let rowTwoHeight = rowTwoCardCount == 0 ? 0 : geo.size.height - rowOneHeight - 8
 
             VStack(spacing: 8) {
                 // 第一行：音乐 + 日历（或日历关闭时与天气并排）
@@ -62,7 +66,8 @@ struct DashboardView: View {
                 }
                 .frame(height: rowOneHeight)
 
-                // 第二行：天气 + 番茄钟 + 待办（平分剩余宽度）
+                // 第二行：天气 + 番茄钟 + 待办。
+                // 多卡时平分宽度；单卡时限宽 300pt（不再整行拉伸）
                 HStack(alignment: .top, spacing: 8) {
                     if showCalendar, enableWeather {
                         WeatherPanelView()
@@ -72,15 +77,15 @@ struct DashboardView: View {
                     if enablePomodoro {
                         PomodoroPanelView()
                             .dashboardCardStyle()
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: rowTwoCardCount > 1 ? .infinity : 300)
                     }
                     if enableTodo {
                         TodoPanelView()
                             .dashboardCardStyle()
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: rowTwoCardCount > 1 ? .infinity : 300)
                     }
                 }
-                .frame(height: rowTwoHeight)
+                .frame(height: rowTwoHeight, alignment: .top)
             }
         }
     }
