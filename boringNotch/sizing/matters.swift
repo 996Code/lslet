@@ -22,9 +22,10 @@ let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: 
 let expandedWidthRange: ClosedRange<Double> = 520...900
 let expandedHeightRange: ClosedRange<Double> = 240...400
 
-/// 效率卡片面板是否启用（任一效率模块开启即启用，展开态切换为卡片看板）
+/// 效率卡片面板是否启用（任一效率模块或日历开启即启用，展开态切换为卡片看板）
 @MainActor var isDashboardEnabled: Bool {
     Defaults[.enableWeather] || Defaults[.enablePomodoro] || Defaults[.enableTodo]
+        || Defaults[.showCalendar]
 }
 
 /// 展开态实际尺寸：读用户设置（对标 Nook X 的宽高参数可调），并夹在合法范围内。

@@ -42,6 +42,7 @@ struct ContentView: View {
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.enableTodo) private var enableTodo
+    @Default(.showCalendar) private var showCalendar
     @Default(.expandedWidth) private var expandedWidth
     @Default(.expandedHeight) private var expandedHeight
 
@@ -50,7 +51,7 @@ struct ContentView: View {
     /// 所以这个 frame 必须恒等于 fullWindowSize（与展开/收起状态无关），
     /// 否则窗口会在状态切换时被系统来回改写（表现为刘海反复展开收起）。
     var fullContentSize: CGSize {
-        let showPanel = enableWeather || enablePomodoro || enableTodo
+        let showPanel = enableWeather || enablePomodoro || enableTodo || showCalendar
         let size = showPanel
             ? CGSize(
                 width: min(max(expandedWidth, expandedWidthRange.lowerBound), expandedWidthRange.upperBound),
