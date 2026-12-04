@@ -93,6 +93,26 @@ enum OptionKeyAction: String, CaseIterable, Identifiable, Defaults.Serializable 
     }
 }
 
+// 刘海内歌词的展示方式
+enum LyricsDisplayMode: String, CaseIterable, Identifiable, Defaults.Serializable {
+    /// 单行：只显示当前一行（与上游行为一致）
+    case singleLine = "Single line"
+    /// 滚动：显示当前行及前后若干行，逐行滚动
+    case scrolling = "Scrolling"
+    /// 卡拉OK：当前行逐字高亮
+    case karaoke = "Karaoke"
+
+    var id: String { self.rawValue }
+
+    var displayName: LocalizedStringKey {
+        switch self {
+        case .singleLine: return "Single line"
+        case .scrolling: return "Scrolling"
+        case .karaoke: return "Karaoke"
+        }
+    }
+}
+
 extension Defaults.Keys {
     // MARK: General
     static let menubarIcon = Key<Bool>("menubarIcon", default: true)
@@ -161,6 +181,34 @@ extension Defaults.Keys {
     static let musicControlSlotLimit = Key<Int>(
         "musicControlSlotLimit",
         default: MusicControlButton.defaultLayout.count
+    )
+
+    // MARK: Lyrics
+    /// 歌词偏移校准（秒）。正值表示歌词延后显示。
+    static let lyricsOffset = Key<Double>("lyricsOffset", default: 0)
+    /// 网易云音乐搜索接口地址（可换源）
+    static let lyricsNetEaseSearchEndpoint = Key<String>(
+        "lyricsNetEaseSearchEndpoint",
+        default: "https://music.163.com/api/search/get/web"
+    )
+    /// 网易云音乐歌词接口地址（可换源）
+    static let lyricsNetEaseLyricEndpoint = Key<String>(
+        "lyricsNetEaseLyricEndpoint",
+        default: "https://music.163.com/api/song/lyric"
+    )
+    /// LRCLIB 兜底接口地址（可换源）
+    static let lyricsLRCLibEndpoint = Key<String>(
+        "lyricsLRCLibEndpoint",
+        default: "https://lrclib.net/api/get"
+    )
+    static let lyricsUseNetEase = Key<Bool>("lyricsUseNetEase", default: true)
+    static let lyricsUseAppleMusic = Key<Bool>("lyricsUseAppleMusic", default: true)
+    static let lyricsUseLocalFiles = Key<Bool>("lyricsUseLocalFiles", default: true)
+    static let lyricsUseLRCLib = Key<Bool>("lyricsUseLRCLib", default: true)
+    /// 刘海内歌词显示模式
+    static let lyricsDisplayMode = Key<LyricsDisplayMode>(
+        "lyricsDisplayMode",
+        default: .singleLine
     )
     
     // MARK: Battery

@@ -143,6 +143,14 @@
 		B1F747F92EC7E94000F841DB /* LottieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F747F82EC7E94000F841DB /* LottieView.swift */; };
 		B1FEB4992C7686630066EBBC /* PanGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FEB4982C7686630066EBBC /* PanGesture.swift */; };
 		F38DE6482D8243E7008B5C6D /* BatteryActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */; };
+		08AA3060B9E1505A7CABCE7D /* LyricLocalProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63B7F9FB036B785A987EEC78 /* LyricLocalProvider.swift */; };
+		577A7601DDD9CC4D616987A8 /* LyricMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C86553E4073A5215D87D5FB /* LyricMatcher.swift */; };
+		A85DDE6932D654A7766AF673 /* LyricModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 711E9245FAEF817A42898C73 /* LyricModels.swift */; };
+		76E41745F96FD6D961A70159 /* LyricParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A6452F82FDFCC59D84D3A7 /* LyricParser.swift */; };
+		4B7F041A173315C776D0088D /* LyricProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6148CD9AC6FFFF57E90777B1 /* LyricProviders.swift */; };
+		2D2CF0026F3EB0FA3463D77D /* LyricsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B713D43EED871D542C32CEA6 /* LyricsManager.swift */; };
+		A76105BF930E4A0BEF50B0CA /* LyricsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A541299CC84445F66DDBCFF5 /* LyricsSettings.swift */; };
+		A0FF00786753E59DD0CBC6AD /* LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692DA054A6CB38FB2AF46F09 /* LyricsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -309,6 +317,14 @@
 		B1F747F82EC7E94000F841DB /* LottieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LottieView.swift; sourceTree = "<group>"; };
 		B1FEB4982C7686630066EBBC /* PanGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanGesture.swift; sourceTree = "<group>"; };
 		F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryActivityManager.swift; sourceTree = "<group>"; };
+		63B7F9FB036B785A987EEC78 /* LyricLocalProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricLocalProvider.swift; sourceTree = "<group>"; };
+		2C86553E4073A5215D87D5FB /* LyricMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricMatcher.swift; sourceTree = "<group>"; };
+		711E9245FAEF817A42898C73 /* LyricModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricModels.swift; sourceTree = "<group>"; };
+		F4A6452F82FDFCC59D84D3A7 /* LyricParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricParser.swift; sourceTree = "<group>"; };
+		6148CD9AC6FFFF57E90777B1 /* LyricProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricProviders.swift; sourceTree = "<group>"; };
+		B713D43EED871D542C32CEA6 /* LyricsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsManager.swift; sourceTree = "<group>"; };
+		A541299CC84445F66DDBCFF5 /* LyricsSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsSettings.swift; sourceTree = "<group>"; };
+		692DA054A6CB38FB2AF46F09 /* LyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -583,6 +599,7 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				6A899E3A40414C7C3D3424C8 /* features */,
 				11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */,
 			);
 			path = boringNotch;
@@ -757,6 +774,29 @@
 			path = Tips;
 			sourceTree = "<group>";
 		};
+		12E4B257E4691FB747599633 /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+				63B7F9FB036B785A987EEC78 /* LyricLocalProvider.swift */,
+				2C86553E4073A5215D87D5FB /* LyricMatcher.swift */,
+				711E9245FAEF817A42898C73 /* LyricModels.swift */,
+				F4A6452F82FDFCC59D84D3A7 /* LyricParser.swift */,
+				6148CD9AC6FFFF57E90777B1 /* LyricProviders.swift */,
+				B713D43EED871D542C32CEA6 /* LyricsManager.swift */,
+				A541299CC84445F66DDBCFF5 /* LyricsSettings.swift */,
+				692DA054A6CB38FB2AF46F09 /* LyricsView.swift */,
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		6A899E3A40414C7C3D3424C8 /* features */ = {
+			isa = PBXGroup;
+			children = (
+				12E4B257E4691FB747599633 /* Lyrics */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -899,6 +939,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				08AA3060B9E1505A7CABCE7D /* LyricLocalProvider.swift in Sources */,
+				577A7601DDD9CC4D616987A8 /* LyricMatcher.swift in Sources */,
+				A85DDE6932D654A7766AF673 /* LyricModels.swift in Sources */,
+				76E41745F96FD6D961A70159 /* LyricParser.swift in Sources */,
+				4B7F041A173315C776D0088D /* LyricProviders.swift in Sources */,
+				2D2CF0026F3EB0FA3463D77D /* LyricsManager.swift in Sources */,
+				A76105BF930E4A0BEF50B0CA /* LyricsSettings.swift in Sources */,
+				A0FF00786753E59DD0CBC6AD /* LyricsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
