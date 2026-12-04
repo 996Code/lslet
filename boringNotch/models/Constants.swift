@@ -174,6 +174,8 @@ extension Defaults.Keys {
     static let keepNotchExpanded = Key<Bool>("keepNotchExpanded", default: false)
     /// 是否在刘海头部显示锁定展开按钮
     static let showKeepNotchExpandedToggle = Key<Bool>("showKeepNotchExpandedToggle", default: true)
+    /// 收起态宽组件条（对标 Nook X 的标志性形态，替代 185pt 小药丸）
+    static let compactWidgetBar = Key<Bool>("compactWidgetBar", default: true)
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)

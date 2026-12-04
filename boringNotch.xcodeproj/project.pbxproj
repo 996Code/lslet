@@ -168,6 +168,7 @@
 		B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */; };
 		1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */; };
 		72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */; };
+		6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB1146F20998718776583BD /* CompactWidgetBarView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -359,6 +360,7 @@
 		07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStyle.swift; sourceTree = "<group>"; };
 		1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCardView.swift; sourceTree = "<group>"; };
 		5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuLyricsView.swift; sourceTree = "<group>"; };
+		CEB1146F20998718776583BD /* CompactWidgetBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactWidgetBarView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -633,6 +635,7 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				AD1149F91B1574F9F25A78B2 /* features */,
 				A43B0321B61EAE31CEBC4110 /* features */,
 				B357C14064B15E051349F3A6 /* features */,
 				6A899E3A40414C7C3D3424C8 /* features */,
@@ -965,6 +968,67 @@
 			path = features;
 			sourceTree = "<group>";
 		};
+		EBB21F0F8708545D5CDAD710 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				CEB1146F20998718776583BD /* CompactWidgetBarView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		12A731B230B799C8DC3A2BA9 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		DFB4598DFDB466FEBBBE9EC9 /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		F4B30AF495BC5A8BB2077ED7 /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		495BC260C137B71AD6C7583E /* Todo */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Todo;
+			sourceTree = "<group>";
+		};
+		0AD8E76984F6202EE2D58627 /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		AD1149F91B1574F9F25A78B2 /* features */ = {
+			isa = PBXGroup;
+			children = (
+				EBB21F0F8708545D5CDAD710 /* Dashboard */,
+				12A731B230B799C8DC3A2BA9 /* Health */,
+				DFB4598DFDB466FEBBBE9EC9 /* Lyrics */,
+				F4B30AF495BC5A8BB2077ED7 /* Pomodoro */,
+				495BC260C137B71AD6C7583E /* Todo */,
+				0AD8E76984F6202EE2D58627 /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1114,6 +1178,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */,
 				B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */,
 				1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */,
 				72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */,

@@ -5942,6 +5942,16 @@
         }
       }
     },
+    "Compact widget bar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "收起态组件条",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Completed today" : {
       "localizations" : {
         "zh-Hans" : {
@@ -11674,6 +11684,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "悬停延迟"
+          }
+        }
+      }
+    },
+    "Hover to expand" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "悬停展开",
+            "state" : "translated"
           }
         }
       }

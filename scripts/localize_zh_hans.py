@@ -281,6 +281,8 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "Hover to expand": "悬停展开",
+    "Compact widget bar": "收起态组件条",
     "Expanded width": "展开宽度",
     "Expanded height": "展开高度",
     "Card style": "卡片风格",

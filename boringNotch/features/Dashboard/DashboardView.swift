@@ -34,13 +34,17 @@ struct DashboardView: View {
         }
     }
 
-    /// 卡片看板：两行布局
+    /// 卡片看板：两行布局（对标 Nook X）。
+    /// 第一行 = 音乐卡 + 日历卡（日历关闭时由天气卡补位），行高占 42%。
+    /// 第二行 = 天气/番茄钟/待办（日历启用时天气仍在第二行），行高占 58%。
     private var cardBoard: some View {
         GeometryReader { geo in
-            let rowHeight = (geo.size.height - 8) / 2
+            let rowOneHasPartner = showCalendar || enableWeather
+            let rowOneHeight = rowOneHasPartner ? geo.size.height * 0.42 : min(100, geo.size.height * 0.42)
+            let rowTwoHeight = geo.size.height - rowOneHeight - 8
 
             VStack(spacing: 8) {
-                // 第一行：音乐 + 日历（各占一半）
+                // 第一行：音乐 + 日历（或日历关闭时与天气并排）
                 HStack(spacing: 8) {
                     MusicCardView()
                         .dashboardCardStyle(tintColor: cardTint)
@@ -50,13 +54,17 @@ struct DashboardView: View {
                         CalendarView()
                             .dashboardCardStyle()
                             .frame(maxWidth: .infinity)
+                    } else if enableWeather {
+                        WeatherPanelView()
+                            .dashboardCardStyle()
+                            .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(height: rowHeight)
+                .frame(height: rowOneHeight)
 
                 // 第二行：天气 + 番茄钟 + 待办（平分剩余宽度）
                 HStack(alignment: .top, spacing: 8) {
-                    if enableWeather {
+                    if showCalendar, enableWeather {
                         WeatherPanelView()
                             .dashboardCardStyle()
                             .frame(maxWidth: .infinity)
@@ -72,7 +80,7 @@ struct DashboardView: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(height: rowHeight)
+                .frame(height: rowTwoHeight)
             }
         }
     }
