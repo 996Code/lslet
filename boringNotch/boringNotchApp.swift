@@ -582,9 +582,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     step: step,
                     onFinish: {
                         window.orderOut(nil)
-//                        NSApp.setActivationPolicy(.accessory)
                         window.close()
+                        // 引导页期间以临时 .regular 模式展示（见下方），结束后恢复常驻菜单栏应用
+                        NSApp.setActivationPolicy(.accessory)
                         NSApp.deactivate()
+                        // 引导期间刘海可能被点开且无法自动收起（handleHover 在 firstLaunch 时被忽略），
+                        // 这里兜底收拢
+                        Task { @MainActor in
+                            self.vm.close()
+                        }
                     },
                     onOpenSettings: {
                         window.close()
@@ -597,7 +603,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onboardingWindowController = NSWindowController(window: window)
         }
 
-//        NSApp.setActivationPolicy(.regular)
+        // 本应用是 LSUIElement（.accessory），其窗口拿不到 key 状态，
+        // SwiftUI 按钮收不到点击（首次点击只会尝试激活窗口）。引导页临时切换为
+        // .regular，让窗口可以正常成为 key 并响应点击，结束后恢复。
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         onboardingWindowController?.window?.makeKeyAndOrderFront(nil)
         onboardingWindowController?.window?.orderFrontRegardless()

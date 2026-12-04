@@ -121,7 +121,8 @@ struct ContentView: View {
                     )
                 
                 mainLayout
-                    .frame(height: vm.notchState == .open ? vm.notchSize.height : nil)
+                    // 顶部对齐：展开内容不足 190pt 时也要贴住菜单栏，而不是悬浮在窗口中央
+                    .frame(height: vm.notchState == .open ? vm.notchSize.height : nil, alignment: .top)
                     .conditionalModifier(true) { view in
                         let openAnimation = Animation.spring(response: 0.42, dampingFraction: 0.8, blendDuration: 0)
                         let closeAnimation = Animation.spring(response: 0.45, dampingFraction: 1.0, blendDuration: 0)
@@ -135,6 +136,9 @@ struct ContentView: View {
                         handleHover(hovering)
                     }
                     .onTapGesture {
+                        // 引导期间 handleHover 被 firstLaunch 门禁忽略，点开将无法自动收起，
+                        // 所以引导完成前不允许点开刘海
+                        guard !coordinator.firstLaunch else { return }
                         doOpen()
                     }
                     .conditionalModifier(Defaults[.enableGestures]) { view in
