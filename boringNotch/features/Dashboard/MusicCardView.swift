@@ -59,7 +59,7 @@ struct MusicCardView: View {
         }
     }
 
-    /// 专辑封面（40pt，播放时轻微放大）
+    /// 专辑封面（40pt，点击跳转正在播放的音乐 App）
     private var albumArt: some View {
         ZStack(alignment: .bottomTrailing) {
             Image(nsImage: musicManager.albumArt)
@@ -80,6 +80,11 @@ struct MusicCardView: View {
         }
         .scaleEffect(musicManager.isPlaying ? 1 : 0.94)
         .animation(.smooth(duration: 0.3), value: musicManager.isPlaying)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            musicManager.openMusicApp()
+        }
+        .help("Open the music app")
     }
 
     /// 播放控制：上一首 / 播放暂停 / 下一首
@@ -101,20 +106,22 @@ struct MusicCardView: View {
         }
     }
 
-    /// 细进度条 + 时间
+    /// 细进度条 + 时间（TimelineView 内按 timestampDate/playbackRate 插值，
+    /// 因为 elapsedTime 只在播放器推送状态时更新，直接读会静止不动）
     private var progressSlider: some View {
-        TimelineView(.animation(minimumInterval: 0.5)) { _ in
+        TimelineView(.animation(minimumInterval: 0.5)) { timeline in
+            let position = currentPosition(at: timeline.date)
             VStack(spacing: 2) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.18))
                         Capsule().fill(tint)
-                            .frame(width: progressFraction * geo.size.width)
+                            .frame(width: progressFraction(position) * geo.size.width)
                     }
                 }
                 .frame(height: 4)
                 HStack {
-                    Text(formatTime(musicManager.elapsedTime))
+                    Text(formatTime(position))
                     Spacer()
                     Text(formatTime(musicManager.songDuration))
                 }
@@ -125,9 +132,17 @@ struct MusicCardView: View {
         }
     }
 
-    private var progressFraction: CGFloat {
+    /// 与 LyricsView 一致的进度插值
+    private func currentPosition(at date: Date) -> Double {
+        guard musicManager.isPlaying else { return musicManager.elapsedTime }
+        let delta = date.timeIntervalSince(musicManager.timestampDate)
+        let progressed = musicManager.elapsedTime + (delta * musicManager.playbackRate)
+        return min(max(progressed, 0), max(musicManager.songDuration, 0))
+    }
+
+    private func progressFraction(_ position: Double) -> CGFloat {
         guard musicManager.songDuration > 0 else { return 0 }
-        return CGFloat(min(musicManager.elapsedTime / musicManager.songDuration, 1))
+        return CGFloat(min(position / musicManager.songDuration, 1))
     }
 
     private func formatTime(_ time: TimeInterval) -> String {
