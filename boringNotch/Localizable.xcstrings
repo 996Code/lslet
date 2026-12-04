@@ -17220,6 +17220,16 @@
         }
       }
     },
+    "Pin frequently used apps; their icons show in the notch header, next to the tabs." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "钉住常用应用，图标显示在刘海头部的标签页旁边。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Plain" : {
       "localizations" : {
         "zh-Hans" : {

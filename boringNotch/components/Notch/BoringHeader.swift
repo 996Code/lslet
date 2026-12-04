@@ -16,11 +16,15 @@ struct BoringHeader: View {
     @Default(.keepNotchExpanded) private var keepNotchExpanded
     var body: some View {
         HStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 8) {
                 if (!tvm.isEmpty || coordinator.alwaysShowTabs) && Defaults[.boringShelf] {
                     TabSelectionView()
                 } else if vm.notchState == .open {
                     EmptyView()
+                }
+                // 快捷启动入口：钉住的 App 图标排在标签页后面（对标 Nook X 顶栏）
+                if Defaults[.enableQuickLaunch] {
+                    QuickLaunchHeaderIcons()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

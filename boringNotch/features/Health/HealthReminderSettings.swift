@@ -13,13 +13,7 @@ struct HealthReminderSettings: View {
     @Default(.waterReminderInterval) private var waterInterval
     @Default(.enableStretchReminder) private var stretchEnabled
     @Default(.stretchReminderInterval) private var stretchInterval
-    @Default(.enableSleepReminder) private var sleepEnabled
-    @Default(.sleepReminderHour) private var sleepHour
-    @Default(.sleepReminderMinute) private var sleepMinute
-    @Default(.healthReminderSound) private var soundEnabled
-
     @ObservedObject private var healthManager = HealthReminderManager.shared
-    @State private var sleepTime = Date()
 
     var body: some View {
         Group {
@@ -48,32 +42,6 @@ struct HealthReminderSettings: View {
             }
 
             Section {
-                Defaults.Toggle(key: .enableSleepReminder) {
-                    Text("Bedtime reminder")
-                }
-                DatePicker(
-                    "Reminder time",
-                    selection: $sleepTime,
-                    displayedComponents: .hourAndMinute
-                )
-                .disabled(!sleepEnabled)
-                .onChange(of: sleepTime) { _, newValue in
-                    let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-                    sleepHour = components.hour ?? 23
-                    sleepMinute = components.minute ?? 0
-                }
-            } header: {
-                Text("Bedtime")
-            } footer: {
-                Text("Sends a gentle reminder at the set time every day.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .healthReminderSound) {
-                    Text("Play a sound")
-                }
                 Button("Send a test notification") {
                     healthManager.sendTestNotification()
                 }
@@ -84,12 +52,6 @@ struct HealthReminderSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-        }
-        .onAppear {
-            var components = DateComponents()
-            components.hour = sleepHour
-            components.minute = sleepMinute
-            sleepTime = Calendar.current.date(from: components) ?? Date()
         }
     }
 }

@@ -56,3 +56,34 @@ struct LauncherCardView: View {
         }
     }
 }
+
+
+/// 刘海头部快捷入口：钉住的 App 小图标，点击即启动（对标 Nook X 顶栏图标）。
+struct QuickLaunchHeaderIcons: View {
+    @ObservedObject var store: LauncherStore = .shared
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(store.apps, id: \.self) { bundleID in
+                Button {
+                    store.launch(bundleID)
+                } label: {
+                    if let icon = store.icon(for: bundleID) {
+                        Image(nsImage: icon)
+                            .resizable()
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(width: 22, height: 22)
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .opacity(0.85)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Color.white.opacity(0.15))
+                            .frame(width: 22, height: 22)
+                    }
+                }
+                .buttonStyle(.plain)
+                .help(store.displayName(for: bundleID))
+            }
+        }
+    }
+}

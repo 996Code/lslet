@@ -1811,10 +1811,6 @@ struct EfficiencySettings: View {
     @Default(.expandedHeight) private var expandedHeight
     @Default(.cardStyle) private var cardStyle
     @Default(.enableQuickLaunch) private var enableQuickLaunch
-    @Default(.enableAIChat) private var enableAIChat
-    @Default(.aiBaseURL) private var aiBaseURL
-    @Default(.aiAPIKey) private var aiAPIKey
-    @Default(.aiModel) private var aiModel
 
     var body: some View {
         Form {
@@ -1834,55 +1830,7 @@ struct EfficiencySettings: View {
             } header: {
                 Text("Quick launch")
             } footer: {
-                Text("Pin frequently used apps and launch them from the notch card.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .enableQuickNote) {
-                    Text("Quick note card")
-                }
-            } header: {
-                Text("Quick note")
-            } footer: {
-                Text("Jot a line in the notch; it autosaves locally.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .enableClipboardHistory) {
-                    Text("Clipboard history card")
-                }
-                Button("Clear clipboard history") {
-                    ClipboardManager.shared.clearAll()
-                }
-                .disabled(!ClipboardManager.shared.isRunning)
-            } header: {
-                Text("Clipboard history")
-            } footer: {
-                Text("Keeps the last 8 text items on this Mac only. The card appears once something is copied.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .enableAIChat) {
-                    Text("AI chat card")
-                }
-                if enableAIChat {
-                    TextField("接口地址（OpenAI 兼容）", text: $aiBaseURL)
-                        .textFieldStyle(.roundedBorder)
-                    SecureField("API Key", text: $aiAPIKey)
-                        .textFieldStyle(.roundedBorder)
-                    TextField("模型（如 deepseek-chat）", text: $aiModel)
-                        .textFieldStyle(.roundedBorder)
-                }
-            } header: {
-                Text("AI chat")
-            } footer: {
-                Text("Works with any OpenAI-compatible endpoint (DeepSeek, Qwen, etc.). The key stays on this Mac.")
+                Text("Pin frequently used apps; their icons show in the notch header, next to the tabs.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

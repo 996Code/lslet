@@ -184,20 +184,10 @@ extension Defaults.Keys {
     static let widgetBarShowPomodoro = Key<Bool>("widgetBarShowPomodoro", default: true)
     static let widgetBarShowTodo = Key<Bool>("widgetBarShowTodo", default: true)
 
-    // MARK: 快捷启动 / 速记 / 剪贴板 / AI 对话（对标 Nook X 组件）
+    // MARK: 快捷启动（对标 Nook X 组件）
     static let enableQuickLaunch = Key<Bool>("enableQuickLaunch", default: false)
     /// 钉住的应用（bundle ID，顺序即显示顺序）
     static let quickLaunchApps = Key<[String]>("quickLaunchApps", default: [])
-    static let enableQuickNote = Key<Bool>("enableQuickNote", default: false)
-    static let quickNoteText = Key<String>("quickNoteText", default: "")
-    static let enableClipboardHistory = Key<Bool>("enableClipboardHistory", default: false)
-    /// 最近复制的文本（隐私敏感，仅存本机 Defaults）
-    static let clipboardHistory = Key<[String]>("clipboardHistory", default: [])
-    static let enableAIChat = Key<Bool>("enableAIChat", default: false)
-    /// OpenAI 兼容接口配置（DeepSeek / 通义兼容模式 / 自定义）
-    static let aiBaseURL = Key<String>("aiBaseURL", default: "https://api.deepseek.com/v1")
-    static let aiAPIKey = Key<String>("aiAPIKey", default: "")
-    static let aiModel = Key<String>("aiModel", default: "deepseek-chat")
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)
@@ -308,10 +298,6 @@ extension Defaults.Keys {
     static let waterReminderInterval = Key<Int>("waterReminderInterval", default: 45)
     static let enableStretchReminder = Key<Bool>("enableStretchReminder", default: false)
     static let stretchReminderInterval = Key<Int>("stretchReminderInterval", default: 60)
-    static let enableSleepReminder = Key<Bool>("enableSleepReminder", default: false)
-    static let sleepReminderHour = Key<Int>("sleepReminderHour", default: 23)
-    static let sleepReminderMinute = Key<Int>("sleepReminderMinute", default: 0)
-    static let healthReminderSound = Key<Bool>("healthReminderSound", default: true)
     
     // MARK: Battery
     static let showPowerStatusNotifications = Key<Bool>("showPowerStatusNotifications", default: true)

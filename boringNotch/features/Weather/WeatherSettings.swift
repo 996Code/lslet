@@ -18,6 +18,7 @@ struct WeatherSettings: View {
     @Default(.weatherOpenMeteoEndpoint) private var openMeteoEndpoint
 
     @ObservedObject private var weatherManager: WeatherManager = .shared
+    @State private var showEndpoints = false
     @State private var showEndpointEditor = false
 
     var body: some View {
@@ -86,10 +87,14 @@ struct WeatherSettings: View {
             }
 
             Section {
-                DisclosureGroup("Interface address") {
+                if showEndpoints {
                     TextField("", text: $openMeteoEndpoint)
                         .textFieldStyle(.roundedBorder)
                 }
+                Button(showEndpoints ? "收起接口地址" : "展开接口地址") {
+                    withAnimation { showEndpoints.toggle() }
+                }
+                .buttonStyle(.borderless)
             } header: {
                 Text("Advanced")
             } footer: {

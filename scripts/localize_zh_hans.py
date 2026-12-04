@@ -294,7 +294,7 @@ NEW_KEYS = {
     "Clipboard history": "剪贴板历史",
     "AI chat card": "AI 对话卡",
     "AI chat": "AI 对话",
-    "Pin frequently used apps and launch them from the notch card.": "钉住常用应用，从刘海卡片一键启动。",
+    "Pin frequently used apps; their icons show in the notch header, next to the tabs.": "钉住常用应用，图标显示在刘海头部的标签页旁边。",
     "Jot a line in the notch; it autosaves locally.": "在刘海里随手记一句话，自动保存到本地。",
     "Keeps the last 8 text items on this Mac only. The card appears once something is copied.": "仅在本机保留最近 8 条复制的文本；有复制内容后卡片才会出现。",
     "Works with any OpenAI-compatible endpoint (DeepSeek, Qwen, etc.). The key stays on this Mac.": "兼容任意 OpenAI 接口（DeepSeek、通义等）；API Key 仅保存在本机。",

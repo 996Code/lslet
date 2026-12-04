@@ -111,7 +111,7 @@ struct LyricsSettings: View {
             }
 
             Section {
-                DisclosureGroup("Interface addresses") {
+                if showEndpoints {
                     LabeledContent("NetEase search") {
                         TextField("", text: $netEaseSearchEndpoint)
                             .textFieldStyle(.roundedBorder)
@@ -125,6 +125,10 @@ struct LyricsSettings: View {
                             .textFieldStyle(.roundedBorder)
                     }
                 }
+                Button(showEndpoints ? "收起接口地址" : "展开接口地址") {
+                    withAnimation { showEndpoints.toggle() }
+                }
+                .buttonStyle(.borderless)
             } header: {
                 Text("Advanced")
             } footer: {

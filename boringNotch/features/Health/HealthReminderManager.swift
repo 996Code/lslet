@@ -54,36 +54,6 @@ final class HealthReminderManager: ObservableObject {
         }
     }
 
-    var sleepEnabled: Bool {
-        get { Defaults[.enableSleepReminder] }
-        set {
-            Defaults[.enableSleepReminder] = newValue
-            rescheduleAll()
-        }
-    }
-
-    var sleepTime: Date {
-        get {
-            var components = DateComponents()
-            components.hour = Defaults[.sleepReminderHour]
-            components.minute = Defaults[.sleepReminderMinute]
-            return Calendar.current.date(from: components) ?? Date()
-        }
-        set {
-            let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-            Defaults[.sleepReminderHour] = components.hour ?? 23
-            Defaults[.sleepReminderMinute] = components.minute ?? 0
-            rescheduleAll()
-        }
-    }
-
-    var soundEnabled: Bool {
-        get { Defaults[.healthReminderSound] }
-        set {
-            Defaults[.healthReminderSound] = newValue
-            rescheduleAll()
-        }
-    }
 
     // MARK: - 权限
 
@@ -124,15 +94,6 @@ final class HealthReminderManager: ObservableObject {
             )
         }
 
-        if sleepEnabled {
-            scheduleDaily(
-                identifier: "health.sleep",
-                title: String(localized: "Time to wind down"),
-                body: String(localized: "Consider going to bed soon. Good night!"),
-                hour: Defaults[.sleepReminderHour],
-                minute: Defaults[.sleepReminderMinute]
-            )
-        }
     }
 
     /// 立即触发一次提醒（设置页的「测试通知」）。
@@ -142,7 +103,7 @@ final class HealthReminderManager: ObservableObject {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Health reminder")
         content.body = String(localized: "This is what the reminder looks like.")
-        content.sound = soundEnabled ? .default : nil
+        content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
         let request = UNNotificationRequest(
@@ -165,7 +126,6 @@ final class HealthReminderManager: ObservableObject {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = soundEnabled ? .default : nil
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: true)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
@@ -183,7 +143,6 @@ final class HealthReminderManager: ObservableObject {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = soundEnabled ? .default : nil
 
         var components = DateComponents()
         components.hour = hour

@@ -2,10 +2,9 @@
 //  DashboardView.swift
 //  Islet · 效率卡片
 //
-//  展开态卡片看板（对标 Nook X，单行流式排布）：
-//  启用的卡片并排一行（音乐 200 / 快捷启动 200 / 速记 200 / 剪贴板 180 /
-//  天气 150 / 番茄钟 160 / 待办 180 / 日历 240 / AI 260），行高固定 120pt。
-//  总宽超出面板上限时按比例压缩，面板整体贴内容居中（宽度由 dashboardContentSize 决定）。
+//  展开态卡片看板（对标 Nook X，紧凑流式排布）：
+//  启用的卡片按设计宽度（100~200pt）并排，一行放不下自动换行，
+//  行高固定 110pt；行布局与面板尺寸由 dashboardLayout() 统一决定（贴内容）。
 //
 
 import SwiftUI
@@ -17,70 +16,48 @@ struct DashboardView: View {
     var albumArtNamespace: Namespace.ID
 
     @ObservedObject var musicManager = MusicManager.shared
-    @Default(.showCalendar) private var showCalendar
-    @Default(.enableWeather) private var enableWeather
-    @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.enableTodo) private var enableTodo
-    @Default(.enableQuickLaunch) private var enableQuickLaunch
-    @Default(.enableQuickNote) private var enableQuickNote
-    @Default(.enableClipboardHistory) private var enableClipboardHistory
-    @Default(.enableAIChat) private var enableAIChat
-    @Default(.expandedWidth) private var expandedWidth
-
-    /// 启用卡片的规格（id + 内容视图），宽度按 dashboardCardWidths 取基准值
-    private var cards: [(id: String, view: AnyView)] {
-        var list: [(String, AnyView)] = []
-        list.append(("music", AnyView(
-            MusicCardView()
-                .dashboardCardStyle(tintColor: cardTint)
-        )))
-        if enableQuickLaunch {
-            list.append(("launcher", AnyView(LauncherCardView().dashboardCardStyle())))
-        }
-        if enableQuickNote {
-            list.append(("note", AnyView(QuickNoteCardView().dashboardCardStyle())))
-        }
-        if enableClipboardHistory {
-            list.append(("clipboard", AnyView(ClipboardCardView().dashboardCardStyle())))
-        }
-        if enableWeather {
-            list.append(("weather", AnyView(WeatherPanelView().dashboardCardStyle())))
-        }
-        if enablePomodoro {
-            list.append(("pomodoro", AnyView(PomodoroPanelView().dashboardCardStyle())))
-        }
-        if enableTodo {
-            list.append(("todo", AnyView(TodoPanelView().dashboardCardStyle())))
-        }
-        if showCalendar {
-            list.append(("calendar", AnyView(
-                CalendarView()
-                    .dashboardCardStyle()
-                    .frame(height: dashboardRowHeight - 10)
-            )))
-        }
-        if enableAIChat {
-            list.append(("ai", AnyView(AIChatCardView().dashboardCardStyle())))
-        }
-        return list
-    }
 
     var body: some View {
-        let cards = cards
-        let gap: CGFloat = 8
-        let padding: CGFloat = 52
-        let maxW = min(max(expandedWidth, expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
-        let baseTotal = cards.reduce(CGFloat(0)) { $0 + (dashboardCardWidths[$1.id] ?? 150) } + gap * CGFloat(max(cards.count - 1, 0))
-        let factor = min(1, (maxW - padding) / max(baseTotal, 1))
+        let layout = dashboardLayout()
 
-        return HStack(alignment: .top, spacing: gap) {
-            ForEach(cards.indices, id: \.self) { index in
-                cards[index].view
-                    .frame(width: (dashboardCardWidths[cards[index].id] ?? 150) * factor)
+        return VStack(spacing: 8) {
+            ForEach(layout.rows.indices, id: \.self) { rowIndex in
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(layout.rows[rowIndex], id: \.self) { id in
+                        card(for: id)
+                            .frame(width: dashboardCardWidths[id] ?? 150)
+                    }
+                }
+                .frame(height: dashboardRowHeight, alignment: .top)
+                .frame(maxWidth: .infinity, alignment: .center)
             }
         }
-        .frame(height: dashboardRowHeight, alignment: .top)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// 按卡片 id 构造视图
+    @ViewBuilder
+    private func card(for id: String) -> some View {
+        switch id {
+        case "music":
+            MusicCardView()
+                .dashboardCardStyle(tintColor: cardTint)
+        case "weather":
+            WeatherPanelView()
+                .dashboardCardStyle()
+        case "pomodoro":
+            PomodoroPanelView()
+                .dashboardCardStyle()
+        case "todo":
+            TodoPanelView()
+                .dashboardCardStyle()
+        case "calendar":
+            CalendarView()
+                .dashboardCardStyle()
+                .frame(height: dashboardRowHeight - 10)
+        default:
+            EmptyView()
+        }
     }
 
     /// 渐变主题下音乐卡使用专辑主色

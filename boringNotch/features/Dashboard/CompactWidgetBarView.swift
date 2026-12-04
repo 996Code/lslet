@@ -51,10 +51,14 @@ struct CompactWidgetBarView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let half = geo.size.width / 2 - notchInset
+            // 刘海左右沿在窗口内的位置：刘海居中于屏幕，左右各留 10pt 呼吸边距。
+            // 左簇右缘贴刘海左沿、右簇左缘贴刘海右沿——内容永远在刘海两侧的可见区域，
+            // 绝不能画进刘海范围（硬件会遮挡该区域像素）。
+            let notchLeftEdge = (geo.size.width - notchWidth) / 2 - 10
+            let rightAreaWidth = geo.size.width - notchLeftEdge
 
             HStack(spacing: 0) {
-                // 左簇：内容右对齐（右缘贴刘海左沿）
+                // 左簇区域（窗口左缘 → 刘海左沿），内容右对齐
                 Group {
                     if hasLeftCluster {
                         HStack(spacing: 12) {
@@ -64,13 +68,13 @@ struct CompactWidgetBarView: View {
                         .padding(.horizontal, 10)
                         .frame(height: height)
                         .background(backgroundpill)
-                        .frame(width: half, alignment: .trailing)
+                        .frame(width: notchLeftEdge, alignment: .trailing)
                     } else {
-                        Color.clear.frame(width: half)
+                        Color.clear.frame(width: notchLeftEdge)
                     }
                 }
 
-                // 右簇：内容左对齐（左缘贴刘海右沿）
+                // 右簇区域（刘海右沿 → 窗口右缘），内容左对齐
                 Group {
                     if hasRightCluster {
                         HStack(spacing: 12) {
@@ -87,9 +91,9 @@ struct CompactWidgetBarView: View {
                         .padding(.horizontal, 10)
                         .frame(height: height)
                         .background(backgroundpill)
-                        .frame(width: half, alignment: .leading)
+                        .frame(width: rightAreaWidth, alignment: .leading)
                     } else {
-                        Color.clear.frame(width: half)
+                        Color.clear.frame(width: rightAreaWidth)
                     }
                 }
             }

@@ -31,39 +31,56 @@ let expandedHeightRange: ClosedRange<Double> = 240...400
 /// 卡片看板各卡片的紧凑宽度（对标 Nook X：大部分组件 100~200pt）
 let dashboardCardWidths: [String: CGFloat] = [
     "music": 200,
-    "launcher": 200,
-    "note": 200,
-    "clipboard": 180,
     "calendar": 240,
     "weather": 150,
     "pomodoro": 160,
     "todo": 180,
-    "ai": 260,
 ]
 /// 卡片行高（固定）
-let dashboardRowHeight: CGFloat = 120
+let dashboardRowHeight: CGFloat = 110
 
-/// 展开态面板的固有尺寸：按启用的卡片求宽（超宽时按比例压缩），高度固定 = 行高 + 头部/边距。
-/// 刘海面板贴内容，不再使用固定的大底板。
-@MainActor func dashboardContentSize() -> CGSize {
-    var cards: [CGFloat] = [dashboardCardWidths["music"]!]
-    if Defaults[.enableQuickLaunch] { cards.append(dashboardCardWidths["launcher"]!) }
-    if Defaults[.enableQuickNote] { cards.append(dashboardCardWidths["note"]!) }
-    if Defaults[.enableClipboardHistory] { cards.append(dashboardCardWidths["clipboard"]!) }
-    if Defaults[.enableWeather] { cards.append(dashboardCardWidths["weather"]!) }
-    if Defaults[.enablePomodoro] { cards.append(dashboardCardWidths["pomodoro"]!) }
-    if Defaults[.enableTodo] { cards.append(dashboardCardWidths["todo"]!) }
-    if Defaults[.showCalendar] { cards.append(dashboardCardWidths["calendar"]!) }
-    if Defaults[.enableAIChat] { cards.append(dashboardCardWidths["ai"]!) }
+/// 按启用卡片计算看板行布局与面板尺寸（渲染与窗口尺寸的单一事实来源）。
+/// 一行放不下时自动换行；卡片保持设计宽度（100~200pt）不压缩，不再互相挤压。
+@MainActor func dashboardLayout() -> (rows: [[String]], size: CGSize) {
+    var ids: [String] = ["music"]
+    if Defaults[.enableWeather] { ids.append("weather") }
+    if Defaults[.enablePomodoro] { ids.append("pomodoro") }
+    if Defaults[.enableTodo] { ids.append("todo") }
+    if Defaults[.showCalendar] { ids.append("calendar") }
 
     let gap: CGFloat = 8
     let padding: CGFloat = 52 // 内容内距 + 阴影缓冲
-    let contentWidth = cards.reduce(0, +) + gap * CGFloat(max(cards.count - 1, 0)) + padding
     let maxW = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
-    let width = min(max(contentWidth, 380), maxW)
+    let capacity = max(maxW - padding, 240)
 
-    let height = dashboardRowHeight + 32 + 24 // 头部 + 内外边距
-    return CGSize(width: width, height: height)
+    // 贪心分行：当前行放不下就换行
+    var rows: [[String]] = [[]]
+    var rowWidth: CGFloat = 0
+    for id in ids {
+        let w = dashboardCardWidths[id] ?? 150
+        let prospective = rowWidth > 0 ? rowWidth + gap + w : w
+        if rowWidth > 0 && prospective > capacity {
+            rows.append([id])
+            rowWidth = w
+        } else {
+            rows[rows.count - 1].append(id)
+            rowWidth = prospective
+        }
+    }
+
+    var maxRowWidth: CGFloat = 380
+    for row in rows {
+        let w = row.reduce(CGFloat(0)) { $0 + (dashboardCardWidths[$1] ?? 150) } + gap * CGFloat(max(row.count - 1, 0))
+        maxRowWidth = max(maxRowWidth, w)
+    }
+    let width = min(maxRowWidth + padding, maxW)
+    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 56 // 头部 + 内外边距
+    return (rows, CGSize(width: width, height: height))
+}
+
+/// 展开态面板的固有尺寸（兼容旧调用点）
+@MainActor func dashboardContentSize() -> CGSize {
+    dashboardLayout().size
 }
 
 /// 展开态实际尺寸（兼容旧调用点）
