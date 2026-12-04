@@ -2942,6 +2942,16 @@
         }
       }
     },
+    "Arrangement" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "排版",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Auto-scroll to next event" : {
       "localizations" : {
         "ar" : {
@@ -5342,6 +5352,16 @@
         }
       }
     },
+    "Clock" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "时钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Close" : {
       "localizations" : {
         "ar" : {
@@ -5947,6 +5967,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "收起态组件条",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Compact widget bar in the closed notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "收起态显示组件条",
             "state" : "translated"
           }
         }
@@ -9953,6 +9983,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "专注结束，休息一下吧。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Focusing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "专注中",
             "state" : "translated"
           }
         }
@@ -16250,6 +16290,16 @@
         }
       }
     },
+    "On break" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "休息中",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Onboarding" : {
       "localizations" : {
         "zh-Hans" : {
@@ -22384,6 +22434,16 @@
         }
       }
     },
+    "The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "组件条只在有内容时出现（播放音乐、天气数据、番茄钟计时中、有待办）；空闲时保持经典小药丸形态。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "The forecast is cached locally; the app only contacts the weather service when the cache expires." : {
       "localizations" : {
         "zh-Hans" : {
@@ -24360,6 +24420,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "开启后，Islet 会为当前播放的歌曲获取歌词，并跟随播放进度滚动。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Widget bar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "组件条",
             "state" : "translated"
           }
         }

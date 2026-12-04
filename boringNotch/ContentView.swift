@@ -326,9 +326,10 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if Defaults[.compactWidgetBar], vm.notchState == .closed, !vm.hideOnClosed {
-                          // 收起态宽组件条（对标 Nook X）：时钟/音乐/天气/番茄钟/待办横排。
-                          // 宽度随内容自适应（空闲时紧凑，组件多时最多 ~520pt），不再固定撑满。
+                      } else if Defaults[.compactWidgetBar], vm.notchState == .closed, !vm.hideOnClosed, widgetBarHasContent {
+                          // 收起态组件条（对标 Nook X）：只在有内容时出现（播放中/天气/番茄钟/待办），
+                          // 排版学习 Nook X 的层级——标签在上 + 数值在下。
+                          // 空闲时不渲染，回落到原来的小药丸形态。
                           CompactWidgetBarView(height: max(36, vm.effectiveClosedNotchHeight + 6))
                               .frame(maxWidth: 520)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
@@ -429,6 +430,21 @@ struct ContentView: View {
             && musicManager.isPlaying
             && Defaults[.enableLyrics]
             && Defaults[.lyricsDisplayMode] == .danmaku
+    }
+
+    /// 收起态组件条是否有内容（空闲时回落经典小药丸，对标"默认和以前一样"）
+    private var widgetBarHasContent: Bool {
+        let music = Defaults[.widgetBarShowMusic]
+            && (musicManager.isPlaying || !musicManager.isPlayerIdle)
+        let clock = Defaults[.widgetBarShowClock]
+        let weather = Defaults[.widgetBarShowWeather]
+            && Defaults[.enableWeather] && weatherManager.snapshot != nil
+        let pomodoro = Defaults[.widgetBarShowPomodoro]
+            && Defaults[.enablePomodoro] && pomodoroManager.isRunning
+        let todo = Defaults[.widgetBarShowTodo]
+            && Defaults[.enableTodo] && Defaults[.todoShowInNotch]
+            && todoManager.currentItem != nil
+        return music || clock || weather || pomodoro || todo
     }
 
     @ViewBuilder

@@ -38,7 +38,7 @@ struct WeatherPanelView: View {
     @ObservedObject var weatherManager: WeatherManager = .shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             currentSection
             if !dailyRows.isEmpty {
                 Divider().opacity(0.3)
@@ -49,31 +49,33 @@ struct WeatherPanelView: View {
     }
 
     private var currentSection: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: 9) {
             if let snapshot = weatherManager.snapshot {
                 Image(systemName: snapshot.current.symbolName)
-                    .font(.system(size: 34, weight: .light))
+                    .font(.system(size: 26, weight: .light))
                     .foregroundStyle(.white)
-                    .frame(width: 44)
+                    .frame(width: 32)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text("\(Int(snapshot.current.temperature.rounded()))°")
-                            .font(.system(size: 26, weight: .medium))
+                            .font(.system(size: 21, weight: .semibold))
                             .foregroundStyle(.white)
                         Text(snapshot.current.description)
-                            .font(.subheadline)
+                            .font(.system(size: 11))
                             .foregroundStyle(.gray)
                     }
-                    if let name = snapshot.locationName {
-                        Text(name)
-                            .font(.caption)
-                            .foregroundStyle(.gray)
-                    }
-                    if let apparent = snapshot.current.apparentTemperature {
-                        Text("Feels like \(Int(apparent.rounded()))°")
-                            .font(.caption)
-                            .foregroundStyle(.gray.opacity(0.8))
+                    HStack(spacing: 5) {
+                        if let name = snapshot.locationName {
+                            Text(name)
+                                .font(.system(size: 9))
+                                .foregroundStyle(.gray)
+                        }
+                        if let apparent = snapshot.current.apparentTemperature {
+                            Text("体感 \(Int(apparent.rounded()))°")
+                                .font(.system(size: 9))
+                                .foregroundStyle(.gray.opacity(0.8))
+                        }
                     }
                 }
                 Spacer(minLength: 0)
@@ -101,26 +103,26 @@ struct WeatherPanelView: View {
     }
 
     private var dailySection: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 3) {
             ForEach(dailyRows) { row in
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Text(row.title)
-                        .font(.caption)
+                        .font(.system(size: 10))
                         .foregroundStyle(.gray)
-                        .frame(width: 42, alignment: .leading)
+                        .frame(width: 34, alignment: .leading)
                     Image(systemName: row.weather.symbolName)
-                        .font(.system(size: 12))
+                        .font(.system(size: 10))
                         .foregroundStyle(.white)
-                        .frame(width: 18)
+                        .frame(width: 15)
                     Spacer(minLength: 0)
                     Text("\(Int(row.weather.temperatureMin.rounded()))°")
-                        .font(.caption)
+                        .font(.system(size: 10))
                         .foregroundStyle(.gray.opacity(0.7))
-                        .frame(width: 30, alignment: .trailing)
+                        .frame(width: 26, alignment: .trailing)
                     Text("\(Int(row.weather.temperatureMax.rounded()))°")
-                        .font(.caption)
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.white)
-                        .frame(width: 30, alignment: .trailing)
+                        .frame(width: 26, alignment: .trailing)
                 }
             }
         }

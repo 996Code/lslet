@@ -34,18 +34,18 @@ struct TodoPanelView: View {
     @FocusState private var inputFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("To-do")
-                    .font(.headline)
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.white)
                 Spacer()
                 Text("\(todoManager.pendingCount) pending")
-                    .font(.caption)
+                    .font(.system(size: 9))
                     .foregroundStyle(.gray)
             }
 
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 TextField("", text: $newTitle)
                     .textFieldStyle(.roundedBorder)
                     .focused($inputFocused)
@@ -59,18 +59,18 @@ struct TodoPanelView: View {
 
             if todoManager.items.isEmpty {
                 Text("Nothing to do. Add your first item above.")
-                    .font(.caption)
+                    .font(.system(size: 10))
                     .foregroundStyle(.gray)
-                    .padding(.top, 2)
+                    .padding(.top, 1)
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 4) {
+                    LazyVStack(alignment: .leading, spacing: 2) {
                         ForEach(todoManager.items) { item in
                             TodoRow(item: item)
                         }
                     }
                 }
-                .frame(maxHeight: 110)
+                .frame(maxHeight: 120)
             }
 
             if todoManager.items.contains(where: \.isCompleted) {
@@ -78,7 +78,7 @@ struct TodoPanelView: View {
                     todoManager.clearCompleted()
                 }
                 .buttonStyle(.borderless)
-                .font(.caption)
+                .font(.system(size: 10))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -281,6 +281,14 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "Compact widget bar in the closed notch": "收起态显示组件条",
+    "Arrangement": "排版",
+    "Clock": "时钟",
+    "Widget bar": "组件条",
+    "Focusing": "专注中",
+    "On break": "休息中",
+    "The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look.":
+        "组件条只在有内容时出现（播放音乐、天气数据、番茄钟计时中、有待办）；空闲时保持经典小药丸形态。",
     "Hover to expand": "悬停展开",
     "Compact widget bar": "收起态组件条",
     "Expanded width": "展开宽度",

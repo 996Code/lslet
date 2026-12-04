@@ -1240,6 +1240,37 @@ struct Appearance: View {
             }
 
             Section {
+                Defaults.Toggle(key: .compactWidgetBar) {
+                    Text("Compact widget bar in the closed notch")
+                }
+                LabeledContent("Arrangement") {
+                    HStack(spacing: 12) {
+                        Defaults.Toggle(key: .widgetBarShowClock) {
+                            Text("Clock")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowMusic) {
+                            Text("Music")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowWeather) {
+                            Text("Weather")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowPomodoro) {
+                            Text("Pomodoro")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowTodo) {
+                            Text("To-do")
+                        }
+                    }
+                }
+            } header: {
+                Text("Widget bar")
+            } footer: {
+                Text("The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Defaults.Toggle(key: .coloredSpectrogram) {
                     Text("Colored spectrogram")
                 }

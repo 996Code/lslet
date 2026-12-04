@@ -37,35 +37,35 @@ struct PomodoroPanelView: View {
     @ObservedObject var pomodoroManager: PomodoroManager = .shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 9) {
                 Image(systemName: pomodoroManager.phase.symbolName)
-                    .font(.system(size: 30, weight: .light))
+                    .font(.system(size: 22, weight: .light))
                     .foregroundStyle(accentColor)
-                    .frame(width: 40)
+                    .frame(width: 26)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(pomodoroManager.phase.displayName)
-                        .font(.headline)
-                        .foregroundStyle(.white)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.gray)
                     Text(pomodoroManager.remaining.formattedTimer)
-                        .font(.system(size: 24, weight: .medium).monospacedDigit())
+                        .font(.system(size: 20, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.white)
                 }
 
                 Spacer(minLength: 0)
 
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: 0) {
                     Text("Today")
-                        .font(.caption)
+                        .font(.system(size: 9))
                         .foregroundStyle(.gray)
                     Text("\(pomodoroManager.completedToday)")
-                        .font(.title3.weight(.semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white)
                 }
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 if pomodoroManager.isRunning {
                     Button("Pause") {
                         pomodoroManager.pause()
@@ -86,7 +86,7 @@ struct PomodoroPanelView: View {
                 }
             }
             .buttonStyle(.bordered)
-            .controlSize(.small)
+            .controlSize(.mini)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
