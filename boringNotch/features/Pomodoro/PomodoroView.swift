@@ -88,8 +88,7 @@ struct PomodoroPanelView: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
         }
-        .frame(width: 230, alignment: .leading)
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var accentColor: Color {

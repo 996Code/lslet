@@ -13,6 +13,7 @@ struct BoringHeader: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
+    @Default(.keepNotchExpanded) private var keepNotchExpanded
     var body: some View {
         HStack(spacing: 0) {
             HStack {
@@ -42,6 +43,24 @@ struct BoringHeader: View {
                         OpenNotchHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                     } else {
+                        // 锁定展开（对标 Nook X 的固定展开按钮）
+                        if Defaults[.showKeepNotchExpandedToggle] {
+                            Button(action: {
+                                Defaults[.keepNotchExpanded].toggle()
+                            }) {
+                                Capsule()
+                                    .fill(.black)
+                                    .frame(width: 30, height: 30)
+                                    .overlay {
+                                        Image(systemName: keepNotchExpanded ? "pin.fill" : "pin")
+                                            .foregroundColor(keepNotchExpanded ? .effectiveAccent : .white)
+                                            .padding()
+                                            .imageScale(.medium)
+                                    }
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            .help("Keep the notch expanded")
+                        }
                         if Defaults[.showMirror] {
                             Button(action: {
                                 vm.toggleCameraPreview()

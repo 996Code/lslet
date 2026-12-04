@@ -119,5 +119,9 @@ struct WeatherSettings: View {
         .onAppear {
             weatherManager.cityName = weatherCity
         }
+        .onChange(of: enableWeather) { _, _ in
+            // 模块开关影响展开尺寸（卡片面板 ↔ 经典主页），同步窗口
+            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+        }
     }
 }

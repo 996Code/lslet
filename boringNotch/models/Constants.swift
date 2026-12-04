@@ -105,6 +105,8 @@ enum LyricsDisplayMode: String, CaseIterable, Identifiable, Defaults.Serializabl
     case scrolling = "Scrolling"
     /// 卡拉OK：当前行逐字高亮
     case karaoke = "Karaoke"
+    /// 弹幕：左下角显示当前句 + 下一句（对标 Nook X 流光歌词）
+    case danmaku = "Danmaku"
 
     var id: String { self.rawValue }
 
@@ -113,6 +115,27 @@ enum LyricsDisplayMode: String, CaseIterable, Identifiable, Defaults.Serializabl
         case .singleLine: return "Single line"
         case .scrolling: return "Scrolling"
         case .karaoke: return "Karaoke"
+        case .danmaku: return "Danmaku"
+        }
+    }
+}
+
+/// 效率卡片背景风格（对标 Nook X 主题模式）。
+enum CardStyle: String, CaseIterable, Identifiable, Defaults.Serializable {
+    /// 纯黑微亮底 + 细描边
+    case plain = "Plain"
+    /// 专辑主色渐变
+    case gradient = "Gradient"
+    /// 液态玻璃材质
+    case liquidGlass = "Liquid Glass"
+
+    var id: String { self.rawValue }
+
+    var displayName: LocalizedStringKey {
+        switch self {
+        case .plain: return "Plain"
+        case .gradient: return "Gradient"
+        case .liquidGlass: return "Liquid Glass"
         }
     }
 }
@@ -139,6 +162,18 @@ extension Defaults.Keys {
     )
     static let nonNotchHeight = Key<CGFloat>("nonNotchHeight", default: 32)
     static let notchHeight = Key<CGFloat>("notchHeight", default: 32)
+
+    // MARK: 效率面板（对标 Nook X：宽度/高度参数可调）
+    /// 展开态宽度（卡片看板布局的画布宽度）
+    static let expandedWidth = Key<Double>("expandedWidth", default: 640)
+    /// 展开态高度（卡片看板需要两行内容，比基座的 190 更高）
+    static let expandedHeight = Key<Double>("expandedHeight", default: 320)
+    /// 卡片背景风格
+    static let cardStyle = Key<CardStyle>("cardStyle", default: .plain)
+    /// 锁定展开：开启后鼠标移出、通知结束都不自动收起
+    static let keepNotchExpanded = Key<Bool>("keepNotchExpanded", default: false)
+    /// 是否在刘海头部显示锁定展开按钮
+    static let showKeepNotchExpandedToggle = Key<Bool>("showKeepNotchExpandedToggle", default: true)
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)

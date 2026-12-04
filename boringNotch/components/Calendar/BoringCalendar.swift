@@ -224,7 +224,8 @@ struct CalendarView: View {
             }
         }
         .listRowBackground(Color.clear)
-        .frame(height: 120)
+        // 经典主页里自然高度 120；卡片看板里随行高拉伸（≤160）
+        .frame(minHeight: 120, maxHeight: 160)
         .onChange(of: selectedDate) {
             Task {
                 await calendarManager.updateCurrentDate(selectedDate)

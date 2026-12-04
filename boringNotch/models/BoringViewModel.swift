@@ -190,9 +190,10 @@ class BoringViewModel: NSObject, ObservableObject {
     }
 
     func open() {
-        self.notchSize = openNotchSize
+        // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
+        self.notchSize = expandedSize(showPanel: isDashboardEnabled)
         self.notchState = .open
-        
+
         // Force music information update when notch is opened
         MusicManager.shared.forceUpdate()
     }
@@ -200,6 +201,10 @@ class BoringViewModel: NSObject, ObservableObject {
     func close() {
         // Do not close while a share picker or sharing service is active
         if SharingStateManager.shared.preventNotchClose {
+            return
+        }
+        // 锁定展开（图钉）：开启后忽略自动收起，只能在设置里关闭
+        if Defaults[.keepNotchExpanded] {
             return
         }
         self.notchSize = getClosedNotchSize(screenUUID: self.screenUUID)

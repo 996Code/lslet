@@ -1,39 +1,86 @@
 //
 //  DashboardView.swift
-//  Islet · 效率面板
+//  Islet · 效率卡片
 //
-//  展开刘海时的效率面板：天气 + 番茄钟 + 待办清单并排展示。
+//  展开态卡片看板（对标 Nook X 效率岛）：
+//  第一行 = 音乐卡（常驻）+ 日历卡；第二行 = 天气卡 + 番茄钟卡 + 待办卡。
+//  没有任何效率模块启用时回落到基座的经典主页。
 //
 
 import SwiftUI
 import Defaults
 
-/// 效率面板：把天气、番茄钟、待办清单并排放在展开的刘海里。
+/// 效率面板：卡片看板布局。
 struct DashboardView: View {
-    @ObservedObject var weatherManager = WeatherManager.shared
-    @ObservedObject var pomodoroManager = PomodoroManager.shared
-    @ObservedObject var todoManager = TodoManager.shared
+    /// 与 ContentView 共享的专辑封面几何 ID（回落经典主页时传给 NotchHomeView）
+    var albumArtNamespace: Namespace.ID
+
+    @ObservedObject var musicManager = MusicManager.shared
+    @Default(.showCalendar) private var showCalendar
+    @Default(.enableWeather) private var enableWeather
+    @Default(.enablePomodoro) private var enablePomodoro
+    @Default(.enableTodo) private var enableTodo
+
+    /// 是否有任何效率模块启用（决定走卡片流还是回落经典主页）
+    private var hasDashboardModules: Bool {
+        enableWeather || enablePomodoro || enableTodo
+    }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            if Defaults[.enableWeather] {
-                WeatherPanelView()
-                    .frame(width: 200)
-                    .padding(.trailing, 12)
-            }
+        if hasDashboardModules {
+            cardBoard
+        } else {
+            NotchHomeView(albumArtNamespace: albumArtNamespace)
+        }
+    }
 
-            if Defaults[.enablePomodoro] {
-                PomodoroPanelView()
-                    .frame(width: 200)
-                    .padding(.trailing, 12)
-            }
+    /// 卡片看板：两行布局
+    private var cardBoard: some View {
+        GeometryReader { geo in
+            let rowHeight = (geo.size.height - 8) / 2
 
-            if Defaults[.enableTodo] {
-                TodoPanelView()
-                    .frame(width: 200)
+            VStack(spacing: 8) {
+                // 第一行：音乐 + 日历（各占一半）
+                HStack(spacing: 8) {
+                    MusicCardView()
+                        .dashboardCardStyle(tintColor: cardTint)
+                        .frame(maxWidth: .infinity)
+
+                    if showCalendar {
+                        CalendarView()
+                            .dashboardCardStyle()
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: rowHeight)
+
+                // 第二行：天气 + 番茄钟 + 待办（平分剩余宽度）
+                HStack(alignment: .top, spacing: 8) {
+                    if enableWeather {
+                        WeatherPanelView()
+                            .dashboardCardStyle()
+                            .frame(maxWidth: .infinity)
+                    }
+                    if enablePomodoro {
+                        PomodoroPanelView()
+                            .dashboardCardStyle()
+                            .frame(maxWidth: .infinity)
+                    }
+                    if enableTodo {
+                        TodoPanelView()
+                            .dashboardCardStyle()
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .frame(height: rowHeight)
             }
         }
-        .frame(height: 150, alignment: .top)
-        .padding(.horizontal, 8)
+    }
+
+    /// 渐变主题下音乐卡使用专辑主色
+    private var cardTint: Color? {
+        Defaults[.cardStyle] == .gradient
+            ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.35)
+            : nil
     }
 }

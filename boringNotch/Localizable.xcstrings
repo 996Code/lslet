@@ -4292,6 +4292,16 @@
         }
       }
     },
+    "Card style" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "卡片风格",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Change media with horizontal gestures" : {
       "localizations" : {
         "ar" : {
@@ -7102,6 +7112,26 @@
         }
       }
     },
+    "Danmaku" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "弹幕",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Dashboard panel" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "效率面板",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Default" : {
       "localizations" : {
         "ar" : {
@@ -9443,6 +9473,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扩大拖拽检测区域"
+          }
+        }
+      }
+    },
+    "Expanded height" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "展开高度",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Expanded width" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "展开宽度",
+            "state" : "translated"
           }
         }
       }
@@ -12455,6 +12505,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "布局预览"
+          }
+        }
+      }
+    },
+    "Liquid Glass" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "液态玻璃",
+            "state" : "translated"
           }
         }
       }
@@ -16926,6 +16986,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择颜色"
+          }
+        }
+      }
+    },
+    "Plain" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "纯色",
+            "state" : "translated"
           }
         }
       }
@@ -22299,6 +22369,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "天气预报会缓存在本地，只有缓存过期时才会访问天气服务。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The size applies when any efficiency module (weather, pomodoro, to-do) is enabled. Height needs 240 or more to fit the two-row card layout." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "尺寸在任一效率模块（天气、番茄钟、待办）开启后生效；高度需要 240 以上才能容纳两行卡片。",
             "state" : "translated"
           }
         }

@@ -81,8 +81,7 @@ struct TodoPanelView: View {
                 .font(.caption)
             }
         }
-        .frame(width: 230, alignment: .leading)
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func addItem() {

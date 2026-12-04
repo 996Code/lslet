@@ -232,7 +232,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func createBoringNotchWindow(for screen: NSScreen, with viewModel: BoringViewModel) -> NSWindow {
-        let rect = NSRect(x: 0, y: 0, width: windowSize.width, height: windowSize.height)
+        let fullSize = fullWindowSize(showPanel: isDashboardEnabled)
+        let rect = NSRect(x: 0, y: 0, width: fullSize.width, height: fullSize.height)
         let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel, .utilityWindow, .hudWindow]
         
         let window = BoringNotchSkyLightWindow(contentRect: rect, styleMask: styleMask, backing: .buffered, defer: false)
@@ -279,12 +280,48 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.alphaValue = 1
     }
 
+    /// 展开尺寸或效率模块开关变化后，同步窗口大小与打开态的内容尺寸。
+    /// 窗口保持顶边居中位置不变，只调整宽高。
+    @MainActor func updateWindowSize() {
+        let showPanel = isDashboardEnabled
+        let fullSize = fullWindowSize(showPanel: showPanel)
+
+        var targets: [NSWindow] = []
+        if Defaults[.showOnAllDisplays] {
+            targets = Array(windows.values)
+        } else if let window {
+            targets = [window]
+        }
+
+        for window in targets {
+            window.setContentSize(NSSize(width: fullSize.width, height: fullSize.height))
+            if let screen = window.screen ?? NSScreen.main {
+                positionWindow(window, on: screen)
+            }
+        }
+
+        // 打开状态下的视图立即使用新尺寸
+        if vm.notchState == .open {
+            vm.notchSize = expandedSize(showPanel: showPanel)
+        }
+        for viewModel in viewModels.values where viewModel.notchState == .open {
+            viewModel.notchSize = expandedSize(showPanel: showPanel)
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
 
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(screenConfigurationDidChange),
             name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(expandedSizeDidChange),
+            name: Notification.Name.expandedSizeChanged,
             object: nil
         )
 
@@ -461,6 +498,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    @objc func expandedSizeDidChange() {
+        updateWindowSize()
+    }
+
     @objc func screenConfigurationDidChange() {
         let currentScreens = NSScreen.screens
 
@@ -619,6 +660,8 @@ extension Notification.Name {
     static let showOnAllDisplaysChanged = Notification.Name("showOnAllDisplaysChanged")
     static let automaticallySwitchDisplayChanged = Notification.Name("automaticallySwitchDisplayChanged")
     static let expandedDragDetectionChanged = Notification.Name("expandedDragDetectionChanged")
+    /// 效率面板宽度/高度/模块开关变化，触发窗口尺寸同步
+    static let expandedSizeChanged = Notification.Name("ExpandedSizeChanged")
 }
 
 extension CGRect: @retroactive Hashable {

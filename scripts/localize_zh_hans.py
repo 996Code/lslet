@@ -281,6 +281,15 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "Expanded width": "展开宽度",
+    "Expanded height": "展开高度",
+    "Card style": "卡片风格",
+    "Dashboard panel": "效率面板",
+    "Plain": "纯色",
+    "Liquid Glass": "液态玻璃",
+    "Danmaku": "弹幕",
+    "The size applies when any efficiency module (weather, pomodoro, to-do) is enabled. Height needs 240 or more to fit the two-row card layout.":
+        "尺寸在任一效率模块（天气、番茄钟、待办）开启后生效；高度需要 240 以上才能容纳两行卡片。",
     "NetEase Cloud Music": "网易云音乐",
     "QQ Music": "QQ 音乐",
     "Reads the system Now Playing session for Chinese music apps; lyrics are fetched automatically.":

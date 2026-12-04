@@ -45,8 +45,7 @@ struct WeatherPanelView: View {
                 dailySection
             }
         }
-        .frame(width: 230, alignment: .leading)
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var currentSection: some View {

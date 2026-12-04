@@ -1190,6 +1190,9 @@ struct Appearance: View {
     @Default(.useMusicVisualizer) var useMusicVisualizer
     @Default(.customVisualizers) var customVisualizers
     @Default(.selectedVisualizer) var selectedVisualizer
+    @Default(.expandedWidth) var expandedWidth
+    @Default(.expandedHeight) var expandedHeight
+    @Default(.cardStyle) var cardStyle
 
     let icons: [String] = ["logo2"]
     @State private var selectedIcon: String = "logo2"
@@ -1208,6 +1211,32 @@ struct Appearance: View {
 
             } header: {
                 Text("General")
+            }
+
+            Section {
+                LabeledContent("Expanded width") {
+                    Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
+                        .onChange(of: expandedWidth) { _, _ in
+                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
+                }
+                LabeledContent("Expanded height") {
+                    Slider(value: $expandedHeight, in: expandedHeightRange, step: 10)
+                        .onChange(of: expandedHeight) { _, _ in
+                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
+                }
+                Picker("Card style", selection: $cardStyle) {
+                    ForEach(CardStyle.allCases) { style in
+                        Text(style.displayName).tag(style)
+                    }
+                }
+            } header: {
+                Text("Dashboard panel")
+            } footer: {
+                Text("The size applies when any efficiency module (weather, pomodoro, to-do) is enabled. Height needs 240 or more to fit the two-row card layout.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section {

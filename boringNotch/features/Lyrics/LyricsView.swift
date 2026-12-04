@@ -28,6 +28,9 @@ struct LyricsView: View {
                 scrollingLines(at: position)
             case .karaoke:
                 karaokeLine(at: position)
+            case .danmaku:
+                // 弹幕模式在展开态由音乐卡直接内嵌 DanmakuLyricsView，这里兜底单行
+                singleLine(at: position)
             }
         }
     }

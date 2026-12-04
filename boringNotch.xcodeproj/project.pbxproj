@@ -165,6 +165,9 @@
 		2B9A7FF73A9520BAB59DA9F4 /* WeatherProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80883386F80991B349D06B3B /* WeatherProviders.swift */; };
 		9EE5115EAF5C925372C21737 /* WeatherSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493B9B59F811AC234F67F0AB /* WeatherSettings.swift */; };
 		1142082B1533550A43BF7422 /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */; };
+		B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */; };
+		1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */; };
+		72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -353,6 +356,9 @@
 		80883386F80991B349D06B3B /* WeatherProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherProviders.swift; sourceTree = "<group>"; };
 		493B9B59F811AC234F67F0AB /* WeatherSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSettings.swift; sourceTree = "<group>"; };
 		2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherView.swift; sourceTree = "<group>"; };
+		07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStyle.swift; sourceTree = "<group>"; };
+		1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCardView.swift; sourceTree = "<group>"; };
+		5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuLyricsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -627,6 +633,7 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				A43B0321B61EAE31CEBC4110 /* features */,
 				B357C14064B15E051349F3A6 /* features */,
 				6A899E3A40414C7C3D3424C8 /* features */,
 				11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */,
@@ -896,6 +903,68 @@
 			path = features;
 			sourceTree = "<group>";
 		};
+		5AFF897868C4A5C1FE00A572 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */,
+				1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		245FEB1BBD6C06258601DE28 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		D1AAA40E35D97890B061D1CE /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+				5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */,
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		67565D545975EDAF8336C7B8 /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		A615C66570E3504A314DF317 /* Todo */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Todo;
+			sourceTree = "<group>";
+		};
+		A26663BF4E9CCD83D92FD84D /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		A43B0321B61EAE31CEBC4110 /* features */ = {
+			isa = PBXGroup;
+			children = (
+				5AFF897868C4A5C1FE00A572 /* Dashboard */,
+				245FEB1BBD6C06258601DE28 /* Health */,
+				D1AAA40E35D97890B061D1CE /* Lyrics */,
+				67565D545975EDAF8336C7B8 /* Pomodoro */,
+				A615C66570E3504A314DF317 /* Todo */,
+				A26663BF4E9CCD83D92FD84D /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1045,6 +1114,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */,
+				1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */,
+				72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */,
 				5012E3F360ED52084B143FEB /* DashboardView.swift in Sources */,
 				FBD7A5CB919059C9ED21FB7A /* HealthReminderManager.swift in Sources */,
 				1D45DCF7AF19A2A2EC4FCEB8 /* HealthReminderSettings.swift in Sources */,

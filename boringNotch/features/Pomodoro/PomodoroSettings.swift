@@ -74,6 +74,9 @@ struct PomodoroSettings: View {
             }
         }
         .navigationTitle("Pomodoro")
+        .onChange(of: enablePomodoro) { _, _ in
+            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+        }
     }
 
     /// Stepper 的标签行：标题在左，当前值在右。

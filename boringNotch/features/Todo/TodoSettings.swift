@@ -75,5 +75,8 @@ struct TodoSettings: View {
             }
         }
         .navigationTitle("To-do")
+        .onChange(of: enableTodo) { _, _ in
+            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+        }
     }
 }

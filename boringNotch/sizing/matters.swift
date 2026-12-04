@@ -13,9 +13,34 @@ let downloadSneakSize: CGSize = .init(width: 65, height: 1)
 let batterySneakSize: CGSize = .init(width: 160, height: 1)
 
 let shadowPadding: CGFloat = 20
+/// 基线展开尺寸（效率卡片全部关闭时的回落值，与上游一致）
 let openNotchSize: CGSize = .init(width: 640, height: 190)
 let windowSize: CGSize = .init(width: openNotchSize.width, height: openNotchSize.height + shadowPadding)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
+
+/// 展开尺寸的取值边界
+let expandedWidthRange: ClosedRange<Double> = 520...900
+let expandedHeightRange: ClosedRange<Double> = 240...400
+
+/// 效率卡片面板是否启用（任一效率模块开启即启用，展开态切换为卡片看板）
+@MainActor var isDashboardEnabled: Bool {
+    Defaults[.enableWeather] || Defaults[.enablePomodoro] || Defaults[.enableTodo]
+}
+
+/// 展开态实际尺寸：读用户设置（对标 Nook X 的宽高参数可调），并夹在合法范围内。
+/// - 当效率卡片面板关闭时回落到基线的 openNotchSize，保持与上游一致的观感。
+@MainActor func expandedSize(showPanel: Bool) -> CGSize {
+    guard showPanel else { return openNotchSize }
+    let width = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
+    let height = min(max(Defaults[.expandedHeight], expandedHeightRange.lowerBound), expandedHeightRange.upperBound)
+    return CGSize(width: width, height: height)
+}
+
+/// 窗口总尺寸 = 展开尺寸 + 底部阴影缓冲（窗口始终全尺寸，收起态内容画小药丸，其余透明）
+@MainActor func fullWindowSize(showPanel: Bool) -> CGSize {
+    let size = expandedSize(showPanel: showPanel)
+    return CGSize(width: size.width, height: size.height + shadowPadding)
+}
 
 enum MusicPlayerImageSizes {
     static let cornerRadiusInset: (opened: CGFloat, closed: CGFloat) = (opened: 13.0, closed: 4.0)

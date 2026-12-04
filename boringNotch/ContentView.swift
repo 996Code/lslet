@@ -115,6 +115,14 @@ struct ContentView: View {
                         color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
                             ? .black.opacity(0.7) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
                     )
+                    // 收起态歌词弹幕：渲染在刘海形状下方的透明区域（对标 Nook X 左下角弹幕）
+                    .overlay(alignment: .top) {
+                        if closedDanmakuVisible {
+                            DanmakuLyricsView(width: max(vm.closedNotchSize.width - 10, 170), compact: true)
+                                .offset(y: vm.effectiveClosedNotchHeight + 6)
+                                .allowsHitTesting(false)
+                        }
+                    }
                     .padding(
                         .bottom,
                         vm.effectiveClosedNotchHeight == 0 ? 10 : 0
@@ -210,7 +218,11 @@ struct ContentView: View {
             }
         }
         .padding(.bottom, 8)
-        .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
+        .frame(
+            maxWidth: vm.notchState == .open ? vm.notchSize.width : openNotchSize.width,
+            maxHeight: vm.notchState == .open ? vm.notchSize.height + shadowPadding : windowSize.height,
+            alignment: .top
+        )
         .compositingGroup()
         .scaleEffect(
             x: gestureScale,
@@ -366,11 +378,8 @@ struct ContentView: View {
                 VStack {
                     switch coordinator.currentView {
                     case .home:
-                        if hasDashboardModules {
-                            DashboardView()
-                        } else {
-                            NotchHomeView(albumArtNamespace: albumArtNamespace)
-                        }
+                        // 卡片看板：有效率模块时显示卡片流，否则内部回落经典主页
+                        DashboardView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         ShelfView()
                     }
@@ -388,9 +397,13 @@ struct ContentView: View {
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
     }
 
-    /// 是否有任何效率面板模块被启用。
-    private var hasDashboardModules: Bool {
-        Defaults[.enableWeather] || Defaults[.enablePomodoro] || Defaults[.enableTodo]
+    /// 收起态弹幕歌词的显示条件：开着歌词 + 弹幕模式 + 正在播放 + 收起状态
+    private var closedDanmakuVisible: Bool {
+        vm.notchState == .closed
+            && !vm.hideOnClosed
+            && musicManager.isPlaying
+            && Defaults[.enableLyrics]
+            && Defaults[.lyricsDisplayMode] == .danmaku
     }
 
     @ViewBuilder
