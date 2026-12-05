@@ -15,6 +15,8 @@ struct MusicCardView: View {
     @Default(.enableLyrics) private var enableLyrics
     @Default(.lyricsDisplayMode) private var lyricsDisplayMode
     @Default(.playerColorTinting) private var playerColorTinting
+    @Default(.musicControlSlots) private var controlSlots
+    @Default(.musicControlSlotLimit) private var slotLimit
 
     /// 歌词与渐变主题的底色
     private var tint: Color {
@@ -87,12 +89,33 @@ struct MusicCardView: View {
         .help("Open the music app")
     }
 
-    /// 播放控制：上一首 / 播放暂停 / 下一首
+    /// 播放控制：跟随媒体设置里的槽位配置（musicControlSlots），
+    /// 与上游 NotchHomeView 的 slotToolbar 同一套按钮语义；窄卡里音量简化为静音切换
     private var controls: some View {
-        HStack(spacing: 10) {
+        let limit = min(max(slotLimit, MusicControlButton.minSlotCount),
+                        MusicControlButton.maxSlotCount)
+        let slots = Array(controlSlots.padded(to: limit, filler: .none).prefix(limit))
+        return HStack(spacing: 6) {
+            ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
+                slotView(for: slot)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// 单个槽位按钮（语义与上游 slotView 一致；音量在窄卡中简化为静音切换）
+    @ViewBuilder
+    private func slotView(for slot: MusicControlButton) -> some View {
+        switch slot {
+        case .shuffle:
+            HoverButton(icon: "shuffle", iconColor: musicManager.isShuffled ? tint : .white, scale: .medium) {
+                musicManager.toggleShuffle()
+            }
+        case .previous:
             HoverButton(icon: "backward.fill", iconColor: .white, scale: .medium) {
                 musicManager.previousTrack()
             }
+        case .playPause:
             HoverButton(
                 icon: musicManager.isPlaying ? "pause.fill" : "play.fill",
                 iconColor: .white,
@@ -100,10 +123,43 @@ struct MusicCardView: View {
             ) {
                 musicManager.playPause()
             }
+        case .next:
             HoverButton(icon: "forward.fill", iconColor: .white, scale: .medium) {
                 musicManager.nextTrack()
             }
+        case .repeatMode:
+            HoverButton(icon: repeatIcon, iconColor: repeatActive ? tint : .white, scale: .medium) {
+                musicManager.toggleRepeat()
+            }
+        case .favorite:
+            FavoriteControlButton()
+        case .volume:
+            HoverButton(
+                icon: musicManager.volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                iconColor: .white,
+                scale: .medium
+            ) {
+                musicManager.setVolume(to: musicManager.volume == 0 ? 0.5 : 0)
+            }
+        case .goBackward:
+            HoverButton(icon: "gobackward.15", iconColor: .white, scale: .medium) {
+                musicManager.skip(seconds: -15)
+            }
+        case .goForward:
+            HoverButton(icon: "goforward.15", iconColor: .white, scale: .medium) {
+                musicManager.skip(seconds: 15)
+            }
+        case .none:
+            Color.clear.frame(width: 24, height: 24)
         }
+    }
+
+    private var repeatIcon: String {
+        musicManager.repeatMode == .one ? "repeat.1" : "repeat"
+    }
+
+    private var repeatActive: Bool {
+        musicManager.repeatMode != .off
     }
 
     /// 细进度条 + 时间（TimelineView 内按 timestampDate/playbackRate 插值，

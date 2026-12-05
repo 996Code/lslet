@@ -20,107 +20,125 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     img.lockFocus()
     let s = size
 
-    // 背景：夜空垂直渐变
-    let bg = NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: s, height: s), xRadius: s * 0.22, yRadius: s * 0.22)
+    let bg = NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: s, height: s),
+                          xRadius: s * 0.225, yRadius: s * 0.225)
     bg.addClip()
+
+    // 夜空
     let sky = NSGradient(colors: [
-        NSColor(red: 0.10, green: 0.13, blue: 0.28, alpha: 1),
-        NSColor(red: 0.07, green: 0.09, blue: 0.20, alpha: 1),
-        NSColor(red: 0.05, green: 0.07, blue: 0.16, alpha: 1),
+        NSColor(red: 0.13, green: 0.16, blue: 0.34, alpha: 1),
+        NSColor(red: 0.09, green: 0.11, blue: 0.24, alpha: 1),
+        NSColor(red: 0.06, green: 0.08, blue: 0.18, alpha: 1),
     ])!
     sky.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
 
     // 星星
-    for _ in 0..<46 {
-        let x = rnd() * s, y = s * 0.35 + rnd() * s * 0.62
-        let r = (0.004 + rnd() * 0.010) * s
-        let alpha = 0.25 + rnd() * 0.6
-        NSColor.white.withAlphaComponent(alpha).setFill()
+    for _ in 0..<50 {
+        let x = rnd() * s
+        let y = s * 0.45 + rnd() * s * 0.52
+        let big = rnd() > 0.82
+        let r = (big ? 0.007 : 0.0035 + rnd() * 0.006) * s
+        NSColor.white.withAlphaComponent(big ? 0.85 : 0.25 + rnd() * 0.45).setFill()
         NSBezierPath(ovalIn: NSRect(x: x - r, y: y - r, width: r * 2, height: r * 2)).fill()
     }
 
-    // 月亮 + 圆形光晕（右上）
-    let moonCX = s * 0.68, moonCY = s * 0.66, moonR = s * 0.13
-    NSGraphicsContext.current?.saveGraphicsState()
-    let haloRect = NSRect(x: moonCX - moonR * 2.4, y: moonCY - moonR * 2.4,
-                          width: moonR * 4.8, height: moonR * 4.8)
-    NSBezierPath(ovalIn: haloRect).addClip()
-    let halo = NSGradient(colors: [
-        NSColor(red: 0.95, green: 0.93, blue: 0.78, alpha: 0.45),
-        NSColor(red: 0.95, green: 0.93, blue: 0.78, alpha: 0.0),
-    ])!
-    halo.draw(in: haloRect, angle: -90)
-    NSGraphicsContext.current?.restoreGraphicsState()
-    NSColor(red: 0.98, green: 0.96, blue: 0.86, alpha: 1).setFill()
-    NSBezierPath(ovalIn: NSRect(x: moonCX - moonR, y: moonCY - moonR, width: moonR * 2, height: moonR * 2)).fill()
-    // 月牙阴影（小咬痕，让月亮有立体感）
-    NSColor(red: 0.13, green: 0.16, blue: 0.32, alpha: 1).setFill()
-    NSBezierPath(ovalIn: NSRect(x: moonCX + moonR * 0.05, y: moonCY + moonR * 0.08,
-                                width: moonR * 1.35, height: moonR * 1.35)).fill()
-
-    // 海面（下 1/3）
-    let seaRect = NSRect(x: 0, y: 0, width: s, height: s * 0.34)
+    // 海面（下 0.30）
+    let seaTop = s * 0.30
     let sea = NSGradient(colors: [
-        NSColor(red: 0.06, green: 0.10, blue: 0.22, alpha: 1),
-        NSColor(red: 0.04, green: 0.07, blue: 0.16, alpha: 1),
+        NSColor(red: 0.07, green: 0.10, blue: 0.24, alpha: 1),
+        NSColor(red: 0.05, green: 0.07, blue: 0.16, alpha: 1),
     ])!
-    sea.draw(in: seaRect, angle: -90)
-    // 海面月光倒影（横向光斑）
-    for i in 0..<7 {
-        let w = (0.10 + rnd() * 0.16) * s
-        let x = moonCX - w / 2 + (rnd() - 0.5) * s * 0.12
-        let y = s * 0.28 - CGFloat(i) * s * 0.045
-        NSColor(red: 0.95, green: 0.93, blue: 0.78, alpha: 0.20 - CGFloat(i) * 0.024).setFill()
-        NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: s * 0.012), xRadius: s * 0.006, yRadius: s * 0.006).fill()
-    }
+    sea.draw(in: NSRect(x: 0, y: 0, width: s, height: seaTop), angle: -90)
 
-    // 小岛剪影（居中，骑在海平线上）
-    let islandY = s * 0.34
-    let island = NSBezierPath()
-    island.move(to: NSPoint(x: s * 0.26, y: islandY))
-    island.curve(to: NSPoint(x: s * 0.42, y: islandY + s * 0.10),
-                 controlPoint1: NSPoint(x: s * 0.32, y: islandY + s * 0.015),
-                 controlPoint2: NSPoint(x: s * 0.36, y: islandY + s * 0.08))
-    island.line(to: NSPoint(x: s * 0.60, y: islandY + s * 0.10))
-    island.curve(to: NSPoint(x: s * 0.76, y: islandY),
-                 controlPoint1: NSPoint(x: s * 0.66, y: islandY + s * 0.08),
-                 controlPoint2: NSPoint(x: s * 0.70, y: islandY + s * 0.015))
-    island.line(to: NSPoint(x: s * 0.26, y: islandY))
-    island.close()
+    // 小岛 + 棕榈（矮，居中偏左）
+    let islandY = seaTop
     NSColor(red: 0.03, green: 0.05, blue: 0.12, alpha: 1).setFill()
+    let island = NSBezierPath()
+    island.move(to: NSPoint(x: s * 0.30, y: islandY))
+    island.curve(to: NSPoint(x: s * 0.46, y: islandY + s * 0.075),
+                 controlPoint1: NSPoint(x: s * 0.36, y: islandY + s * 0.012),
+                 controlPoint2: NSPoint(x: s * 0.40, y: islandY + s * 0.06))
+    island.line(to: NSPoint(x: s * 0.58, y: islandY + s * 0.075))
+    island.curve(to: NSPoint(x: s * 0.72, y: islandY),
+                 controlPoint1: NSPoint(x: s * 0.64, y: islandY + s * 0.06),
+                 controlPoint2: NSPoint(x: s * 0.68, y: islandY + s * 0.012))
+    island.close()
     island.fill()
-
-    // 棕榈树剪影（岛上）
     NSColor(red: 0.02, green: 0.04, blue: 0.10, alpha: 1).setFill()
+    let palmTop = islandY + s * 0.075
     let trunk = NSBezierPath()
-    trunk.move(to: NSPoint(x: s * 0.50, y: islandY + s * 0.10))
-    trunk.curve(to: NSPoint(x: s * 0.53, y: islandY + s * 0.235),
-                controlPoint1: NSPoint(x: s * 0.50, y: islandY + s * 0.15),
-                controlPoint2: NSPoint(x: s * 0.52, y: islandY + s * 0.20))
-    trunk.curve(to: NSPoint(x: s * 0.545, y: islandY + s * 0.10),
-                controlPoint1: NSPoint(x: s * 0.545, y: islandY + s * 0.19),
-                controlPoint2: NSPoint(x: s * 0.535, y: islandY + s * 0.14))
+    trunk.move(to: NSPoint(x: s * 0.502, y: palmTop))
+    trunk.curve(to: NSPoint(x: s * 0.522, y: palmTop + s * 0.05),
+                controlPoint1: NSPoint(x: s * 0.503, y: palmTop + s * 0.02),
+                controlPoint2: NSPoint(x: s * 0.515, y: palmTop + s * 0.035))
+    trunk.curve(to: NSPoint(x: s * 0.534, y: palmTop),
+                controlPoint1: NSPoint(x: s * 0.526, y: palmTop + s * 0.035),
+                controlPoint2: NSPoint(x: s * 0.522, y: palmTop + s * 0.02))
     trunk.close()
     trunk.fill()
     let fronds = NSBezierPath()
-    let top = NSPoint(x: s * 0.535, y: islandY + s * 0.235)
-    for (dx, dy, cx, cy) in [(-0.09, 0.05, -0.05, 0.075), (0.09, 0.05, 0.05, 0.075),
-                             (-0.07, -0.01, -0.045, 0.02), (0.07, -0.01, 0.045, 0.02)] {
+    let top = NSPoint(x: s * 0.521, y: palmTop + s * 0.05)
+    for (dx, dy, c1x, c1y) in [(-0.075, 0.045, -0.04, 0.065), (0.075, 0.045, 0.04, 0.065),
+                               (-0.06, -0.01, -0.038, 0.015), (0.06, -0.01, 0.038, 0.015)] {
         fronds.move(to: top)
         fronds.curve(to: NSPoint(x: top.x + s * CGFloat(dx), y: top.y + s * CGFloat(dy)),
-                     controlPoint1: NSPoint(x: top.x + s * CGFloat(cx), y: top.y + s * CGFloat(cy)),
-                     controlPoint2: NSPoint(x: top.x + s * CGFloat(cx * 0.7), y: top.y + s * CGFloat(cy * 0.5)))
+                     controlPoint1: NSPoint(x: top.x + s * CGFloat(c1x), y: top.y + s * CGFloat(c1y)),
+                     controlPoint2: NSPoint(x: top.x + s * CGFloat(c1x * 0.6), y: top.y + s * CGFloat(c1y * 0.5)))
         fronds.close()
     }
     fronds.fill()
 
-    // 内描边（提升精致度）
-    NSColor.white.withAlphaComponent(0.10).setStroke()
-    let inner = NSBezierPath(roundedRect: NSRect(x: s * 0.012, y: s * 0.012,
-                                                 width: s * 0.976, height: s * 0.976),
-                             xRadius: s * 0.21, yRadius: s * 0.21)
-    inner.lineWidth = s * 0.006
-    inner.stroke()
+    // ===== 主角：发光刘海胶囊（悬在小岛上空）=====
+    let pillW = s * 0.36, pillH = s * 0.115
+    let pillCX = s * 0.50, pillCY = s * 0.62
+    // 大光晕（圆形裁剪，柔和）
+    NSGraphicsContext.current?.saveGraphicsState()
+    let haloRect = NSRect(x: pillCX - s * 0.34, y: pillCY - s * 0.26,
+                          width: s * 0.68, height: s * 0.52)
+    NSBezierPath(ovalIn: haloRect).addClip()
+    let halo = NSGradient(colors: [
+        NSColor(red: 1.0, green: 0.92, blue: 0.66, alpha: 0.30),
+        NSColor(red: 1.0, green: 0.92, blue: 0.66, alpha: 0.0),
+    ])!
+    halo.draw(in: haloRect, angle: -90)
+    NSGraphicsContext.current?.restoreGraphicsState()
+    // 胶囊：暖白渐变 + 底部微阴影
+    let pillRect = NSRect(x: pillCX - pillW / 2, y: pillCY - pillH / 2, width: pillW, height: pillH)
+    NSColor.black.withAlphaComponent(0.25).setFill()
+    NSBezierPath(roundedRect: pillRect.offsetBy(dx: 0, dy: -s * 0.008),
+                 xRadius: pillH / 2, yRadius: pillH / 2).fill()
+    let pill = NSBezierPath(roundedRect: pillRect, xRadius: pillH / 2, yRadius: pillH / 2)
+    let pillFill = NSGradient(colors: [
+        NSColor(red: 1.0, green: 0.99, blue: 0.94, alpha: 1),
+        NSColor(red: 1.0, green: 0.90, blue: 0.64, alpha: 1),
+    ])!
+    pillFill.draw(in: pillRect, angle: -90)
+    pill.stroke()
+    // 品牌记号：胶囊顶部中央的小刘海咬口（天空色小凹槽）
+    NSGraphicsContext.current?.saveGraphicsState()
+    let biteRect = NSRect(x: pillCX - s * 0.032, y: pillCY + pillH / 2 - s * 0.028,
+                          width: s * 0.064, height: s * 0.03)
+    NSBezierPath(roundedRect: biteRect, xRadius: s * 0.012, yRadius: s * 0.012).addClip()
+    NSColor(red: 0.55, green: 0.52, blue: 0.42, alpha: 1).setFill()
+    NSRect(biteRect).fill()
+    NSGraphicsContext.current?.restoreGraphicsState()
+
+    // 海面暖光倒影（对齐胶囊）
+    for i in 0..<5 {
+        let w = (0.20 - CGFloat(i) * 0.028) * s
+        let x = pillCX - w / 2 + (rnd() - 0.5) * s * 0.04
+        let y = seaTop - s * 0.025 - CGFloat(i) * s * 0.04
+        NSColor(red: 1.0, green: 0.90, blue: 0.62, alpha: 0.28 - CGFloat(i) * 0.04).setFill()
+        NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: s * 0.012),
+                     xRadius: s * 0.006, yRadius: s * 0.006).fill()
+    }
+
+    // 暗角
+    let vignette = NSGradient(colors: [
+        NSColor.black.withAlphaComponent(0.0),
+        NSColor.black.withAlphaComponent(0.20),
+    ])!
+    vignette.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
 
     img.unlockFocus()
     return img
