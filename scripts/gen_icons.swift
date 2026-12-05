@@ -133,9 +133,9 @@ func drawMenuBarIcon(size: CGFloat) -> NSImage {
     let s = size
 
     // 屏幕轮廓：圆角矩形描边（内部透明）
-    let screenW = s * 0.74, screenH = s * 0.52
+    let screenW = s * 0.62, screenH = s * 0.44
     let sx = (s - screenW) / 2, sy = (s - screenH) / 2
-    let stroke = s * 0.065
+    let stroke = s * 0.055
     NSColor.black.setStroke()
     let screen = NSBezierPath(roundedRect: NSRect(x: sx, y: sy, width: screenW, height: screenH),
                               xRadius: s * 0.09, yRadius: s * 0.09)
@@ -144,7 +144,7 @@ func drawMenuBarIcon(size: CGFloat) -> NSImage {
 
     // 刘海：顶部中央的实心黑圆角条（挂在上边框上）
     NSColor.black.setFill()
-    let notchW = s * 0.22, notchH = s * 0.095
+    let notchW = s * 0.19, notchH = s * 0.08
     NSBezierPath(roundedRect: NSRect(x: s / 2 - notchW / 2,
                                      y: sy + screenH - notchH,
                                      width: notchW, height: notchH),
