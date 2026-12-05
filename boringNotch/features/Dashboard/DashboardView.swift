@@ -2,9 +2,8 @@
 //  DashboardView.swift
 //  Islet · 效率卡片
 //
-//  展开态卡片看板（对标 Nook X，紧凑流式排布）：
-//  启用的卡片按设计宽度（100~200pt）并排，一行放不下自动换行，
-//  行高固定 110pt；行布局与面板尺寸由 dashboardLayout() 统一决定（贴内容）。
+//  展开态卡片看板：按 dashboardLayout() 的自适应结果渲染——
+//  贪心分行，行内按每卡 [min, ideal, max] 弹性解宽，行高固定 110pt，面板贴内容。
 //
 
 import SwiftUI
@@ -23,9 +22,9 @@ struct DashboardView: View {
         return VStack(spacing: 8) {
             ForEach(layout.rows.indices, id: \.self) { rowIndex in
                 HStack(alignment: .top, spacing: 8) {
-                    ForEach(layout.rows[rowIndex], id: \.self) { id in
-                        card(for: id)
-                            .frame(width: dashboardCardWidths[id] ?? 150)
+                    ForEach(Array(layout.rows[rowIndex].enumerated()), id: \.offset) { _, card in
+                        cardView(for: card.0)
+                            .frame(width: card.1)
                     }
                 }
                 .frame(height: dashboardRowHeight, alignment: .top)
@@ -37,7 +36,7 @@ struct DashboardView: View {
 
     /// 按卡片 id 构造视图
     @ViewBuilder
-    private func card(for id: String) -> some View {
+    private func cardView(for id: String) -> some View {
         switch id {
         case "music":
             MusicCardView()

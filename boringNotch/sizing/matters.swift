@@ -39,45 +39,104 @@ let dashboardCardWidths: [String: CGFloat] = [
 /// 卡片行高（固定）
 let dashboardRowHeight: CGFloat = 110
 
-/// 按启用卡片计算看板行布局与面板尺寸（渲染与窗口尺寸的单一事实来源）。
-/// 一行放不下时自动换行；卡片保持设计宽度（100~200pt）不压缩，不再互相挤压。
-@MainActor func dashboardLayout() -> (rows: [[String]], size: CGSize) {
-    var ids: [String] = ["music"]
-    if Defaults[.enableWeather] { ids.append("weather") }
-    if Defaults[.enablePomodoro] { ids.append("pomodoro") }
-    if Defaults[.enableTodo] { ids.append("todo") }
-    if Defaults[.showCalendar] { ids.append("calendar") }
+/// 卡片规格：最小 / 理想 / 最大宽度（对标 Nook X 组件密度）
+struct DashboardCardSpec {
+    let id: String
+    let minW: CGFloat
+    let idealW: CGFloat
+    let maxW: CGFloat
+}
 
-    let gap: CGFloat = 8
-    let padding: CGFloat = 52 // 内容内距 + 阴影缓冲
-    let maxW = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
-    let capacity = max(maxW - padding, 240)
-
-    // 贪心分行：当前行放不下就换行
-    var rows: [[String]] = [[]]
-    var rowWidth: CGFloat = 0
-    for id in ids {
-        let w = dashboardCardWidths[id] ?? 150
-        let prospective = rowWidth > 0 ? rowWidth + gap + w : w
-        if rowWidth > 0 && prospective > capacity {
-            rows.append([id])
-            rowWidth = w
-        } else {
-            rows[rows.count - 1].append(id)
-            rowWidth = prospective
+/// 按启用卡片计算看板行布局与每卡实际宽度。
+///
+/// 自适应算法：
+/// 1. 贪心分行：按理想宽度顺序排，一行超出容量就换行
+/// 2. 行内宽度解：目标行宽下，富余按弹性（max−ideal）加权分配给各卡，
+///    不足时按（ideal−min）加权收缩，每卡始终落在 [min, max] 区间
+/// 3. 面板宽 = 最宽行 + 边距（受展开宽度上限约束），高 = 行数 × 行高 + 头部
+@MainActor func dashboardLayout() -> (rows: [[(String, CGFloat)]], size: CGSize) {
+    let allSpecs: [DashboardCardSpec] = [
+        .init(id: "music", minW: 180, idealW: 200, maxW: 300),
+        .init(id: "weather", minW: 130, idealW: 150, maxW: 200),
+        .init(id: "pomodoro", minW: 140, idealW: 160, maxW: 200),
+        .init(id: "todo", minW: 160, idealW: 180, maxW: 230),
+        .init(id: "calendar", minW: 200, idealW: 240, maxW: 280),
+    ]
+    var specs = allSpecs.filter { spec -> Bool in
+        switch spec.id {
+        case "weather": return Defaults[.enableWeather]
+        case "pomodoro": return Defaults[.enablePomodoro]
+        case "todo": return Defaults[.enableTodo]
+        case "calendar": return Defaults[.showCalendar]
+        default: return true // 音乐卡常驻
         }
     }
 
-    var maxRowWidth: CGFloat = 380
-    for row in rows {
-        let w = row.reduce(CGFloat(0)) { $0 + (dashboardCardWidths[$1] ?? 150) } + gap * CGFloat(max(row.count - 1, 0))
-        maxRowWidth = max(maxRowWidth, w)
+    let gap: CGFloat = 8
+    let padding: CGFloat = 52 // 内容内距 + 阴影缓冲
+    let cap = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
+    // 快捷启动标签需要更宽的头部
+    let panelWidth = max(cap, Defaults[.enableQuickLaunch] ? 550 : 0)
+    let capacity = max(panelWidth - padding, 240)
+
+    // 1) 贪心分行（按理想宽度）
+    var rows: [[DashboardCardSpec]] = [[]]
+    var rowWidth: CGFloat = 0
+    for spec in specs {
+        let prospective = rowWidth > 0 ? rowWidth + gap + spec.idealW : spec.idealW
+        if rowWidth > 0 && prospective > capacity {
+            rows.append([spec])
+            rowWidth = spec.idealW
+        } else {
+            rows[rows.count - 1].append(spec)
+            rowWidth += (rowWidth > 0 ? gap : 0) + spec.idealW
+        }
     }
-    // 快捷启动标签启用时，头部三个标签需要 ~470pt 才不挤进刘海
-    let headerFloor: CGFloat = Defaults[.enableQuickLaunch] ? 470 : 430
-    let width = min(max(maxRowWidth + padding, headerFloor), maxW)
-    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 56 // 头部 + 内外边距
-    return (rows, CGSize(width: width, height: height))
+
+    // 2) 行内宽度解：目标行宽下加权分配，每卡落在 [min, max]
+    var result: [[(String, CGFloat)]] = []
+    var maxRowWidth: CGFloat = 380
+    for (index, row) in rows.enumerated() {
+        let isLast = index == rows.count - 1
+        let idealSum = row.reduce(CGFloat(0)) { $0 + $1.idealW }
+        let rowGaps = gap * CGFloat(max(row.count - 1, 0))
+        // 整行（非末行）目标 = 容量（拉伸填满）；末行目标 = 理想 + 40 呼吸
+        let target = isLast ? min(capacity, idealSum + 60) : capacity
+        let available = target - rowGaps
+        let deficit = available - idealSum
+
+        let minSum = row.reduce(CGFloat(0)) { $0 + $1.minW }
+        let maxSum = row.reduce(CGFloat(0)) { $0 + $1.maxW }
+        let shrinkSlack = max(idealSum - minSum, 1)
+        let growSlack = max(maxSum - idealSum, 1)
+
+        var widths: [(String, CGFloat)] = []
+        for spec in row {
+            var w = spec.idealW
+            if deficit > 0, maxSum > idealSum {
+                w += deficit * (spec.maxW - spec.idealW) / growSlack
+            } else if deficit < 0, idealSum > minSum {
+                w += deficit * (spec.idealW - spec.minW) / shrinkSlack
+            }
+            w = min(max(w, spec.minW), spec.maxW)
+            widths.append((spec.id, w))
+        }
+        // 重新按解出的宽度归一（clamp 后总宽可能偏离 target）
+        let solvedSum = widths.reduce(CGFloat(0)) { $0 + $1.1 }
+        if deficit > 0, solvedSum > available, idealSum > 0 {
+            let k = (available - rowGaps) / solvedSum
+            widths = widths.map { ($0.0, max($0.1 * k, $0.0 == "music" ? 180 : 130)) }
+        }
+
+        let actual = widths.reduce(CGFloat(0)) { $0 + $1.1 } + rowGaps
+        maxRowWidth = max(maxRowWidth, actual)
+        result.append(widths)
+    }
+
+    // 3) 面板尺寸：宽 = 最宽行 + 边距（夹在 [430, panelWidth]），高 = 行数 × 行高 + 头部
+    let width = min(max(maxRowWidth + padding, 430), panelWidth)
+    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 56
+    return (result, CGSize(width: width, height: height))
 }
 
 /// 展开态面板的固有尺寸（兼容旧调用点）
