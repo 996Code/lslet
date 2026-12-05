@@ -1,6 +1,6 @@
 <h1 align="center">
   <br>
-  <img src="docs/images/notch-closed.png" alt="Islet · 小岛" width="420">
+  <img src="docs/images/app-icon.png" alt="Islet · 小岛" width="180">
   <br>
   Islet · 小岛
   <br>

@@ -281,6 +281,12 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "Enable quick launch": "启用快捷启动",
+    "Panel size": "面板尺寸",
+    "Pinned apps show as a tab in the notch header; click one to launch it.": "钉住的应用会作为标签页显示在刘海头部；点击即可启动。",
+    "The expanded panel hugs its content; the width cap limits how far it can grow when every card is enabled.": "展开面板紧贴内容；宽度上限限制所有卡片都开启时的最大展开宽度。",
+    "Every %lld minutes": "每 %lld 分钟",
+    "Custom notch size - %.0f": "自定义刘海尺寸 - %.0f",
     "To-do list": "待办列表",
     "尚未添加应用": "尚未添加应用",
     "移除": "移除",

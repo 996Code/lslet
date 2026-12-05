@@ -9077,6 +9077,16 @@
         }
       }
     },
+    "Enable quick launch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "启用快捷启动",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Enable Reminders Access" : {
       "localizations" : {
         "zh-Hans" : {
@@ -9503,6 +9513,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "享受你的闲暇时光！"
+          }
+        }
+      }
+    },
+    "Every %lld minutes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "每 %lld 分钟",
+            "state" : "translated"
           }
         }
       }
@@ -17080,6 +17100,16 @@
         }
       }
     },
+    "Panel size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "面板尺寸",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Pause" : {
       "localizations" : {
         "zh-Hans" : {
@@ -17225,6 +17255,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "钉住常用应用，图标显示在刘海头部的标签页旁边。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Pinned apps show as a tab in the notch header; click one to launch it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "钉住的应用会作为标签页显示在刘海头部；点击即可启动。",
             "state" : "translated"
           }
         }
@@ -22649,6 +22689,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "组件条只在有内容时出现（播放音乐、天气数据、番茄钟计时中、有待办）；空闲时保持经典小药丸形态。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The expanded panel hugs its content; the width cap limits how far it can grow when every card is enabled." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "展开面板紧贴内容；宽度上限限制所有卡片都开启时的最大展开宽度。",
             "state" : "translated"
           }
         }
