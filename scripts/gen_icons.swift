@@ -126,31 +126,29 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     return img
 }
 
-/// 菜单栏模板图标：贴顶垂下的刘海剪影——顶部平直（贴屏幕顶），
-/// 底部圆角下垂，与真实刘海的视觉方位完全一致。单一形状，小尺寸清晰。
+/// 菜单栏模板图标：电脑屏幕（描边）+ 顶部中央黑色刘海，整体居中。
 func drawMenuBarIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
     let s = size
+
+    // 屏幕轮廓：圆角矩形描边（内部透明）
+    let screenW = s * 0.74, screenH = s * 0.52
+    let sx = (s - screenW) / 2, sy = (s - screenH) / 2
+    let stroke = s * 0.065
+    NSColor.black.setStroke()
+    let screen = NSBezierPath(roundedRect: NSRect(x: sx, y: sy, width: screenW, height: screenH),
+                              xRadius: s * 0.09, yRadius: s * 0.09)
+    screen.lineWidth = stroke
+    screen.stroke()
+
+    // 刘海：顶部中央的实心黑圆角条（挂在上边框上）
     NSColor.black.setFill()
-
-    let w = s * 0.86, h = s * 0.56
-    let x0 = (s - w) / 2
-    let r = s * 0.16
-
-    let path = NSBezierPath()
-    path.move(to: NSPoint(x: x0, y: s))                          // 左上（贴画布顶）
-    path.line(to: NSPoint(x: x0 + w, y: s))                      // 右上（平直）
-    path.line(to: NSPoint(x: x0 + w, y: s - h + r))              // 右缘下行
-    path.curve(to: NSPoint(x: x0 + w - r, y: s - h),
-               controlPoint1: NSPoint(x: x0 + w, y: s - h + r * 0.6),
-               controlPoint2: NSPoint(x: x0 + w - r * 0.4, y: s - h))
-    path.line(to: NSPoint(x: x0 + r, y: s - h))                  // 底缘
-    path.curve(to: NSPoint(x: x0, y: s - h + r),
-               controlPoint1: NSPoint(x: x0 + r * 0.4, y: s - h),
-               controlPoint2: NSPoint(x: x0, y: s - h + r * 0.6))
-    path.close()
-    path.fill()
+    let notchW = s * 0.22, notchH = s * 0.095
+    NSBezierPath(roundedRect: NSRect(x: s / 2 - notchW / 2,
+                                     y: sy + screenH - notchH,
+                                     width: notchW, height: notchH),
+                 xRadius: s * 0.04, yRadius: s * 0.04).fill()
 
     img.unlockFocus()
     return img
