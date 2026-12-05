@@ -12,7 +12,7 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://raw.githubusercontent.com/OWNER/islet/main/updater/appcast.xml</string>
+	<string>https://raw.githubusercontent.com/996Code/lslet/main/updater/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>40KW88BNM+JHRZPxZ5uHCwk7fXNzhHBtS/vmhvpoisw=</string>
 	<key>UTImportedTypeDeclarations</key>

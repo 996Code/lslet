@@ -47,7 +47,7 @@ def main() -> int:
     parser.add_argument("--dmg", required=True, help="生成的 DMG 路径")
     parser.add_argument(
         "--base-url",
-        default="https://github.com/OWNER/islet/releases/download",
+        default="https://github.com/996Code/lslet/releases/download",
         help="Release 下载目录的前缀",
     )
     parser.add_argument(
@@ -79,7 +79,7 @@ def main() -> int:
         command = [
             str(tool),
             "--link",
-            "https://github.com/OWNER/islet/releases",
+            "https://github.com/996Code/lslet/releases",
             "--download-url-prefix",
             f"{args.base_url}/v{args.version}/",
             "-o",

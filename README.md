@@ -36,7 +36,7 @@
 
 ### 方式一：GitHub Releases（主渠道）
 
-从 [Releases 最新版本](https://github.com/OWNER/islet/releases/latest) 下载 `Islet.dmg`，
+从 [Releases 最新版本](https://github.com/996Code/lslet/releases/latest) 下载 `Islet.dmg`，
 打开后将 **Islet** 拖入「应用程序」文件夹。
 
 国内访问 GitHub 不稳定时，可使用 [Gitee 镜像仓库](https://gitee.com/) 的 Releases 页下载（同步发布）。

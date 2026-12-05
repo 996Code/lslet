@@ -41,7 +41,7 @@ struct SettingsView: View {
                     Label("Efficiency panel", systemImage: "square.grid.2x2")
                 }
                 NavigationLink(value: "QuickLaunch") {
-                    Label("Quick launch", systemImage: "rocket")
+                    Label("快捷启动", systemImage: "square.grid.2x2.fill")
                 }
         }
     }
@@ -881,7 +881,7 @@ struct About: View {
                 HStack(spacing: 30) {
                     Spacer(minLength: 0)
                     Button {
-                        if let url = URL(string: "https://github.com/TheBoredTeam/boring.notch") {
+                        if let url = URL(string: "https://github.com/996Code/lslet") {
                             NSWorkspace.shared.open(url)
                         }
                     } label: {
@@ -1803,7 +1803,7 @@ struct EfficiencySettings: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Efficiency panel")
+        .navigationTitle("效率面板")
     }
 }
 
@@ -1872,6 +1872,6 @@ struct QuickLaunchSettings: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Quick launch")
+        .navigationTitle("快捷启动")
     }
 }
