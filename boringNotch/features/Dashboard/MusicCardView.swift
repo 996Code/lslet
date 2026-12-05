@@ -117,6 +117,10 @@ struct MusicCardView: View {
             HoverButton(icon: "shuffle", iconColor: musicManager.isShuffled ? tint : .white, scale: .medium) {
                 musicManager.toggleShuffle()
             }
+        case .previous:
+            HoverButton(icon: "backward.fill", iconColor: .white, scale: .medium) {
+                musicManager.previousTrack()
+            }
         case .playPause:
             HoverButton(
                 icon: musicManager.isPlaying ? "pause.fill" : "play.fill",
@@ -194,27 +198,26 @@ struct MusicCardView: View {
                     .monospacedDigit()
                     .foregroundStyle(.white.opacity(0.55))
                 }
+                .contentShape(Rectangle())
+                .onHover { h in
+                    withAnimation(.easeOut(duration: 0.15)) { hovering = h }
+                }
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            dragging = true
+                            dragFraction = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
+                        }
+                        .onEnded { value in
+                            let f = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
+                            musicManager.seek(to: Double(f) * musicManager.songDuration)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                dragging = false
+                            }
+                        }
+                )
             }
         }
-        .frame(height: (dragging || hovering) ? 12 : 4, alignment: .top)
-        .contentShape(Rectangle())
-        .onHover { h in
-            withAnimation(.easeOut(duration: 0.15)) { hovering = h }
-        }
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    dragging = true
-                    dragFraction = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
-                }
-                .onEnded { value in
-                    let f = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
-                    musicManager.seek(to: Double(f) * musicManager.songDuration)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        dragging = false
-                    }
-                }
-        )
     }
 
     /// 与 LyricsView 一致的进度插值
