@@ -14,34 +14,14 @@ struct BoringHeader: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
     @Default(.keepNotchExpanded) private var keepNotchExpanded
-    @State private var showQuickLaunchIcons = false // 默认收起，点击按钮展开图标行
     var body: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 8) {
-                if (!tvm.isEmpty || coordinator.alwaysShowTabs) && Defaults[.boringShelf] {
+            HStack(spacing: 6) {
+                if (( !tvm.isEmpty || coordinator.alwaysShowTabs) && Defaults[.boringShelf])
+                    || Defaults[.enableQuickLaunch] {
                     TabSelectionView()
                 } else if vm.notchState == .open {
                     EmptyView()
-                }
-                // 快捷启动（参照置物架）：点按钮切换显示钉住的 App 图标行
-                if Defaults[.enableQuickLaunch] {
-                    Button {
-                        withAnimation(.smooth(duration: 0.25)) {
-                            showQuickLaunchIcons.toggle()
-                        }
-                    } label: {
-                        Image(systemName: showQuickLaunchIcons ? "grid" : "square.grid.2x2")
-                            .foregroundStyle(showQuickLaunchIcons ? Color.effectiveAccent : .white)
-                            .padding(6)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help("Quick launch")
-
-                    if showQuickLaunchIcons {
-                        QuickLaunchHeaderIcons()
-                            .transition(.opacity)
-                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

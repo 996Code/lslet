@@ -404,6 +404,8 @@ struct ContentView: View {
                         DashboardView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         ShelfView()
+                    case .launcher:
+                        LauncherBoardView()
                     }
                 }
                 .transition(

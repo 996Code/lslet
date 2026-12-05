@@ -57,34 +57,57 @@ struct LauncherCardView: View {
     }
 }
 
-
-/// 刘海头部快捷入口：钉住的 App 小图标，点击即启动（对标 Nook X 顶栏图标）。
-struct QuickLaunchHeaderIcons: View {
+/// 快捷启动标签页：钉住的 App 全区域网格（图标 + 名称）。
+struct LauncherBoardView: View {
     @ObservedObject var store: LauncherStore = .shared
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(store.apps, id: \.self) { bundleID in
-                Button {
-                    store.launch(bundleID)
-                } label: {
-                    if let icon = store.icon(for: bundleID) {
-                        Image(nsImage: icon)
-                            .resizable()
-                            .aspectRatio(1, contentMode: .fit)
-                            .frame(width: 22, height: 22)
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            .opacity(0.85)
-                    } else {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(Color.white.opacity(0.15))
-                            .frame(width: 22, height: 22)
+        Group {
+            if store.apps.isEmpty {
+                VStack(spacing: 6) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: 22, weight: .light))
+                        .foregroundStyle(.gray)
+                    Text("在 设置 → 效率面板 → 快捷启动 里钉住应用")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.gray)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 14) {
+                        ForEach(store.apps, id: \.self) { bundleID in
+                            Button {
+                                store.launch(bundleID)
+                            } label: {
+                                VStack(spacing: 4) {
+                                    if let icon = store.icon(for: bundleID) {
+                                        Image(nsImage: icon)
+                                            .resizable()
+                                            .aspectRatio(1, contentMode: .fit)
+                                            .frame(width: 44, height: 44)
+                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    } else {
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(Color.white.opacity(0.12))
+                                            .frame(width: 44, height: 44)
+                                    }
+                                    Text(store.displayName(for: bundleID))
+                                        .font(.system(size: 9))
+                                        .foregroundStyle(.white.opacity(0.8))
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.plain)
+                            .help(bundleID)
+                        }
                     }
                 }
-                .buttonStyle(.plain)
-                .help(store.displayName(for: bundleID))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .padding(.horizontal, 10)
     }
-
 }

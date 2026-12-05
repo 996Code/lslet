@@ -73,7 +73,9 @@ let dashboardRowHeight: CGFloat = 110
         let w = row.reduce(CGFloat(0)) { $0 + (dashboardCardWidths[$1] ?? 150) } + gap * CGFloat(max(row.count - 1, 0))
         maxRowWidth = max(maxRowWidth, w)
     }
-    let width = min(max(maxRowWidth + padding, 520), maxW)
+    // 快捷启动标签启用时，头部三个标签需要 ~470pt 才不挤进刘海
+    let headerFloor: CGFloat = Defaults[.enableQuickLaunch] ? 470 : 430
+    let width = min(max(maxRowWidth + padding, headerFloor), maxW)
     let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 56 // 头部 + 内外边距
     return (rows, CGSize(width: width, height: height))
 }

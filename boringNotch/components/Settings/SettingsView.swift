@@ -40,6 +40,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Efficiency") {
                     Label("Efficiency panel", systemImage: "square.grid.2x2")
                 }
+                NavigationLink(value: "QuickLaunch") {
+                    Label("Quick launch", systemImage: "rocket")
+                }
         }
     }
 
@@ -91,6 +94,8 @@ struct SettingsView: View {
                     Media()
                 case "Efficiency":
                     EfficiencySettings()
+                case "QuickLaunch":
+                    QuickLaunchSettings()
                 case "Calendar":
                     CalendarSettings()
                 case "HUD":
@@ -1733,7 +1738,6 @@ struct EfficiencySettings: View {
     @Default(.expandedWidth) private var expandedWidth
     @Default(.expandedHeight) private var expandedHeight
     @Default(.cardStyle) private var cardStyle
-    @Default(.enableQuickLaunch) private var enableQuickLaunch
 
     var body: some View {
         Form {
@@ -1741,21 +1745,6 @@ struct EfficiencySettings: View {
             PomodoroSettings()
             TodoSettings()
             HealthReminderSettings()
-
-            Section {
-                Defaults.Toggle(key: .enableQuickLaunch) {
-                    Text("Quick launch card")
-                }
-                if enableQuickLaunch {
-                    LauncherPicker()
-                }
-            } header: {
-                Text("Quick launch")
-            } footer: {
-                Text("Pin frequently used apps; their icons show in the notch header, next to the tabs.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
 
             Section {
                 LabeledContent("Expanded width") {
@@ -1858,5 +1847,31 @@ struct LauncherPicker: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+
+/// 快捷启动设置：开关 + 钉住应用的增删。
+struct QuickLaunchSettings: View {
+    @Default(.enableQuickLaunch) private var enableQuickLaunch
+
+    var body: some View {
+        Form {
+            Section {
+                Defaults.Toggle(key: .enableQuickLaunch) {
+                    Text("Enable quick launch")
+                }
+                if enableQuickLaunch {
+                    LauncherPicker()
+                }
+            } header: {
+                Text("Quick launch")
+            } footer: {
+                Text("Pinned apps show as a tab in the notch header; click one to launch it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Quick launch")
     }
 }
