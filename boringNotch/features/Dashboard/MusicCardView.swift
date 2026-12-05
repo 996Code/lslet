@@ -162,8 +162,7 @@ struct MusicCardView: View {
         musicManager.repeatMode != .off
     }
 
-    /// 细进度条 + 时间（TimelineView 内按 timestampDate/playbackRate 插值，
-    /// 因为 elapsedTime 只在播放器推送状态时更新，直接读会静止不动）
+    /// 细进度条 + 时间（TimelineView 内插值）；支持拖动跳转进度
     private var progressSlider: some View {
         TimelineView(.animation(minimumInterval: 0.5)) { timeline in
             let position = currentPosition(at: timeline.date)
@@ -174,8 +173,15 @@ struct MusicCardView: View {
                         Capsule().fill(tint)
                             .frame(width: progressFraction(position) * geo.size.width)
                     }
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0).onChanged { value in
+                            let f = min(max(value.location.x / geo.size.width, 0), 1)
+                            musicManager.seek(to: Double(f) * musicManager.songDuration)
+                        }
+                    )
                 }
-                .frame(height: 4)
+                .frame(height: 8)
                 HStack {
                     Text(formatTime(position))
                     Spacer()

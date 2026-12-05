@@ -110,14 +110,19 @@ final class LyricsManager: ObservableObject {
     ) async -> LyricDocument {
         guard !title.isEmpty else { return .empty }
 
-        // 1. 网易云音乐（主源，支持逐字）
+        // 查询变体：原样 → 去括号注音 → 纯歌名（QQ 音乐元数据常带 "(おおぐろ まき)" 格式）
+        let variants = Self.queryVariants(title: title, artist: artist)
+
+        // 1. 网易云音乐（主源，支持逐字）——逐变体尝试
         if Defaults[.lyricsUseNetEase] {
-            if let document = await fetchFromNetEase(
-                title: title,
-                artist: artist,
-                duration: duration
-            ) {
-                return document
+            for v in variants {
+                if let document = await fetchFromNetEase(
+                    title: v.title,
+                    artist: v.artist,
+                    duration: duration
+                ) {
+                    return document
+                }
             }
         }
 
@@ -140,18 +145,56 @@ final class LyricsManager: ObservableObject {
             }
         }
 
-        // 4. LRCLIB（国际曲库兜底）
+        // 4. LRCLIB（国际曲库兜底）——逐变体尝试
         if Defaults[.lyricsUseLRCLib] {
-            if let document = await fetchFromLRCLib(
-                title: title,
-                artist: artist,
-                duration: duration
-            ) {
-                return document
+            for v in variants {
+                if let document = await fetchFromLRCLib(
+                    title: v.title,
+                    artist: v.artist,
+                    duration: duration
+                ) {
+                    return document
+                }
             }
         }
 
         return .empty
+    }
+
+    /// 搜索串归一化：生成 (标题, 歌手) 查询变体。
+    /// QQ 音乐等客户端的元数据常带括号注音（如 "大黑摩季 (おおぐろ まき)"），
+    /// 直接整串搜索常常匹配失败；依次尝试：原样 → 去括号 → 纯歌名。
+    static func queryVariants(title: String, artist: String) -> [(title: String, artist: String)] {
+        func strip(_ s: String) -> String {
+            var out = s
+            out = out.replacingOccurrences(
+                of: "\\s*[（（][^））]*[））]",
+                with: "",
+                options: .regularExpression
+            )
+            out = out.replacingOccurrences(
+                of: "\\s*\\([^)]*\\)",
+                with: "",
+                options: .regularExpression
+            )
+            return out.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        var variants = [(title: title, artist: artist)]
+        let strippedTitle = strip(title)
+        let strippedArtist = strip(artist)
+        if strippedTitle != title || strippedArtist != artist {
+            variants.append((title: strippedTitle, artist: strippedArtist))
+        }
+        if !strippedArtist.isEmpty, strippedArtist != strippedTitle {
+            variants.append((title: strippedTitle, artist: ""))
+        }
+        // 去重相邻相同项
+        var deduped: [(title: String, artist: String)] = []
+        for v in variants where deduped.last?.title != v.title || deduped.last?.artist != v.artist {
+            deduped.append(v)
+        }
+        return deduped
     }
 
     // MARK: - 各数据源

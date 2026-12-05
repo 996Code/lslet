@@ -71,11 +71,22 @@ struct OpenMeteoProvider {
         guard let url = components.url else { throw WeatherError.invalidURL }
 
         var request = URLRequest(url: url)
-        request.timeoutInterval = 10
+        request.timeoutInterval = 15
 
-        let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw WeatherError.badStatus
+        // 网络抖动自动重试一次（直连 Open-Meteo 偶发超时）
+        var data = Data()
+        for attempt in 0..<2 {
+            do {
+                let (d, r) = try await session.data(for: request)
+                guard let http = r as? HTTPURLResponse, http.statusCode == 200 else {
+                    throw WeatherError.badStatus
+                }
+                data = d
+                break
+            } catch {
+                if attempt == 1 { throw error }
+                try? await Task.sleep(for: .seconds(1.5))
+            }
         }
 
         let decoded = try JSONDecoder().decode(Response.self, from: data)
