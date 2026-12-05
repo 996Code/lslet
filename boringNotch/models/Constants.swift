@@ -245,6 +245,14 @@ extension Defaults.Keys {
         default: "https://music.163.com/api/search/get/web"
     )
     /// 网易云音乐歌词接口地址（可换源）
+    static let lyricsQQSearchEndpoint = Key<String>(
+        "lyricsQQSearchEndpoint",
+        default: "https://u.y.qq.com/cgi-bin/musicu.fcg"
+    )
+    static let lyricsQQLyricEndpoint = Key<String>(
+        "lyricsQQLyricEndpoint",
+        default: "https://i.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg"
+    )
     static let lyricsNetEaseLyricEndpoint = Key<String>(
         "lyricsNetEaseLyricEndpoint",
         default: "https://music.163.com/api/song/lyric"
@@ -258,6 +266,7 @@ extension Defaults.Keys {
     static let lyricsUseAppleMusic = Key<Bool>("lyricsUseAppleMusic", default: true)
     static let lyricsUseLocalFiles = Key<Bool>("lyricsUseLocalFiles", default: true)
     static let lyricsUseLRCLib = Key<Bool>("lyricsUseLRCLib", default: true)
+    static let lyricsUseQQ = Key<Bool>("lyricsUseQQ", default: true)
     /// 刘海内歌词显示模式
     static let lyricsDisplayMode = Key<LyricsDisplayMode>(
         "lyricsDisplayMode",
