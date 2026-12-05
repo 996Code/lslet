@@ -3,7 +3,8 @@
 //  Islet · 效率卡片
 //
 //  音乐卡片（对标 Nook X 的迷你播放器组件，紧凑宽度 200pt）：
-//  小封面 + 歌曲信息 / 细进度条 / 紧凑控制按钮行。
+//  小封面 + 歌曲信息 / 歌词行 / 可拖动细进度条（悬停出现拇指）/
+//  槽位控制按钮行（跟随媒体设置里的 musicControlSlots 配置）。
 //
 
 import SwiftUI
@@ -18,6 +19,11 @@ struct MusicCardView: View {
     @Default(.musicControlSlots) private var controlSlots
     @Default(.musicControlSlotLimit) private var slotLimit
 
+    // 进度条交互状态
+    @State private var dragging = false
+    @State private var dragFraction: CGFloat = 0
+    @State private var hovering = false
+
     /// 歌词与渐变主题的底色
     private var tint: Color {
         playerColorTinting
@@ -26,7 +32,7 @@ struct MusicCardView: View {
     }
 
     var body: some View {
-        // 横排迷你播放器：封面左、信息/歌词/进度/控制右，总高 ~84pt（行高 110 内）
+        // 横排迷你播放器：封面左、信息/歌词/进度/控制右，总高 ~96pt（行高 120 内）
         HStack(spacing: 8) {
             albumArt
 
@@ -162,36 +168,55 @@ struct MusicCardView: View {
         musicManager.repeatMode != .off
     }
 
-    /// 细进度条 + 时间（TimelineView 内插值）；支持拖动跳转进度
+    /// 进度条：悬停出现拇指 + 拖动跳转（TimelineView 内插值，seek 乐观更新本地状态）
     private var progressSlider: some View {
-        TimelineView(.animation(minimumInterval: 0.5)) { timeline in
-            let position = currentPosition(at: timeline.date)
-            VStack(spacing: 2) {
-                GeometryReader { geo in
+        GeometryReader { geo in
+            TimelineView(.animation(minimumInterval: 0.5)) { timeline in
+                let shown = dragging ? dragFraction : progressFraction(currentPosition(at: timeline.date))
+                VStack(spacing: 2) {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.18))
                         Capsule().fill(tint)
-                            .frame(width: progressFraction(position) * geo.size.width)
-                    }
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0).onChanged { value in
-                            let f = min(max(value.location.x / geo.size.width, 0), 1)
-                            musicManager.seek(to: Double(f) * musicManager.songDuration)
+                            .frame(width: shown * geo.size.width)
+                        if dragging || hovering {
+                            Circle()
+                                .fill(Color.white)
+                                .frame(width: 11, height: 11)
+                                .shadow(color: .black.opacity(0.35), radius: 2)
+                                .offset(x: shown * geo.size.width - 5.5)
                         }
-                    )
+                    }
+                    .frame(height: (dragging || hovering) ? 8 : 4)
+                    HStack {
+                        Text(formatTime(Double(shown) * musicManager.songDuration))
+                        Spacer()
+                        Text(formatTime(musicManager.songDuration))
+                    }
+                    .font(.system(size: 9, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(0.55))
                 }
-                .frame(height: 8)
-                HStack {
-                    Text(formatTime(position))
-                    Spacer()
-                    Text(formatTime(musicManager.songDuration))
-                }
-                .font(.system(size: 9, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.55))
             }
         }
+        .frame(height: (dragging || hovering) ? 8 : 4)
+        .contentShape(Rectangle())
+        .onHover { h in
+            withAnimation(.easeOut(duration: 0.15)) { hovering = h }
+        }
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    dragging = true
+                    dragFraction = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
+                }
+                .onEnded { value in
+                    let f = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
+                    musicManager.seek(to: Double(f) * musicManager.songDuration)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        dragging = false
+                    }
+                }
+        )
     }
 
     /// 与 LyricsView 一致的进度插值
