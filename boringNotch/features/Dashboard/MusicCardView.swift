@@ -95,7 +95,7 @@ struct MusicCardView: View {
         let limit = min(max(slotLimit, MusicControlButton.minSlotCount),
                         MusicControlButton.maxSlotCount)
         let slots = Array(controlSlots.padded(to: limit, filler: .none).prefix(limit))
-        return HStack(spacing: 6) {
+        return HStack(spacing: 2) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                 slotView(for: slot)
             }
