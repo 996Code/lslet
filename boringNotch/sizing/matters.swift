@@ -25,7 +25,7 @@ let expandedHeightRange: ClosedRange<Double> = 240...400
 /// 效率卡片面板是否启用（任一效率模块或日历开启即启用，展开态切换为卡片看板）
 @MainActor var isDashboardEnabled: Bool {
     Defaults[.enableWeather] || Defaults[.enablePomodoro]
-        || Defaults[.showCalendar]
+        || Defaults[.showCalendar] || Defaults[.enableDeviceCard]
 }
 
 /// 卡片看板各卡片的紧凑宽度（对标 Nook X：大部分组件 100~200pt）
@@ -34,6 +34,7 @@ let dashboardCardWidths: [String: CGFloat] = [
     "calendar": 240,
     "weather": 150,
     "pomodoro": 160,
+    "device": 170,
 ]
 /// 卡片行高（固定）
 let dashboardRowHeight: CGFloat = 110
@@ -58,12 +59,14 @@ struct DashboardCardSpec {
         .init(id: "music", minW: 180, idealW: 200, maxW: 300),
         .init(id: "weather", minW: 130, idealW: 150, maxW: 200),
         .init(id: "pomodoro", minW: 140, idealW: 160, maxW: 200),
+        .init(id: "device", minW: 150, idealW: 170, maxW: 220),
         .init(id: "calendar", minW: 200, idealW: 240, maxW: 280),
     ]
     var specs = allSpecs.filter { spec -> Bool in
         switch spec.id {
         case "weather": return Defaults[.enableWeather]
         case "pomodoro": return Defaults[.enablePomodoro]
+        case "device": return Defaults[.enableDeviceCard]
         case "calendar": return Defaults[.showCalendar]
         default: return true // 音乐卡常驻
         }

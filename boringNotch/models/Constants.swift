@@ -286,6 +286,9 @@ extension Defaults.Keys {
         default: "https://api.open-meteo.com/v1/forecast"
     )
 
+    // MARK: 设备卡片
+    static let enableDeviceCard = Key<Bool>("enableDeviceCard", default: false)
+
     // MARK: Pomodoro
     static let enablePomodoro = Key<Bool>("enablePomodoro", default: false)
     static let pomodoroWorkMinutes = Key<Int>("pomodoroWorkMinutes", default: 25)

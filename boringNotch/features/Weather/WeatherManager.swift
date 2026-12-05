@@ -33,12 +33,17 @@ final class WeatherManager: NSObject, ObservableObject {
     private let locationManager = CLLocationManager()
     private var locationContinuation: CheckedContinuation<CLLocation?, Never>?
     private var cachedLocation: CLLocation?
+    /// 周期刷新（缓存有效期由 weatherRefreshInterval 把关）
+    private var autoRefreshTimer: Timer?
+    /// 失败重试（代理抖动等瞬时错误后自动恢复）
+    private var retryTimer: Timer?
 
     private override init() {
         super.init()
         cityName = Defaults[.weatherCity]
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+        startAutoRefresh()
     }
 
     // MARK: - 配置
@@ -84,12 +89,42 @@ final class WeatherManager: NSObject, ObservableObject {
                 let snapshot = try await self.loadSnapshot()
                 guard !Task.isCancelled else { return }
                 self.snapshot = snapshot
+                self.cancelRetry()
             } catch {
                 guard !Task.isCancelled else { return }
                 self.lastError = error.localizedDescription
+                // 瞬时网络错误（如代理抖动）3 分钟后自动重试
+                self.scheduleRetry()
             }
         }
         await fetchTask?.value
+    }
+
+    // MARK: - 自动刷新
+
+    /// 每 5 分钟醒来一次，由缓存有效期（默认 30 分钟）过滤真正的请求。
+    private func startAutoRefresh() {
+        autoRefreshTimer?.invalidate()
+        autoRefreshTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                await self?.refresh()
+            }
+        }
+    }
+
+    /// 失败后 3 分钟重试，直到成功为止。
+    private func scheduleRetry() {
+        retryTimer?.invalidate()
+        retryTimer = Timer.scheduledTimer(withTimeInterval: 180, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                await self?.refresh(force: true)
+            }
+        }
+    }
+
+    private func cancelRetry() {
+        retryTimer?.invalidate()
+        retryTimer = nil
     }
 
     private func loadSnapshot() async throws -> WeatherSnapshot {

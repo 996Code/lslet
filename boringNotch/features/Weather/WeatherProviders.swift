@@ -7,13 +7,24 @@
 
 import Foundation
 
+/// 天气网络：优先不走系统代理直连（open-meteo / 和风均可直连，
+/// 避免代理抖动导致 TLS 失败），直连失败时兜底走系统代理。
+enum WeatherNetworking {
+    static let directSession: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.connectionProxyDictionary = [:]
+        config.timeoutIntervalForRequest = 15
+        return URLSession(configuration: config)
+    }()
+}
+
 /// Open-Meteo 天气提供方（完全免费，无需 API key）。
 struct OpenMeteoProvider {
 
     let endpoint: String
     let session: URLSession
 
-    init(endpoint: String = "https://api.open-meteo.com/v1/forecast", session: URLSession = .shared) {
+    init(endpoint: String = "https://api.open-meteo.com/v1/forecast", session: URLSession = WeatherNetworking.directSession) {
         self.endpoint = endpoint
         self.session = session
     }
@@ -73,18 +84,21 @@ struct OpenMeteoProvider {
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
 
-        // 网络抖动自动重试一次（直连 Open-Meteo 偶发超时）
+        // 直连优先，失败兜底走系统代理
+        let candidates: [URLSession] = session === WeatherNetworking.directSession
+            ? [WeatherNetworking.directSession, URLSession.shared]
+            : [session]
         var data = Data()
-        for attempt in 0..<2 {
+        for (attempt, currentSession) in candidates.enumerated() {
             do {
-                let (d, r) = try await session.data(for: request)
+                let (d, r) = try await currentSession.data(for: request)
                 guard let http = r as? HTTPURLResponse, http.statusCode == 200 else {
                     throw WeatherError.badStatus
                 }
                 data = d
                 break
             } catch {
-                if attempt == 1 { throw error }
+                if attempt == candidates.count - 1 { throw error }
                 try? await Task.sleep(for: .seconds(1.5))
             }
         }
@@ -138,7 +152,7 @@ struct QWeatherProvider {
     init(
         geoEndpoint: String = "https://geoapi.qweather.com/v2/city/lookup",
         weatherEndpoint: String = "https://devapi.qweather.com/v7/weather/3d",
-        session: URLSession = .shared
+        session: URLSession = WeatherNetworking.directSession
     ) {
         self.geoEndpoint = geoEndpoint
         self.weatherEndpoint = weatherEndpoint

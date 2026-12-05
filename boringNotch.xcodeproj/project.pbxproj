@@ -169,6 +169,9 @@
 		0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */; };
 		8C61A7A98D2876B181BE645A /* LauncherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65477A7D9984270C56780CCE /* LauncherStore.swift */; };
 		99167A6627A5F9F9D2C17266 /* QQMusicLyricProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0AACDAB8A75F203A3F296F /* QQMusicLyricProvider.swift */; };
+		CC3325B0630D3D5E113B4DCB /* DeviceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93928D573A843653CD8E12B8 /* DeviceCardView.swift */; };
+		5F34A5C5A9C276EFFF7679CC /* DeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */; };
+		56F55FF346C6AD083FD23CC4 /* DeviceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B8891B368721ECDDB29D120 /* DeviceSettings.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -361,6 +364,9 @@
 		8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherCardView.swift; sourceTree = "<group>"; };
 		65477A7D9984270C56780CCE /* LauncherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherStore.swift; sourceTree = "<group>"; };
 		5C0AACDAB8A75F203A3F296F /* QQMusicLyricProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QQMusicLyricProvider.swift; sourceTree = "<group>"; };
+		93928D573A843653CD8E12B8 /* DeviceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCardView.swift; sourceTree = "<group>"; };
+		ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceManager.swift; sourceTree = "<group>"; };
+		1B8891B368721ECDDB29D120 /* DeviceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSettings.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -635,6 +641,7 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				A707FC24F312F1AB2B03502F /* features */,
 				224C14F9132B179388427C04 /* features */,
 				F4249BEB0E28AAF375A3D5F7 /* features */,
 				AD1149F91B1574F9F25A78B2 /* features */,
@@ -1184,6 +1191,78 @@
 			path = features;
 			sourceTree = "<group>";
 		};
+		4A69E6A4245BB7D93C50394B /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		379E03C99D87299E45BE5FD2 /* Device */ = {
+			isa = PBXGroup;
+			children = (
+				93928D573A843653CD8E12B8 /* DeviceCardView.swift */,
+				ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */,
+				1B8891B368721ECDDB29D120 /* DeviceSettings.swift */,
+			);
+			path = Device;
+			sourceTree = "<group>";
+		};
+		D0F457E48847D1984BAA3E84 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		AD559E446929FA03E15E424A /* Launcher */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Launcher;
+			sourceTree = "<group>";
+		};
+		0CE755F33343EF130D1D7221 /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		E13C8D0EBB94EAE622E75F1B /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		DBF8A80C63AADEE0CD2B985C /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		A707FC24F312F1AB2B03502F /* features */ = {
+			isa = PBXGroup;
+			children = (
+				4A69E6A4245BB7D93C50394B /* Dashboard */,
+				379E03C99D87299E45BE5FD2 /* Device */,
+				D0F457E48847D1984BAA3E84 /* Health */,
+				AD559E446929FA03E15E424A /* Launcher */,
+				0CE755F33343EF130D1D7221 /* Lyrics */,
+				E13C8D0EBB94EAE622E75F1B /* Pomodoro */,
+				DBF8A80C63AADEE0CD2B985C /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1333,6 +1412,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC3325B0630D3D5E113B4DCB /* DeviceCardView.swift in Sources */,
+				5F34A5C5A9C276EFFF7679CC /* DeviceManager.swift in Sources */,
+				56F55FF346C6AD083FD23CC4 /* DeviceSettings.swift in Sources */,
 				99167A6627A5F9F9D2C17266 /* QQMusicLyricProvider.swift in Sources */,
 				0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */,
 				8C61A7A98D2876B181BE645A /* LauncherStore.swift in Sources */,

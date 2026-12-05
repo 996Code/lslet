@@ -281,6 +281,17 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "Device": "设备",
+    "Memory": "内存",
+    "Disk": "磁盘",
+    "Show device info card in the dashboard": "在看板中显示设备信息卡",
+    "Warm": "偏热",
+    "Hot": "热警告",
+    "Overheated": "过热",
+    "Warm": "偏热",
+    "Hot": "热警告",
+    "Overheated": "过热",
+    "CPU, memory, GPU and disk usage sampled every 2 seconds. Temperatures are read from SMC and may be unavailable on some Macs.": "每 2 秒采样一次 CPU、内存、GPU 与磁盘占用。温度读取自 SMC，部分机型可能不可用。",
     "Enable quick launch": "启用快捷启动",
     "Panel size": "面板尺寸",
     "Pinned apps show as a tab in the notch header; click one to launch it.": "钉住的应用会作为标签页显示在刘海头部；点击即可启动。",

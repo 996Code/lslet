@@ -6412,6 +6412,16 @@
         }
       }
     },
+    "CPU, memory, GPU and disk usage sampled every 2 seconds. Temperatures are read from SMC and may be unavailable on some Macs." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "每 2 秒采样一次 CPU、内存、GPU 与磁盘占用。温度读取自 SMC，部分机型可能不可用。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Current location" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7463,6 +7473,16 @@
         }
       }
     },
+    "Device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "设备",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Disable" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7661,6 +7681,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已禁用"
+          }
+        }
+      }
+    },
+    "Disk" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "磁盘",
+            "state" : "translated"
           }
         }
       }
@@ -11748,6 +11778,16 @@
         }
       }
     },
+    "Hot" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "热警告",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Hover delay" : {
       "localizations" : {
         "ar" : {
@@ -14429,6 +14469,16 @@
         }
       }
     },
+    "Memory" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "内存",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Mic %@" : {
       "localizations" : {
         "ar" : {
@@ -17096,6 +17146,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Option 键行为"
+          }
+        }
+      }
+    },
+    "Overheated" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "过热",
+            "state" : "translated"
           }
         }
       }
@@ -20388,6 +20448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空闲时显示酷炫表情动画"
+          }
+        }
+      }
+    },
+    "Show device info card in the dashboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在看板中显示设备信息卡",
+            "state" : "translated"
           }
         }
       }
@@ -24441,6 +24511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 GitHub 上查看：pear-devs/pear-desktop"
+          }
+        }
+      }
+    },
+    "Warm" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "偏热",
+            "state" : "translated"
           }
         }
       }

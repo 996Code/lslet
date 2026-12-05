@@ -170,9 +170,9 @@ sudo xcode-select -s /Applications/Xcode.app
 ```
 
 **Q：SPM 依赖解析超时/失败**
-国内网络问题。给 git 配置代理后重试：
+国内网络问题。如果你有代理，给 git 配置后重试：
 ```bash
-git config --global http.https://github.com.proxy http://127.0.0.1:7897
+git config --global http.https://github.com.proxy http://127.0.0.1:<代理端口>
 ```
 
 **Q：运行后看不到刘海窗口**
