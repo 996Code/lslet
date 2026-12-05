@@ -157,9 +157,6 @@
 		EFC526FFAC5D85A84D6C3305 /* PomodoroManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61836D04964D2A6D0C85A232 /* PomodoroManager.swift */; };
 		074D69F809215D76DB05BFF2 /* PomodoroSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A8A62A365248D583F04F71 /* PomodoroSettings.swift */; };
 		D23269DDD04E633CE3973BAB /* PomodoroView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9034753F449B36CBA21546 /* PomodoroView.swift */; };
-		8A23BBCF3D16073857039704 /* TodoManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559CABC00E454C4B78441A04 /* TodoManager.swift */; };
-		A26E0572C59641B2D4963321 /* TodoSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8059CD03C9F2E0EA84D7DE5 /* TodoSettings.swift */; };
-		7C405D524E29ED95470D9763 /* TodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3AB2997248A2DFBD8A43EB /* TodoView.swift */; };
 		661D0E55527AFE22E0A56F08 /* WeatherManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3F14A5B7135F76927CFF8BE /* WeatherManager.swift */; };
 		8AC0D44A97641A3750180AF7 /* WeatherModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90FBECA8D1D067FAD25DDA45 /* WeatherModels.swift */; };
 		2B9A7FF73A9520BAB59DA9F4 /* WeatherProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80883386F80991B349D06B3B /* WeatherProviders.swift */; };
@@ -351,9 +348,6 @@
 		61836D04964D2A6D0C85A232 /* PomodoroManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroManager.swift; sourceTree = "<group>"; };
 		26A8A62A365248D583F04F71 /* PomodoroSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroSettings.swift; sourceTree = "<group>"; };
 		AB9034753F449B36CBA21546 /* PomodoroView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomodoroView.swift; sourceTree = "<group>"; };
-		559CABC00E454C4B78441A04 /* TodoManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoManager.swift; sourceTree = "<group>"; };
-		B8059CD03C9F2E0EA84D7DE5 /* TodoSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoSettings.swift; sourceTree = "<group>"; };
-		4B3AB2997248A2DFBD8A43EB /* TodoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoView.swift; sourceTree = "<group>"; };
 		C3F14A5B7135F76927CFF8BE /* WeatherManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherManager.swift; sourceTree = "<group>"; };
 		90FBECA8D1D067FAD25DDA45 /* WeatherModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherModels.swift; sourceTree = "<group>"; };
 		80883386F80991B349D06B3B /* WeatherProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherProviders.swift; sourceTree = "<group>"; };
@@ -879,9 +873,6 @@
 		8FADC09EA9CA75A6C88BE934 /* Todo */ = {
 			isa = PBXGroup;
 			children = (
-				559CABC00E454C4B78441A04 /* TodoManager.swift */,
-				B8059CD03C9F2E0EA84D7DE5 /* TodoSettings.swift */,
-				4B3AB2997248A2DFBD8A43EB /* TodoView.swift */,
 			);
 			path = Todo;
 			sourceTree = "<group>";
@@ -1290,9 +1281,6 @@
 				EFC526FFAC5D85A84D6C3305 /* PomodoroManager.swift in Sources */,
 				074D69F809215D76DB05BFF2 /* PomodoroSettings.swift in Sources */,
 				D23269DDD04E633CE3973BAB /* PomodoroView.swift in Sources */,
-				8A23BBCF3D16073857039704 /* TodoManager.swift in Sources */,
-				A26E0572C59641B2D4963321 /* TodoSettings.swift in Sources */,
-				7C405D524E29ED95470D9763 /* TodoView.swift in Sources */,
 				661D0E55527AFE22E0A56F08 /* WeatherManager.swift in Sources */,
 				8AC0D44A97641A3750180AF7 /* WeatherModels.swift in Sources */,
 				2B9A7FF73A9520BAB59DA9F4 /* WeatherProviders.swift in Sources */,

@@ -1743,7 +1743,6 @@ struct EfficiencySettings: View {
         Form {
             WeatherSettings()
             PomodoroSettings()
-            TodoSettings()
             HealthReminderSettings()
 
             Section {

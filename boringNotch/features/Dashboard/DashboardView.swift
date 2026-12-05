@@ -47,9 +47,6 @@ struct DashboardView: View {
         case "pomodoro":
             PomodoroPanelView()
                 .dashboardCardStyle()
-        case "todo":
-            TodoPanelView()
-                .dashboardCardStyle()
         case "calendar":
             CalendarView()
                 .dashboardCardStyle()

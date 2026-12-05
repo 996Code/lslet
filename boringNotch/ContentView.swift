@@ -25,7 +25,6 @@ struct ContentView: View {
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var weatherManager = WeatherManager.shared
     @ObservedObject var pomodoroManager = PomodoroManager.shared
-    @ObservedObject var todoManager = TodoManager.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
@@ -41,7 +40,6 @@ struct ContentView: View {
     @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.enableTodo) private var enableTodo
     @Default(.showCalendar) private var showCalendar
     @Default(.expandedWidth) private var expandedWidth
     @Default(.expandedHeight) private var expandedHeight
@@ -346,10 +344,6 @@ struct ContentView: View {
                            // 空闲时显示当前天气
                            WeatherCompactView()
                                .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
-                       } else if Defaults[.enableTodo], Defaults[.todoShowInNotch], todoManager.currentItem != nil {
-                           // 待办清单的下一条未完成事项
-                           TodoCompactView()
-                               .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                        }
@@ -439,10 +433,7 @@ struct ContentView: View {
             && Defaults[.enableWeather] && weatherManager.snapshot != nil
         let pomodoro = Defaults[.widgetBarShowPomodoro]
             && Defaults[.enablePomodoro] && pomodoroManager.isRunning
-        let todo = Defaults[.widgetBarShowTodo]
-            && Defaults[.enableTodo] && Defaults[.todoShowInNotch]
-            && todoManager.currentItem != nil
-        return music || weather || pomodoro || todo
+            return music || weather || pomodoro
     }
 
     @ViewBuilder

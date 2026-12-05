@@ -288,9 +288,6 @@ extension Defaults.Keys {
     static let pomodoroStreak = Key<Int>("pomodoroStreak", default: 0)
 
     // MARK: Todo
-    static let enableTodo = Key<Bool>("enableTodo", default: false)
-    static let todoItems = Key<[TodoItem]>("todoItems", default: [])
-    static let todoShowInNotch = Key<Bool>("todoShowInNotch", default: true)
 
     // MARK: Health reminders
     static let enableWaterReminder = Key<Bool>("enableWaterReminder", default: false)

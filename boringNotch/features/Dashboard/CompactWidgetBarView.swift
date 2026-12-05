@@ -17,17 +17,13 @@ struct CompactWidgetBarView: View {
     @ObservedObject var musicManager: MusicManager = .shared
     @ObservedObject var weatherManager: WeatherManager = .shared
     @ObservedObject var pomodoroManager: PomodoroManager = .shared
-    @ObservedObject var todoManager: TodoManager = .shared
 
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.enableTodo) private var enableTodo
-    @Default(.todoShowInNotch) private var todoShowInNotch
     @Default(.widgetBarShowClock) private var showClock
     @Default(.widgetBarShowMusic) private var showMusic
     @Default(.widgetBarShowWeather) private var showWeather
     @Default(.widgetBarShowPomodoro) private var showPomodoro
-    @Default(.widgetBarShowTodo) private var showTodo
 
     /// 组件条高度（收起态由外层约束，略高于刘海）
     var height: CGFloat
@@ -46,7 +42,6 @@ struct CompactWidgetBarView: View {
     private var hasRightCluster: Bool {
         (showWeather && enableWeather && weatherManager.snapshot != nil)
             || (showPomodoro && enablePomodoro && pomodoroManager.isRunning)
-            || (showTodo && enableTodo && todoShowInNotch && todoManager.currentItem != nil)
     }
 
     var body: some View {
@@ -84,10 +79,7 @@ struct CompactWidgetBarView: View {
                             if showPomodoro, enablePomodoro, pomodoroManager.isRunning {
                                 pomodoroBlock
                             }
-                            if showTodo, enableTodo, todoShowInNotch, let item = todoManager.currentItem {
-                                todoBlock(item)
-                            }
-                        }
+                                        }
                         .padding(.horizontal, 10)
                         .frame(height: height)
                         .background(backgroundpill)
@@ -176,22 +168,6 @@ struct CompactWidgetBarView: View {
             Text(pomodoroManager.remaining.formattedTimer)
                 .font(.system(size: 15, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
-        }
-    }
-
-    // MARK: - 待办块（标签小字 + 事项内容）
-
-    private func todoBlock(_ item: TodoItem) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("To-do")
-                .font(.system(size: 8))
-                .foregroundStyle(.gray)
-            Text(item.title)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.white.opacity(0.9))
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: 96, alignment: .leading)
         }
     }
 }
