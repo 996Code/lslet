@@ -5,6 +5,7 @@
 //  天气数据的编排者：定位 / 手动城市 → Open-Meteo 或和风天气 → 缓存。
 //
 
+import AppKit
 import Foundation
 import Combine
 import CoreLocation
@@ -159,52 +160,42 @@ final class WeatherManager: NSObject, ObservableObject {
 
     // MARK: - 定位
 
-    /// 请求一次定位。
+    /// 请求一次定位（10 分钟内复用缓存）。
     func currentLocation() async throws -> CLLocation? {
-        if let cached = cachedLocation { return cached }
-
+        // ===== 授权 =====
         let status = locationManager.authorizationStatus
-        switch status {
-        case .notDetermined:
+        if status == .notDetermined {
+            // LSUIElement 应用需激活，授权弹窗才会显示
+            NSApp.activate(ignoringOtherApps: true)
             locationManager.requestWhenInUseAuthorization()
-            // 等待授权结果
-            try? await Task.sleep(for: .milliseconds(300))
-            return try await awaitAuthorization()
+            // 等待用户响应（最多 10s，点"允许"后继续）
+            for _ in 0..<50 {
+                if locationManager.authorizationStatus != .notDetermined { break }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+        switch locationManager.authorizationStatus {
         case .denied, .restricted:
             return nil
         default:
             break
         }
 
+        // ===== 定位（macOS 兼容：先 start 预热再 request；10s 超时保护）=====
+        if let cached = cachedLocation,
+           Date().timeIntervalSince(cached.timestamp) < 600 {
+            return cached
+        }
         return await withCheckedContinuation { continuation in
             locationContinuation = continuation
+            locationManager.startUpdatingLocation()
             locationManager.requestLocation()
-        }
-    }
-
-    /// macOS 的授权状态是 .authorized；iOS 上才是 .authorizedWhenInUse。
-    private var isLocationAuthorized: Bool {
-        let status = locationManager.authorizationStatus
-        #if os(macOS)
-        return status == .authorized
-        #else
-        return status == .authorizedWhenInUse || status == .authorizedAlways
-        #endif
-    }
-
-    private func awaitAuthorization() async throws -> CLLocation? {
-        for _ in 0..<20 {
-            if isLocationAuthorized {
-                break
+            DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+                guard let self, self.locationContinuation != nil else { return }
+                self.locationManager.stopUpdatingLocation()
+                self.locationContinuation?.resume(returning: nil)
+                self.locationContinuation = nil
             }
-            try? await Task.sleep(for: .milliseconds(100))
-        }
-        guard isLocationAuthorized else {
-            return nil
-        }
-        return await withCheckedContinuation { continuation in
-            locationContinuation = continuation
-            locationManager.requestLocation()
         }
     }
 
