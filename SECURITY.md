@@ -1,11 +1,17 @@
-# Security Policy
+# 安全策略
 
-## Reporting a Vulnerability
+## 报告漏洞
 
-The Bored Team and community take security bugs in Boring Notch seriously. We appreciate your efforts to responsibly disclose your findings, and will make every effort to acknowledge your contributions.
+Islet（小岛）的维护者非常重视安全漏洞。如果你发现了安全问题，请负责任地披露，我们会尽快确认并处理。
 
-To report a security issue, please use the GitHub Security Advisory ["Report a Vulnerability"](https://github.com/996Code/lslet/security/advisories/new) tab.
+请通过 GitHub Security Advisory 的
+[「Report a Vulnerability」](https://github.com/996Code/lslet/security/advisories/new)
+提交安全问题。
 
-The Bored Team will send a response indicating the next steps in handling your report. After the initial reply to your report, we will keep you informed of the progress towards a fix and full announcement, and may ask for additional information or guidance.
+收到报告后我们会回复处理方案，并在修复完成后公开发布说明；过程中可能需要你补充更多信息。
 
-Report security bugs in third-party dependencies to the person or team maintaining the package or dependency.
+第三方依赖的安全问题，请同时报告给对应依赖的维护者。
+
+> [!NOTE]
+> Islet 基于 [TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.notch)（GPL-3.0）二次开发。
+> 上游组件的安全问题如果同样影响 Islet，欢迎在这里一并报告。

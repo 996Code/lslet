@@ -1,23 +1,22 @@
-## Pull Request template
-Please, go through these steps before you submit a PR.
+## Pull Request 模板
 
-1. Make sure that your PR is not a duplicate.
-2. If not, then make sure that:
+提交 PR 前请确认：
 
-    a. Your changes MUST NOT change translations. Please submit translations on [Crowdin](https://crowdin.com/project/boring-notch).
+1. 你的 PR 不是重复提交。
+2. 并且：
 
-    b. You have tested the code yourself to ensure it builds correctly and functions as intended.
+    a. 翻译改动请直接写入 `boringNotch/Localizable.xcstrings`（英文 key + `zh-Hans` 译文），不使用外部翻译平台。
 
-3. **After** these steps, you're ready to open a pull request.
+    b. 你已亲自构建并测试过改动（`python3 scripts/build_local.py`）。
 
-    a. Your pull request MUST NOT target the `main` branch on this repository. You probably want to target `dev` instead.
+3. 然后：
 
-    b. Give a descriptive title to your PR.
+    a. PR 的 base 分支是 `main`。
 
-    c. Describe your changes. PR should also include screen recording or screenshots to show the changes that were made.
+    b. 标题简洁达意，建议使用 conventional commits 前缀（`feat:` / `fix:` / `docs:` 等）。
 
-    d. Put `closes #XXXX` in your description to link your PR to the issue(s) that it fixes (if such).
+    c. 描述改动内容与原因；UI 改动请附截图或录屏。
 
-IMPORTANT: Please review the [CONTRIBUTING.md](../CONTRIBUTING.md) file for detailed contributing guidelines.
+    d. 关联相关 Issue，在描述里写 `closes #XXXX`（如有）。
 
-**PLEASE REMOVE THIS TEMPLATE BEFORE SUBMITTING**
+详细贡献指南见 [CONTRIBUTING.md](../CONTRIBUTING.md)。

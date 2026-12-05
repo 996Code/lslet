@@ -26,7 +26,7 @@ sudo xcode-select -s /Applications/Xcode.app
 ### 方式一：一键脚本（推荐）
 
 ```bash
-git clone https://github.com/<你的用户名>/islet.git
+git clone https://github.com/<你的用户名>/lslet.git
 cd islet
 
 # 只构建 App

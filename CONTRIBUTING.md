@@ -1,133 +1,86 @@
-# Contributing
+# 参与贡献
 
-Thank you for taking the time to contribute! ❤️
+感谢你愿意为 Islet（小岛）出力！❤️
 
-These guidelines help streamline the contribution process for everyone involved. By following them, you'll make it easier for maintainers to review your work and collaborate with you effectively.
+无论是写代码、改文档、报 Bug、提需求，都欢迎。本文档帮你快速跑通贡献流程。
 
-You can contribute in many ways: writing code, improving documentation, reporting bugs, requesting features, or creating tutorials and blog posts. Every contribution, large or small, helps make Boring Notch better.
+## 目录
 
-## Table of Contents
+- [环境准备](#环境准备)
+- [提交代码](#提交代码)
+- [本地化翻译](#本地化翻译)
+- [新增源码文件须知](#新增源码文件须知)
+- [报告 Bug](#报告-bug)
+- [功能建议](#功能建议)
 
-- [Localizations](#localizations)
-- [Contributing Code](#contributing-code)
-  - [Before You Start](#before-you-start)
-  - [Setting Up Your Environment](#setting-up-your-environment)
-  - [Making Changes](#making-changes)
-  - [Pull Requests](#pull-requests)
-<!-- - [Code Style Guidelines](#code-style-guidelines) -->
-- [Reporting Bugs](#reporting-bugs)
-- [Feature Requests](#feature-requests)
-- [Getting Help](#getting-help)
+## 环境准备
 
-## Localizations
+1. **Fork 仓库**：点仓库页面右上角「Fork」。
+2. **克隆你的 Fork**：
 
-Please submit all translations to [Crowdin](https://crowdin.com/project/boring-notch). New strings added to the `dev` branch from code changes will sync automatically to Crowdin, and Crowdin will automatically open a new PR with translations to allow us to integrate them.
-
-## Contributing Code
-
-### Before You Start
-
-- **Check existing issues**: Before creating a new issue or starting work, search existing issues to avoid duplicates.
-- **Discuss major changes**: For significant features or major changes, please open an issue first to discuss your approach with maintainers and the community.
-<!-- - **Review the code style**: Familiarize yourself with our code style guidelines below to ensure consistency. -->
-
-> [!IMPORTANT]
-> All code contributions must be based on the `dev` branch, not `main`. Documentation changes should be based on `main` instead.
-
-### Setting Up Your Environment
-
-1. **Fork the repository**: Click the "Fork" button at the top of the repository page to create your own copy.
-
-2. **Clone your fork**:
    ```bash
-   git clone https://github.com/{your-username}/boring.notch.git
-   cd boring.notch
-   ```
-   Replace `{your-username}` with your GitHub username.
-
-3. **Switch to the `dev` branch**:
-   ```bash
-   git checkout dev
-   ```
-   All code contributions must be based on the `dev` branch, not `main`. Documentation changes should be based on `main` instead.
-
-5. **Create a new feature branch**:
-   ```bash
-   git checkout -b feature/{your-feature-name}
-   ```
-   Replace `{your-feature-name}` with a descriptive name. Use lowercase letters, numbers, and hyphens only (e.g., `feature/add-dark-mode` or `fix/notification-crash`).
-
-### Making Changes
-
-1. **Make your changes**: Implement your feature or bug fix. Write clean, well-documented code <!-- following the project's style guidelines. -->
-
-2. **Test your changes**: Ensure your changes work as expected and don't break existing functionality.
-
-3. **Commit your changes**:
-   ```bash
-   git add .
-   git commit -m "Add descriptive commit message"
-   ```
-   Write clear, concise commit messages that explain what your changes do and why.
-
-4. **Keep your branch up to date**:
-   Regularly sync your branch with the latest changes from the `dev` branch to avoid conflicts.
-
-5. **Push to your fork**:
-   ```bash
-   git push origin feature/{your-feature-name}
+   git clone https://github.com/{你的用户名}/lslet.git
+   cd lslet
    ```
 
-### Pull Requests
+3. **创建功能分支**（基于 `main`）：
 
-1. **Create a pull request**: Go to the original repository and click "New Pull Request." Select your feature branch and set the base branch to `dev`.
+   ```bash
+   git checkout -b feature/你的功能名
+   ```
 
-2. **Write a detailed description**: Your PR should include:
-   - A clear title summarizing the changes
-   - A detailed description of what was changed and why
-   - Reference to any related issues (e.g., "Fixes #123" or "Relates to #456")
-   - Screenshots or screen recordings for UI changes
+   分支名用小写字母、数字、连字符，例如 `feature/lyrics-offset` 或 `fix/weather-refresh`。
 
-3. **Respond to feedback**: Maintainers may request changes.
+4. **构建验证**：
 
-4. **Be patient**: Reviews take time. Maintainers will get to your PR as soon as they can.
+   ```bash
+   python3 scripts/build_local.py          # 一键构建
+   python3 scripts/build_local.py --dmg    # 构建并打包 DMG
+   ```
 
-<!-- ## Code Style Guidelines
+   环境要求见 [docs/BUILDING.md](docs/BUILDING.md)。
 
-- Follow the existing code style and conventions used in the project
-- Write clear, self-documenting code with meaningful variable and function names
-- Add comments for complex logic or non-obvious implementations
-- Ensure your code is properly formatted before committing
-- Remove any debugging code, console logs, or commented-out code before submitting -->
+## 提交代码
 
-## Reporting Bugs
+- 提交信息使用 **conventional commits** 格式：`feat:` / `fix:` / `docs:` / `chore:` / `refactor:` 等。
+- 一个提交聚焦一件事；UI 改动请在 PR 里附截图或录屏。
+- PR 的 base 分支是 `main`。描述清楚「改了什么、为什么」，并关联相关 Issue（如 `Fixes #123`）。
+- 提交前跑一次完整构建，确认零报错、无新警告。
 
-When reporting bugs, please include:
+## 本地化翻译
 
-- A clear, descriptive title
-- Steps to reproduce the issue
-- Expected behavior vs. actual behavior
-- Screenshots or error messages if applicable
-- Your environment details (OS version, app version, etc.)
+Islet 的字符串统一收在 `boringNotch/Localizable.xcstrings`：
 
-## Feature Requests
+- 新增 UI 字符串直接写英文 key，简体中文翻译进同一文件的 `zh-Hans` 条目；
+- 批量翻译可走 `scripts/localize_zh_hans.py`（保持 Xcode 的 ICU 排序与序列化风格）；
+- 不使用 Crowdin 等外部平台。
 
-Feature requests are welcome! Please:
+## 新增源码文件须知
 
-- Check if the feature has already been requested
-- Clearly describe the feature and its use case
-- Explain why this feature would be valuable to users
-- Be open to discussion and alternative approaches
+在 `features/` 等目录新增 `.swift` 文件后，**必须**把它登记进 Xcode 工程：
 
-## Getting Help
+```bash
+python3 scripts/sync_project_files.py
+```
 
-If you need help or have questions:
+否则命令行构建不会编译该文件（Xcode 工程不会自动拾取新文件）。
 
-- Check the project documentation
-- Search existing issues for similar questions
-- Open a new issue with the "question" label
-- Join our [community Discord server](https://discord.com/servers/boring-notch-1269588937320566815)
+## 报告 Bug
+
+提交 Issue 时请附上：
+
+- 清晰的标题
+- 复现步骤
+- 期望行为 vs 实际行为
+- 截图或报错信息（如适用）
+- 环境信息：macOS 版本、App 版本、机型（Apple Silicon / Intel）
+
+## 功能建议
+
+- 先搜索是否已有同类 Issue；
+- 说清楚使用场景与价值；
+- 对替代方案保持开放讨论。
 
 ---
 
-Thank you for contributing to Boring Notch! Your efforts help make this project better for everyone. 🎉
+感谢你为 Islet 出力，让这座小岛变得更好！🎉
