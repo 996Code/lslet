@@ -19,42 +19,35 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
     let s = size
+    func Y(_ top: CGFloat) -> CGFloat { s * (1 - top) }
 
-    // ===== 底：艳色渐变（日落橙 → 玫粉 → 亮紫 → 靛蓝）=====
+    // ===== 底：深蓝渐变圆角方 =====
     let bg = NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: s, height: s),
                           xRadius: s * 0.225, yRadius: s * 0.225)
     bg.addClip()
-    let aurora = NSGradient(colors: [
-        NSColor(red: 1.00, green: 0.62, blue: 0.30, alpha: 1),
-        NSColor(red: 0.98, green: 0.44, blue: 0.56, alpha: 1),
-        NSColor(red: 0.62, green: 0.40, blue: 0.98, alpha: 1),
-        NSColor(red: 0.22, green: 0.28, blue: 0.90, alpha: 1),
+    let sky = NSGradient(colors: [
+        NSColor(red: 0.17, green: 0.24, blue: 0.42, alpha: 1),
+        NSColor(red: 0.10, green: 0.15, blue: 0.30, alpha: 1),
     ])!
-    aurora.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
+    sky.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
 
-    // ===== 黑色刘海药丸：整体居中（品牌主形状）=====
-    let pillW = s * 0.42, pillH = s * 0.20
-    let pillX = (s - pillW) / 2, pillY = (s - pillH) / 2
+    // ===== 屏幕：圆角矩形描边（透明内部），整体居中 =====
+    let screenW = s * 0.74, screenH = s * 0.52
+    let sx = (s - screenW) / 2, syTop = Y(0.24)
+    let stroke = s * 0.055
+    NSColor.white.withAlphaComponent(0.9).setStroke()
+    let screen = NSBezierPath(roundedRect: NSRect(x: sx, y: Y(0.24) - screenH, width: screenW, height: screenH),
+                              xRadius: s * 0.09, yRadius: s * 0.09)
+    screen.lineWidth = stroke
+    screen.stroke()
+
+    // ===== 刘海：顶部中央的黑色实心圆角条（挂在屏幕描边上缘）=====
     NSColor.black.setFill()
-    NSBezierPath(roundedRect: NSRect(x: pillX, y: pillY, width: pillW, height: pillH),
-                 xRadius: pillH * 0.42, yRadius: pillH * 0.42).fill()
-
-    // 摄像头小点（白，药丸右缘）
-    NSColor.white.withAlphaComponent(0.9).setFill()
-    let camR = s * 0.028
-    let camX = pillX + pillW * 0.78, camY = pillY + pillH / 2
-    NSBezierPath(ovalIn: NSRect(x: camX - camR, y: camY - camR, width: camR * 2, height: camR * 2)).fill()
-
-    // ===== 斜向高光（玻璃质感）=====
-    NSGraphicsContext.current?.saveGraphicsState()
-    bg.addClip()
-    let sheen = NSGradient(colors: [
-        NSColor.white.withAlphaComponent(0.0),
-        NSColor.white.withAlphaComponent(0.30),
-        NSColor.white.withAlphaComponent(0.0),
-    ])!
-    sheen.draw(in: NSRect(x: -s * 0.2, y: s * 0.45, width: s * 1.4, height: s * 0.5), angle: -65)
-    NSGraphicsContext.current?.restoreGraphicsState()
+    let notchW = s * 0.24, notchH = s * 0.095
+    NSBezierPath(roundedRect: NSRect(x: s / 2 - notchW / 2,
+                                     y: Y(0.24) - notchH,
+                                     width: notchW, height: notchH),
+                 xRadius: s * 0.035, yRadius: s * 0.035).fill()
 
     img.unlockFocus()
     return img
