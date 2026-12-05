@@ -13,7 +13,6 @@ struct HealthReminderSettings: View {
     @Default(.waterReminderInterval) private var waterInterval
     @Default(.enableStretchReminder) private var stretchEnabled
     @Default(.stretchReminderInterval) private var stretchInterval
-    @ObservedObject private var healthManager = HealthReminderManager.shared
 
     var body: some View {
         Group {
@@ -37,18 +36,6 @@ struct HealthReminderSettings: View {
                 Text("Stand up")
             } footer: {
                 Text("Reminds you to move around after sitting for a while.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Button("Send a test notification") {
-                    healthManager.sendTestNotification()
-                }
-            } header: {
-                Text("Notifications")
-            } footer: {
-                Text("Reminders are delivered as local notifications; you can verify them in System Settings → Notifications → Islet.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
