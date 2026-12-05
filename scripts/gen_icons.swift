@@ -126,46 +126,29 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     return img
 }
 
-/// 菜单栏模板图标：顶部中央带刘海凹陷的圆角屏——单一平滑形状，小尺寸清晰。
+/// 菜单栏模板图标：贴顶垂下的刘海剪影——顶部平直（贴屏幕顶），
+/// 底部圆角下垂，与真实刘海的视觉方位完全一致。单一形状，小尺寸清晰。
 func drawMenuBarIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
     let s = size
     NSColor.black.setFill()
 
-    let w = s * 0.90, h = s * 0.46
-    let x0 = (s - w) / 2, y0 = (s - h) / 2
-    let r = s * 0.14          // 圆角
-    let dip = s * 0.20        // 顶部中央凹陷深度
-    let cx = s / 2            // 中线
-    let dipHalf = s * 0.11    // 凹陷半宽
+    let w = s * 0.86, h = s * 0.56
+    let x0 = (s - w) / 2
+    let r = s * 0.16
 
     let path = NSBezierPath()
-    path.move(to: NSPoint(x: x0 + w - r, y: y0))
-    path.curve(to: NSPoint(x: x0 + w, y: y0 + r),
-               controlPoint1: NSPoint(x: x0 + w, y: y0),
-               controlPoint2: NSPoint(x: x0 + w, y: y0 + r * 0.55))
-    path.line(to: NSPoint(x: x0 + w, y: y0 + h - r))
-    path.curve(to: NSPoint(x: x0 + w - r, y: y0 + h),
-               controlPoint1: NSPoint(x: x0 + w, y: y0 + h - r * 0.55),
-               controlPoint2: NSPoint(x: x0 + w, y: y0 + h))
-
-    // 顶边：右段 → 中央凹陷 → 左段（平滑曲线）
-    path.curve(to: NSPoint(x: cx, y: y0 + h - dip),
-               controlPoint1: NSPoint(x: cx + dipHalf * 1.1, y: y0 + h),
-               controlPoint2: NSPoint(x: cx + dipHalf * 0.75, y: y0 + h - dip * 0.15))
-    path.curve(to: NSPoint(x: x0 + r, y: y0 + h),
-               controlPoint1: NSPoint(x: cx - dipHalf * 0.75, y: y0 + h - dip * 0.15),
-               controlPoint2: NSPoint(x: cx - dipHalf * 1.1, y: y0 + h))
-
-    // 左上圆角 + 左缘 + 底部
-    path.curve(to: NSPoint(x: x0, y: y0 + h - r),
-               controlPoint1: NSPoint(x: x0, y: y0 + h),
-               controlPoint2: NSPoint(x: x0, y: y0 + h - r * 0.55))
-    path.line(to: NSPoint(x: x0, y: y0 + r))
-    path.curve(to: NSPoint(x: x0 + r, y: y0),
-               controlPoint1: NSPoint(x: x0, y: y0),
-               controlPoint2: NSPoint(x: x0 + r, y: y0))
+    path.move(to: NSPoint(x: x0, y: s))                          // 左上（贴画布顶）
+    path.line(to: NSPoint(x: x0 + w, y: s))                      // 右上（平直）
+    path.line(to: NSPoint(x: x0 + w, y: s - h + r))              // 右缘下行
+    path.curve(to: NSPoint(x: x0 + w - r, y: s - h),
+               controlPoint1: NSPoint(x: x0 + w, y: s - h + r * 0.6),
+               controlPoint2: NSPoint(x: x0 + w - r * 0.4, y: s - h))
+    path.line(to: NSPoint(x: x0 + r, y: s - h))                  // 底缘
+    path.curve(to: NSPoint(x: x0, y: s - h + r),
+               controlPoint1: NSPoint(x: x0 + r * 0.4, y: s - h),
+               controlPoint2: NSPoint(x: x0, y: s - h + r * 0.6))
     path.close()
     path.fill()
 
