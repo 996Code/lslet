@@ -19,142 +19,68 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
     let s = size
-    // 统一坐标：P(水平分数, 距顶部分数)——消除底原点坐标系的心智负担
-    func P(_ fx: CGFloat, _ fy: CGFloat) -> NSPoint {
-        NSPoint(x: fx * s, y: s * (1 - fy))
-    }
 
+    // ===== 底：艳色渐变（日落橙 → 玫粉 → 亮紫 → 靛蓝）=====
     let bg = NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: s, height: s),
                           xRadius: s * 0.225, yRadius: s * 0.225)
     bg.addClip()
-
-    // ===== 天空（上 55%）：浅蓝渐变 =====
-    let sky = NSGradient(colors: [
-        NSColor(red: 0.80, green: 0.91, blue: 0.97, alpha: 1),
-        NSColor(red: 0.58, green: 0.82, blue: 0.94, alpha: 1),
+    let aurora = NSGradient(colors: [
+        NSColor(red: 1.00, green: 0.62, blue: 0.30, alpha: 1),
+        NSColor(red: 0.98, green: 0.44, blue: 0.56, alpha: 1),
+        NSColor(red: 0.62, green: 0.40, blue: 0.98, alpha: 1),
+        NSColor(red: 0.22, green: 0.28, blue: 0.90, alpha: 1),
     ])!
-    sky.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: 90)
+    aurora.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
 
-    // ===== 海鸥（简笔 M 弧线）=====
-    NSColor(red: 0.25, green: 0.35, blue: 0.45, alpha: 0.7).setStroke()
-    for (gx, gy, gw) in [(0.30, 0.20, 0.10), (0.44, 0.13, 0.08), (0.63, 0.17, 0.09)] {
-        let g = NSBezierPath()
-        g.move(to: P(gx - gw / 2, gy))
-        g.curve(to: P(gx + gw / 2, gy),
-                controlPoint1: P(gx - gw * 0.2, gy + 0.045),
-                controlPoint2: P(gx + gw * 0.2, gy + 0.045))
-        g.lineWidth = s * 0.018
-        g.lineCapStyle = .round
-        g.stroke()
-    }
+    // ===== 黑色刘海药丸：整体居中（品牌主形状）=====
+    let pillW = s * 0.42, pillH = s * 0.20
+    let pillX = (s - pillW) / 2, pillY = (s - pillH) / 2
+    NSColor.black.setFill()
+    NSBezierPath(roundedRect: NSRect(x: pillX, y: pillY, width: pillW, height: pillH),
+                 xRadius: pillH * 0.42, yRadius: pillH * 0.42).fill()
 
-    // ===== 海面（下 45%）：蓝渐变 =====
-    let seaTop = 0.55
-    let sea = NSGradient(colors: [
-        NSColor(red: 0.36, green: 0.68, blue: 0.86, alpha: 1),
-        NSColor(red: 0.18, green: 0.44, blue: 0.66, alpha: 1),
+    // 摄像头小点（白，药丸右缘）
+    NSColor.white.withAlphaComponent(0.9).setFill()
+    let camR = s * 0.028
+    let camX = pillX + pillW * 0.78, camY = pillY + pillH / 2
+    NSBezierPath(ovalIn: NSRect(x: camX - camR, y: camY - camR, width: camR * 2, height: camR * 2)).fill()
+
+    // ===== 斜向高光（玻璃质感）=====
+    NSGraphicsContext.current?.saveGraphicsState()
+    bg.addClip()
+    let sheen = NSGradient(colors: [
+        NSColor.white.withAlphaComponent(0.0),
+        NSColor.white.withAlphaComponent(0.30),
+        NSColor.white.withAlphaComponent(0.0),
     ])!
-    sea.draw(in: NSRect(x: 0, y: s * (1 - 0.45), width: s, height: s * 0.45), angle: -90)
-
-    // ===== 礁石：青苔帽 + 岩石身 =====
-    let rock = NSBezierPath()
-    rock.move(to: P(0.16, 0.58))
-    rock.curve(to: P(0.44, 0.30),
-               controlPoint1: P(0.20, 0.46),
-               controlPoint2: P(0.30, 0.34))
-    rock.curve(to: P(0.58, 0.285),
-               controlPoint1: P(0.52, 0.295),
-               controlPoint2: P(0.55, 0.29))
-    rock.curve(to: P(0.84, 0.58),
-               controlPoint1: P(0.66, 0.29),
-               controlPoint2: P(0.78, 0.44))
-    rock.line(to: P(0.16, 0.58))
-    rock.close()
-    let rockFill = NSGradient(colors: [
-        NSColor(red: 0.65, green: 0.50, blue: 0.34, alpha: 1),
-        NSColor(red: 0.52, green: 0.40, blue: 0.28, alpha: 1),
-    ])!
-    rockFill.draw(in: rock, angle: -90)
-
-    // 青苔帽
-    let moss = NSBezierPath()
-    moss.move(to: P(0.24, 0.46))
-    moss.curve(to: P(0.46, 0.30),
-               controlPoint1: P(0.28, 0.38),
-               controlPoint2: P(0.36, 0.31))
-    moss.curve(to: P(0.66, 0.32),
-               controlPoint1: P(0.53, 0.30),
-               controlPoint2: P(0.60, 0.31))
-    moss.curve(to: P(0.78, 0.47),
-               controlPoint1: P(0.71, 0.33),
-               controlPoint2: P(0.76, 0.40))
-    moss.curve(to: P(0.24, 0.46),
-               controlPoint1: P(0.60, 0.44),
-               controlPoint2: P(0.38, 0.48))
-    moss.close()
-    let mossFill = NSGradient(colors: [
-        NSColor(red: 0.45, green: 0.60, blue: 0.38, alpha: 1),
-        NSColor(red: 0.34, green: 0.50, blue: 0.32, alpha: 1),
-    ])!
-    mossFill.draw(in: moss, angle: -90)
-
-    // 白色鸟粪条纹
-    NSColor.white.withAlphaComponent(0.55).setFill()
-    for (sx2, sy2, sw2, sh2) in [(0.42, 0.34, 0.022, 0.10), (0.52, 0.33, 0.02, 0.12), (0.60, 0.36, 0.018, 0.09)] {
-        NSBezierPath(roundedRect: NSRect(x: s * sx2, y: s * (1 - sy2 - sh2), width: s * sw2, height: s * sh2),
-                     xRadius: s * 0.01, yRadius: s * 0.01).fill()
-    }
-
-    // ===== 浪花：水线白沫带 + 礁石基部白浪 =====
-    NSColor.white.withAlphaComponent(0.85).setFill()
-    NSBezierPath(roundedRect: NSRect(x: s * 0.10, y: s * (1 - 0.575), width: s * 0.80, height: s * 0.028),
-                 xRadius: s * 0.014, yRadius: s * 0.014).fill()
-    NSColor.white.withAlphaComponent(0.45).setFill()
-    NSBezierPath(ovalIn: NSRect(x: s * 0.08, y: s * (1 - 0.56), width: s * 0.30, height: s * 0.06)).fill()
-    NSBezierPath(ovalIn: NSRect(x: s * 0.62, y: s * (1 - 0.56), width: s * 0.30, height: s * 0.06)).fill()
-
-    // ===== 海面波纹 =====
-    NSColor.white.withAlphaComponent(0.5).setStroke()
-    for (wx, wy, ww) in [(0.24, 0.66, 0.16), (0.66, 0.72, 0.14)] {
-        let wv = NSBezierPath()
-        wv.move(to: P(wx, wy))
-        wv.curve(to: P(wx + ww, wy),
-                 controlPoint1: P(wx + ww * 0.3, wy + 0.03),
-                 controlPoint2: P(wx + ww * 0.7, wy + 0.03))
-        wv.lineWidth = s * 0.014
-        wv.lineCapStyle = .round
-        wv.stroke()
-    }
+    sheen.draw(in: NSRect(x: -s * 0.2, y: s * 0.45, width: s * 1.4, height: s * 0.5), angle: -65)
+    NSGraphicsContext.current?.restoreGraphicsState()
 
     img.unlockFocus()
     return img
 }
 
-/// 菜单栏模板图标：黑色礁石小岛剪影（立于水线上），透明底。
+/// 菜单栏模板图标：圆角方描边 + 居中黑色刘海条，整体居中。
 func drawMenuBarIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
     let s = size
+
+    let screenW = s * 0.78, screenH = s * 0.56
+    let sx = (s - screenW) / 2, sy = (s - screenH) / 2
+    let stroke = s * 0.075
+    NSColor.black.setStroke()
+    let screen = NSBezierPath(roundedRect: NSRect(x: sx, y: sy, width: screenW, height: screenH),
+                              xRadius: s * 0.10, yRadius: s * 0.10)
+    screen.lineWidth = stroke
+    screen.stroke()
+
     NSColor.black.setFill()
-
-    // 礁石丘（顶部圆弧、底部略宽）
-    let rock = NSBezierPath()
-    rock.move(to: NSPoint(x: s * 0.16, y: s * 0.24))
-    rock.curve(to: NSPoint(x: s * 0.50, y: s * 0.72),
-               controlPoint1: NSPoint(x: s * 0.24, y: s * 0.44),
-               controlPoint2: NSPoint(x: s * 0.34, y: s * 0.66))
-    rock.curve(to: NSPoint(x: s * 0.84, y: s * 0.24),
-               controlPoint1: NSPoint(x: s * 0.66, y: s * 0.66),
-               controlPoint2: NSPoint(x: s * 0.76, y: s * 0.44))
-    rock.line(to: NSPoint(x: s * 0.16, y: s * 0.24))
-    rock.close()
-    rock.fill()
-
-    // 水线（横贯底部的圆角细条，中段留白断开成两截更像海浪）
-    NSBezierPath(roundedRect: NSRect(x: s * 0.06, y: s * 0.10, width: s * 0.34, height: s * 0.10),
-                 xRadius: s * 0.05, yRadius: s * 0.05).fill()
-    NSBezierPath(roundedRect: NSRect(x: s * 0.52, y: s * 0.10, width: s * 0.30, height: s * 0.10),
-                 xRadius: s * 0.05, yRadius: s * 0.05).fill()
+    let notchW = s * 0.30, notchH = s * 0.13
+    NSBezierPath(roundedRect: NSRect(x: s / 2 - notchW / 2,
+                                     y: sy + (screenH - notchH) / 2,
+                                     width: notchW, height: notchH),
+                 xRadius: s * 0.045, yRadius: s * 0.045).fill()
 
     img.unlockFocus()
     return img
