@@ -464,10 +464,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         setupDragDetectors()
 
-        // 请求通知权限（番茄钟与健康提醒需要），并在启动时加载天气
+        // 通知权限改为懒申请（番茄钟开始计时/健康提醒开关打开时才请求）；
+        // 启动时只做静默检查与天气加载（定位为隐式授权，无需弹窗）
         Task { @MainActor in
-            await PomodoroManager.shared.requestNotificationAuthorization()
-            await HealthReminderManager.shared.requestNotificationAuthorization()
+            PomodoroManager.shared.checkNotificationAuthorizationOnLaunch()
+            HealthReminderManager.shared.checkNotificationAuthorizationOnLaunch()
             await WeatherManager.shared.refresh()
         }
 

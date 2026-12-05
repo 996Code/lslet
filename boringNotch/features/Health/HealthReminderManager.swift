@@ -16,6 +16,8 @@ final class HealthReminderManager: ObservableObject {
     static let shared = HealthReminderManager()
 
     private var notificationAuthorized = false
+    /// 防止重复发起权限申请
+    private var authorizationRequested = false
     private var scheduledIdentifiers: [String] = []
 
     private init() {}
@@ -57,6 +59,28 @@ final class HealthReminderManager: ObservableObject {
 
     // MARK: - 权限
 
+    /// 启动时静默检查已授予的通知权限（不触发弹窗），已授权则恢复排期。
+    func checkNotificationAuthorizationOnLaunch() {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            Task { @MainActor in
+                guard let self else { return }
+                self.notificationAuthorized =
+                    settings.authorizationStatus == .authorized
+                    || settings.authorizationStatus == .provisional
+                if self.notificationAuthorized {
+                    self.rescheduleAll()
+                }
+            }
+        }
+    }
+
+    /// 懒申请：任一提醒开关打开且尚未授权时才请求。
+    private func ensureNotificationAuthorization() {
+        guard !authorizationRequested else { return }
+        authorizationRequested = true
+        Task { await self.requestNotificationAuthorization() }
+    }
+
     /// 请求通知权限。
     func requestNotificationAuthorization() async {
         let center = UNUserNotificationCenter.current()
@@ -72,7 +96,13 @@ final class HealthReminderManager: ObservableObject {
     /// 依据当前设置重新排期所有提醒。
     func rescheduleAll() {
         clearScheduled()
-        guard notificationAuthorized else { return }
+        guard notificationAuthorized else {
+            // 懒申请：有提醒开启但尚未授权时才弹权限请求
+            if waterEnabled || stretchEnabled {
+                ensureNotificationAuthorization()
+            }
+            return
+        }
 
         if waterEnabled {
             scheduleRepeating(
@@ -98,6 +128,7 @@ final class HealthReminderManager: ObservableObject {
 
     /// 立即触发一次提醒（设置页的「测试通知」）。
     func sendTestNotification() {
+        ensureNotificationAuthorization()
         guard notificationAuthorized else { return }
 
         let content = UNMutableNotificationContent()
@@ -128,27 +159,6 @@ final class HealthReminderManager: ObservableObject {
         content.body = body
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: true)
-        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-        UNUserNotificationCenter.current().add(request)
-        scheduledIdentifiers.append(identifier)
-    }
-
-    private func scheduleDaily(
-        identifier: String,
-        title: String,
-        body: String,
-        hour: Int,
-        minute: Int
-    ) {
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-
-        var components = DateComponents()
-        components.hour = hour
-        components.minute = minute
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request)
         scheduledIdentifiers.append(identifier)

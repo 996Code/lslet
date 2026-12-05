@@ -58,6 +58,8 @@ final class PomodoroManager: ObservableObject {
 
     private var ticker: Task<Void, Never>?
     private var notificationAuthorized = false
+    /// 防止重复发起权限申请
+    private var authorizationRequested = false
 
     private init() {
         remaining = 0
@@ -140,6 +142,7 @@ final class PomodoroManager: ObservableObject {
         remaining = max(1, seconds)
         phaseEndDate = Date().addingTimeInterval(remaining)
         startTicker()
+        ensureNotificationAuthorization()
         scheduleNotification(for: newPhase, after: remaining)
     }
 
@@ -233,11 +236,33 @@ final class PomodoroManager: ObservableObject {
 
     // MARK: - 通知
 
+    /// 启动时静默检查已授予的通知权限（不触发弹窗）。
+    func checkNotificationAuthorizationOnLaunch() {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            Task { @MainActor in
+                self?.notificationAuthorized =
+                    settings.authorizationStatus == .authorized
+                    || settings.authorizationStatus == .provisional
+            }
+        }
+    }
+
+    /// 懒申请：真正开始计时时才请求通知权限。
+    private func ensureNotificationAuthorization() {
+        guard !notificationAuthorized, !authorizationRequested else { return }
+        authorizationRequested = true
+        Task { await self.requestNotificationAuthorization() }
+    }
+
     /// 请求通知权限。
     func requestNotificationAuthorization() async {
         let center = UNUserNotificationCenter.current()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         notificationAuthorized = granted
+        // 授权成功时当前阶段可能已在计时，补排一次阶段结束通知
+        if granted, isRunning, let end = phaseEndDate {
+            scheduleNotification(for: phase, after: max(1, end.timeIntervalSinceNow))
+        }
     }
 
     private func scheduleNotification(for phase: Phase, after seconds: TimeInterval) {
