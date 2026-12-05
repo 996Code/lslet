@@ -126,25 +126,6 @@ final class HealthReminderManager: ObservableObject {
 
     }
 
-    /// 立即触发一次提醒（设置页的「测试通知」）。
-    func sendTestNotification() {
-        ensureNotificationAuthorization()
-        guard notificationAuthorized else { return }
-
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Health reminder")
-        content.body = String(localized: "This is what the reminder looks like.")
-        content.sound = .default
-
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
-        let request = UNNotificationRequest(
-            identifier: "health.test.\(UUID().uuidString)",
-            content: content,
-            trigger: trigger
-        )
-        UNUserNotificationCenter.current().add(request)
-    }
-
     // MARK: - 私有
 
     private func scheduleRepeating(
