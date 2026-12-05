@@ -1736,7 +1736,6 @@ func warningBadge(_ text: String, _ description: String) -> some View {
 /// 合并原先侧栏的五个独立标签（对标 Nook X 的收纳式设置）。
 struct EfficiencySettings: View {
     @Default(.expandedWidth) private var expandedWidth
-    @Default(.expandedHeight) private var expandedHeight
     @Default(.cardStyle) private var cardStyle
 
     var body: some View {
@@ -1750,12 +1749,6 @@ struct EfficiencySettings: View {
                 LabeledContent("Expanded width") {
                     Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
                         .onChange(of: expandedWidth) { _, _ in
-                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                        }
-                }
-                LabeledContent("Expanded height") {
-                    Slider(value: $expandedHeight, in: expandedHeightRange, step: 10)
-                        .onChange(of: expandedHeight) { _, _ in
                             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                         }
                 }
@@ -1776,6 +1769,9 @@ struct EfficiencySettings: View {
                 Defaults.Toggle(key: .compactWidgetBar) {
                     Text("Compact widget bar in the closed notch")
                 }
+                Defaults.Toggle(key: .hideInFullscreen) {
+                    Text("Hide the island in fullscreen apps")
+                }
                 LabeledContent("Arrangement") {
                     HStack(spacing: 12) {
                         Defaults.Toggle(key: .widgetBarShowClock) {
@@ -1790,8 +1786,8 @@ struct EfficiencySettings: View {
                         Defaults.Toggle(key: .widgetBarShowPomodoro) {
                             Text("Pomodoro")
                         }
-                        Defaults.Toggle(key: .widgetBarShowTodo) {
-                            Text("To-do")
+                        Defaults.Toggle(key: .widgetBarShowNetwork) {
+                            Text("Network")
                         }
                     }
                 }

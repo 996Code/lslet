@@ -206,6 +206,19 @@ final class PomodoroManager: ObservableObject {
         let finishedPhase = phase
         NotificationCenter.default.post(name: .pomodoroPhaseCompleted, object: nil)
 
+        // 岛上通知展开态：阶段结束在小岛展开提示（对标 Nook X 实时通知）
+        if Defaults[.islandNotifications] {
+            let message = finishedPhase == .working
+                ? String(localized: "Focus session finished. Time for a break.")
+                : String(localized: "Break finished. Back to work.")
+            BoringViewCoordinator.shared.toggleExpandingView(
+                status: true,
+                type: .pomodoro,
+                message: message,
+                icon: finishedPhase == .working ? "cup.and.saucer.fill" : "briefcase.fill"
+            )
+        }
+
         if finishedPhase == .working {
             let interval = max(1, longBreakInterval)
             let next: Phase = streak + 1 >= interval ? .longBreak : .shortBreak

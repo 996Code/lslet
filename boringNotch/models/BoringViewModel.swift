@@ -190,6 +190,10 @@ class BoringViewModel: NSObject, ObservableObject {
     }
 
     func open() {
+        // 前台应用全屏时小岛自动隐藏（对标 Nook X）
+        if Defaults[.hideInFullscreen], FullscreenMonitor.shared.isFullscreenAppActive {
+            return
+        }
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
         self.notchSize = expandedSize()
         self.notchState = .open

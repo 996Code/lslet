@@ -11478,6 +11478,16 @@
         }
       }
     },
+    "Hide the island in fullscreen apps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "前台应用全屏时隐藏小岛",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Hide title bar" : {
       "localizations" : {
         "ar" : {
@@ -12524,6 +12534,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "接口地址",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Island notifications" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "岛上通知",
             "state" : "translated"
           }
         }
@@ -15319,6 +15339,16 @@
         }
       }
     },
+    "Network" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "网速",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Never hide" : {
       "localizations" : {
         "ar" : {
@@ -17485,6 +17515,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "番茄钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Pomodoro and health reminders briefly expand on the island." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "番茄钟与健康提醒触发时会在小岛上短暂展开显示。",
             "state" : "translated"
           }
         }

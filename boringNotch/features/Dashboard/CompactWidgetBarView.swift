@@ -17,6 +17,7 @@ struct CompactWidgetBarView: View {
     @ObservedObject var musicManager: MusicManager = .shared
     @ObservedObject var weatherManager: WeatherManager = .shared
     @ObservedObject var pomodoroManager: PomodoroManager = .shared
+    @ObservedObject var networkManager: NetworkSpeedManager = .shared
 
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
@@ -24,14 +25,15 @@ struct CompactWidgetBarView: View {
     @Default(.widgetBarShowMusic) private var showMusic
     @Default(.widgetBarShowWeather) private var showWeather
     @Default(.widgetBarShowPomodoro) private var showPomodoro
+    @Default(.widgetBarShowNetwork) private var showNetwork
 
     /// 组件条高度（收起态由外层约束，略高于刘海）
     var height: CGFloat
     /// 物理刘海宽度（用于把两簇推到刘海两侧）
     var notchWidth: CGFloat
 
-    /// 刘海安全半宽：刘海半径 + 10pt 边距
-    private var notchInset: CGFloat { notchWidth / 2 + 10 }
+    /// 刘海半宽
+    private var notchInset: CGFloat { notchWidth / 2 }
 
     private var musicActive: Bool {
         showMusic && (musicManager.isPlaying || !musicManager.isPlayerIdle)
@@ -42,86 +44,83 @@ struct CompactWidgetBarView: View {
     private var hasRightCluster: Bool {
         (showWeather && enableWeather && weatherManager.snapshot != nil)
             || (showPomodoro && enablePomodoro && pomodoroManager.isRunning)
+            || showNetwork
     }
 
     var body: some View {
-        GeometryReader { geo in
-            // 刘海左右沿在窗口内的位置：刘海居中于屏幕，左右各留 10pt 呼吸边距。
-            // 左簇右缘贴刘海左沿、右簇左缘贴刘海右沿——内容永远在刘海两侧的可见区域，
-            // 绝不能画进刘海范围（硬件会遮挡该区域像素）。
-            let notchLeftEdge = (geo.size.width - notchWidth) / 2 - 10
-            let rightAreaWidth = geo.size.width - notchLeftEdge
+        // 各组件宽度为设计定值，整条宽度 = 已开组件宽度之和 + 刘海占位，
+        // 左右不均衡时用偏移补偿，保证刘海占位对准屏幕正中。
+        let clockOn = showClock
+        let musicOn = musicActive
+        let weatherOn = showWeather && enableWeather && weatherManager.snapshot != nil
+        let pomodoroOn = showPomodoro && enablePomodoro && pomodoroManager.isRunning
+        let networkOn = showNetwork
 
-            HStack(spacing: 0) {
-                // 左簇区域（窗口左缘 → 刘海左沿），内容右对齐
-                Group {
-                    if hasLeftCluster {
-                        HStack(spacing: 12) {
-                            if musicActive { musicBlock }
-                            if showClock { clockBlock }
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(height: height)
-                        .background(backgroundpill)
-                        .frame(width: notchLeftEdge, alignment: .trailing)
-                    } else {
-                        Color.clear.frame(width: notchLeftEdge)
-                    }
-                }
+        let leftSum = BarMetrics.hPadding
+            + (clockOn ? BarMetrics.clock : 0)
+            + (musicOn ? BarMetrics.itemSpacing + BarMetrics.music : 0)
+        let rightSum = BarMetrics.hPadding
+            + (weatherOn ? BarMetrics.weather + ((pomodoroOn || networkOn) ? BarMetrics.itemSpacing : 0) : 0)
+            + (pomodoroOn ? BarMetrics.pomodoro + (networkOn ? BarMetrics.itemSpacing : 0) : 0)
+            + (networkOn ? BarMetrics.network : 0)
 
-                // 右簇区域（刘海右沿 → 窗口右缘），内容左对齐
-                Group {
-                    if hasRightCluster {
-                        HStack(spacing: 12) {
-                            if showWeather, enableWeather, let snapshot = weatherManager.snapshot {
-                                weatherBlock(snapshot)
-                            }
-                            if showPomodoro, enablePomodoro, pomodoroManager.isRunning {
-                                pomodoroBlock
-                            }
-                                        }
-                        .padding(.horizontal, 10)
-                        .frame(height: height)
-                        .background(backgroundpill)
-                        .frame(width: rightAreaWidth, alignment: .leading)
-                    } else {
-                        Color.clear.frame(width: rightAreaWidth)
-                    }
-                }
+        HStack(spacing: 0) {
+            // 左段：日期时间 + 音乐
+            HStack(spacing: BarMetrics.itemSpacing) {
+                if clockOn { clockBlock }
+                if musicOn { musicBlock }
             }
+            .frame(width: leftSum - BarMetrics.hPadding, alignment: .trailing)
+            .padding(.leading, BarMetrics.hPadding)
+
+            // 物理刘海占位：这段像素被硬件遮挡（或显示为仿真刘海），不排内容
+            Color.clear.frame(width: notchWidth)
+
+            // 右段：天气 + 番茄钟 + 网速
+            HStack(spacing: BarMetrics.itemSpacing) {
+                if weatherOn {
+                    if let snapshot = weatherManager.snapshot {
+                        weatherBlock(snapshot)
+                    }
+                }
+                if pomodoroOn { pomodoroBlock }
+                if networkOn { networkBlock }
+            }
+            .frame(width: rightSum - BarMetrics.hPadding, alignment: .leading)
+            .padding(.trailing, BarMetrics.hPadding)
         }
         .frame(height: height)
+        .background(backgroundpill)
+        .frame(width: leftSum + notchWidth + rightSum)
+        .offset(x: (rightSum - leftSum) / 2)
+    }
+
+    /// 收起态各组件的设计定宽（整条宽度按开关动态求和）
+    private enum BarMetrics {
+        static let clock: CGFloat = 64
+        static let music: CGFloat = 26
+        static let weather: CGFloat = 60
+        static let pomodoro: CGFloat = 52
+        static let network: CGFloat = 44
+        static let itemSpacing: CGFloat = 12
+        static let hPadding: CGFloat = 12
     }
 
     private var backgroundpill: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        // 与展开态同款形状：顶部沿屏幕边以内凹肩线过渡，底部圆角收尾
+        NotchShape(topCornerRadius: 6, bottomCornerRadius: 10)
             .fill(Color.black.opacity(0.92))
     }
 
     // MARK: - 音乐块（封面 + 歌名/歌手）
 
     private var musicBlock: some View {
-        HStack(spacing: 7) {
-            Image(nsImage: musicManager.albumArt)
-                .resizable()
-                .aspectRatio(1, contentMode: .fit)
-                .frame(width: 26, height: 26)
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(musicManager.songTitle)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Text(musicManager.artistName)
-                    .font(.system(size: 8))
-                    .foregroundStyle(.gray)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            }
-            .frame(maxWidth: 96, alignment: .leading)
-        }
+        // 收起态只显示封面 logo，信息展开再看
+        Image(nsImage: musicManager.albumArt)
+            .resizable()
+            .aspectRatio(1, contentMode: .fit)
+            .frame(width: 26, height: 26)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 
     // MARK: - 时钟块（日期小字在上 + 时间大字在下）
@@ -147,13 +146,41 @@ struct CompactWidgetBarView: View {
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.white)
             VStack(alignment: .leading, spacing: 0) {
-                Text(snapshot.locationName ?? "天气")
-                    .font(.system(size: 8))
-                    .foregroundStyle(.gray)
-                    .lineLimit(1)
+                if let name = snapshot.locationName {
+                    Text(name)
+                        .font(.system(size: 8))
+                        .foregroundStyle(.gray)
+                        .lineLimit(1)
+                }
                 Text("\(Int(snapshot.current.temperature.rounded()))°")
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
+            }
+        }
+    }
+
+    // MARK: - 网速块（↓下行 ↑上行）
+
+    private var networkBlock: some View {
+        // 上下分割：↓ 下行在上，↑ 上行在下
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(.green)
+                Text(networkManager.downloadText)
+                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(.blue)
+                Text(networkManager.uploadText)
+                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
             }
         }
     }

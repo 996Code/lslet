@@ -172,6 +172,8 @@
 		CC3325B0630D3D5E113B4DCB /* DeviceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93928D573A843653CD8E12B8 /* DeviceCardView.swift */; };
 		5F34A5C5A9C276EFFF7679CC /* DeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */; };
 		56F55FF346C6AD083FD23CC4 /* DeviceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B8891B368721ECDDB29D120 /* DeviceSettings.swift */; };
+		3F56592EEA322FA05E48EBA3 /* NetworkSpeedManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F326B7FFB200BF453396DBE /* NetworkSpeedManager.swift */; };
+		821A196C266160C143FB69C2 /* FullscreenMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C83CB9334B79FAE95E4EB33 /* FullscreenMonitor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -367,6 +369,8 @@
 		93928D573A843653CD8E12B8 /* DeviceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCardView.swift; sourceTree = "<group>"; };
 		ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceManager.swift; sourceTree = "<group>"; };
 		1B8891B368721ECDDB29D120 /* DeviceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSettings.swift; sourceTree = "<group>"; };
+		5F326B7FFB200BF453396DBE /* NetworkSpeedManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSpeedManager.swift; sourceTree = "<group>"; };
+		1C83CB9334B79FAE95E4EB33 /* FullscreenMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullscreenMonitor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -641,6 +645,8 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				63B28EA8227A25B71C009C7E /* features */,
+				E9AFE2DCAE75A227086C0B8D /* features */,
 				A707FC24F312F1AB2B03502F /* features */,
 				224C14F9132B179388427C04 /* features */,
 				F4249BEB0E28AAF375A3D5F7 /* features */,
@@ -1263,6 +1269,173 @@
 			path = features;
 			sourceTree = "<group>";
 		};
+		32DCF28B92317B7BE2033E00 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		2C725C4DBBCCF83ABA020687 /* Device */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Device;
+			sourceTree = "<group>";
+		};
+		95F40608A6C2415AEF7369C7 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		79166DAB4C2F31324665F360 /* Launcher */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Launcher;
+			sourceTree = "<group>";
+		};
+		4A029BA325C65D83877F5C58 /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		0DD3780581A62D0203B3475D /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				5F326B7FFB200BF453396DBE /* NetworkSpeedManager.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		8553730AA0F3C51FC5998FEA /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		C707A62026BD466F0DE15429 /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		E9AFE2DCAE75A227086C0B8D /* features */ = {
+			isa = PBXGroup;
+			children = (
+				32DCF28B92317B7BE2033E00 /* Dashboard */,
+				2C725C4DBBCCF83ABA020687 /* Device */,
+				95F40608A6C2415AEF7369C7 /* Health */,
+				79166DAB4C2F31324665F360 /* Launcher */,
+				4A029BA325C65D83877F5C58 /* Lyrics */,
+				0DD3780581A62D0203B3475D /* Network */,
+				8553730AA0F3C51FC5998FEA /* Pomodoro */,
+				C707A62026BD466F0DE15429 /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
+		05819D1EF09005DCFB2E9F01 /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
+		C04E2EF20934F8D0FDCB38A8 /* Device */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Device;
+			sourceTree = "<group>";
+		};
+		8DBF5880075BB03F2B88C242 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		B2E2B90D9329F326849510D3 /* Island */ = {
+			isa = PBXGroup;
+			children = (
+				1C83CB9334B79FAE95E4EB33 /* FullscreenMonitor.swift */,
+			);
+			path = Island;
+			sourceTree = "<group>";
+		};
+		B95B5B8B49664B591582B200 /* Launcher */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Launcher;
+			sourceTree = "<group>";
+		};
+		41B6A4A26CE0FA22BA45AC30 /* Lyrics */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Lyrics;
+			sourceTree = "<group>";
+		};
+		FE61ACA2A86C4AFCFB87F88D /* Network */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		46CB3A4B848C80FBD5F2A1BE /* Pomodoro */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Pomodoro;
+			sourceTree = "<group>";
+		};
+		1D17E23E942ABCE50863D642 /* Weather */ = {
+			isa = PBXGroup;
+			children = (
+
+			);
+			path = Weather;
+			sourceTree = "<group>";
+		};
+		63B28EA8227A25B71C009C7E /* features */ = {
+			isa = PBXGroup;
+			children = (
+				05819D1EF09005DCFB2E9F01 /* Dashboard */,
+				C04E2EF20934F8D0FDCB38A8 /* Device */,
+				8DBF5880075BB03F2B88C242 /* Health */,
+				B2E2B90D9329F326849510D3 /* Island */,
+				B95B5B8B49664B591582B200 /* Launcher */,
+				41B6A4A26CE0FA22BA45AC30 /* Lyrics */,
+				FE61ACA2A86C4AFCFB87F88D /* Network */,
+				46CB3A4B848C80FBD5F2A1BE /* Pomodoro */,
+				1D17E23E942ABCE50863D642 /* Weather */,
+			);
+			path = features;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1412,6 +1585,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				821A196C266160C143FB69C2 /* FullscreenMonitor.swift in Sources */,
+				3F56592EEA322FA05E48EBA3 /* NetworkSpeedManager.swift in Sources */,
 				CC3325B0630D3D5E113B4DCB /* DeviceCardView.swift in Sources */,
 				5F34A5C5A9C276EFFF7679CC /* DeviceManager.swift in Sources */,
 				56F55FF346C6AD083FD23CC4 /* DeviceSettings.swift in Sources */,

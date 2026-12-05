@@ -18,6 +18,8 @@ enum SneakContentType {
     case mic
     case battery
     case download
+    case pomodoro
+    case health
 }
 
 struct sneakPeek {
@@ -44,6 +46,10 @@ struct ExpandedItem {
     var type: SneakContentType = .battery
     var value: CGFloat = 0
     var browser: BrowserType = .chromium
+    /// 岛上通知展开态的消息文本
+    var message: String = ""
+    /// 岛上通知展开态的图标（SF Symbol 名）
+    var icon: String = ""
 }
 
 @MainActor
@@ -263,7 +269,9 @@ class BoringViewCoordinator: ObservableObject {
         status: Bool,
         type: SneakContentType,
         value: CGFloat = 0,
-        browser: BrowserType = .chromium
+        browser: BrowserType = .chromium,
+        message: String = "",
+        icon: String = ""
     ) {
         Task { @MainActor in
             withAnimation(.smooth) {
@@ -271,6 +279,8 @@ class BoringViewCoordinator: ObservableObject {
                 self.expandingView.type = type
                 self.expandingView.value = value
                 self.expandingView.browser = browser
+                self.expandingView.message = message
+                self.expandingView.icon = icon
             }
         }
     }
@@ -281,7 +291,13 @@ class BoringViewCoordinator: ObservableObject {
         didSet {
             if expandingView.show {
                 expandingViewTask?.cancel()
-                let duration: TimeInterval = (expandingView.type == .download ? 2 : 3)
+                let duration: TimeInterval = {
+                    switch expandingView.type {
+                    case .download: return 2
+                    case .pomodoro, .health: return 4
+                    default: return 3
+                    }
+                }()
                 let currentType = expandingView.type
                 expandingViewTask = Task { [weak self] in
                     try? await Task.sleep(for: .seconds(duration))

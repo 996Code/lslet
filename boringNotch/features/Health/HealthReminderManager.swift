@@ -19,6 +19,8 @@ final class HealthReminderManager: ObservableObject {
     /// 防止重复发起权限申请
     private var authorizationRequested = false
     private var scheduledIdentifiers: [String] = []
+    /// 岛上通知展开态的触发定时器（与系统通知同节奏）
+    private var bannerTimers: [Timer] = []
 
     private init() {}
 
@@ -109,6 +111,7 @@ final class HealthReminderManager: ObservableObject {
                 identifier: "health.water",
                 title: String(localized: "Time to drink water"),
                 body: String(localized: "Take a sip of water and stretch a little."),
+                icon: "drop.fill",
                 interval: TimeInterval(max(1, waterInterval) * 60),
                 delay: TimeInterval(max(1, waterInterval) * 60)
             )
@@ -119,6 +122,7 @@ final class HealthReminderManager: ObservableObject {
                 identifier: "health.stretch",
                 title: String(localized: "Time to stand up"),
                 body: String(localized: "You've been sitting for a while. Move around for a minute."),
+                icon: "figure.walk",
                 interval: TimeInterval(max(1, stretchInterval) * 60),
                 delay: TimeInterval(max(1, stretchInterval) * 60)
             )
@@ -132,6 +136,7 @@ final class HealthReminderManager: ObservableObject {
         identifier: String,
         title: String,
         body: String,
+        icon: String,
         interval: TimeInterval,
         delay: TimeInterval
     ) {
@@ -143,6 +148,38 @@ final class HealthReminderManager: ObservableObject {
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request)
         scheduledIdentifiers.append(identifier)
+
+        // 岛上通知展开态：与系统通知同节奏，在岛上展开提示
+        if Defaults[.islandNotifications] {
+            let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    self?.showIslandBanner(
+                        identifier: identifier,
+                        title: title,
+                        body: body,
+                        icon: icon
+                    )
+                }
+            }
+            bannerTimers.append(timer)
+        }
+    }
+
+    /// 在小岛展开健康提醒，并移除刚送达的系统通知避免重复打扰。
+    private func showIslandBanner(identifier: String, title: String, body: String, icon: String) {
+        BoringViewCoordinator.shared.toggleExpandingView(
+            status: true,
+            type: .health,
+            message: body.isEmpty ? title : body,
+            icon: icon
+        )
+        let center = UNUserNotificationCenter.current()
+        center.getDeliveredNotifications { notifications in
+            let ids = notifications
+                .map(\.request.identifier)
+                .filter { $0.hasPrefix("health.") }
+            center.removeDeliveredNotifications(withIdentifiers: ids)
+        }
     }
 
     private func clearScheduled() {
@@ -151,5 +188,9 @@ final class HealthReminderManager: ObservableObject {
             center.removePendingNotificationRequests(withIdentifiers: [identifier])
         }
         scheduledIdentifiers.removeAll()
+        for timer in bannerTimers {
+            timer.invalidate()
+        }
+        bannerTimers.removeAll()
     }
 }

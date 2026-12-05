@@ -25,6 +25,7 @@ struct ContentView: View {
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var weatherManager = WeatherManager.shared
     @ObservedObject var pomodoroManager = PomodoroManager.shared
+    @ObservedObject var fullscreenMonitor = FullscreenMonitor.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
@@ -42,7 +43,6 @@ struct ContentView: View {
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.showCalendar) private var showCalendar
     @Default(.expandedWidth) private var expandedWidth
-    @Default(.expandedHeight) private var expandedHeight
 
     /// 窗口的完整内容尺寸。
     /// NSHostingView 会把 NSPanel 的尺寸适配到 SwiftUI 内容的声明尺寸，
@@ -187,6 +187,12 @@ struct ContentView: View {
                             }
                         }
                     }
+                    .onChange(of: fullscreenMonitor.isFullscreenAppActive) { _, isFullscreen in
+                        // 前台应用进入全屏时收起小岛（对标 Nook X）
+                        if isFullscreen, Defaults[.hideInFullscreen], vm.notchState == .open {
+                            vm.close()
+                        }
+                    }
                     .onChange(of: vm.notchState) { _, newState in
                         if newState == .closed && isHovering {
                             withAnimation {
@@ -235,6 +241,20 @@ struct ContentView: View {
             maxHeight: fullContentSize.height,
             alignment: .top
         )
+        // 收起态组件条（对标 Nook X）：画在窗口透明两翼，黑色岛身贴住物理刘海。
+        // 挂在最外层容器上，坐标空间与窗口一致，避免岛身窄条带来的定位偏移；
+        // 物理刘海会遮挡屏幕中央像素，组件绝不画进刘海正上方。
+        .overlay(alignment: .top) {
+            if Defaults[.compactWidgetBar], vm.notchState == .closed,
+               !vm.hideOnClosed, widgetBarHasContent {
+                CompactWidgetBarView(
+                    height: max(34, vm.effectiveClosedNotchHeight + 4),
+                    notchWidth: vm.closedNotchSize.width
+                )
+                .frame(width: fullContentSize.width)
+                .allowsHitTesting(false)
+            }
+        }
         .compositingGroup()
         .scaleEffect(
             x: gestureScale,
@@ -288,7 +308,33 @@ struct ContentView: View {
                     .padding(.top, 40)
                     Spacer()
                 } else {
-                    if coordinator.expandingView.type == .battery && coordinator.expandingView.show
+                    if (coordinator.expandingView.type == .pomodoro || coordinator.expandingView.type == .health)
+                        && coordinator.expandingView.show
+                        && vm.notchState == .closed && Defaults[.islandNotifications]
+                    {
+                        // 岛上通知展开态（对标 Nook X）：文字在左、图标在右
+                        HStack(spacing: 0) {
+                            HStack {
+                                Text(coordinator.expandingView.message)
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                                    .padding(.horizontal, 4)
+                            }
+
+                            Rectangle()
+                                .fill(.black)
+                                .frame(width: vm.closedNotchSize.width + 10)
+
+                            HStack {
+                                Image(systemName: coordinator.expandingView.icon)
+                                    .font(.system(size: 18, weight: .medium))
+                                    .foregroundStyle(.white)
+                            }
+                            .frame(width: 56, alignment: .center)
+                        }
+                    } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
                     {
                         HStack(spacing: 0) {
@@ -318,14 +364,6 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if Defaults[.compactWidgetBar], vm.notchState == .closed, !vm.hideOnClosed, widgetBarHasContent {
-                          // 收起态组件条（对标 Nook X）：组件分列物理刘海两侧（硬件刘海会遮挡
-                          // 屏幕中央像素，内容绝不能画在刘海正上方），空闲时不渲染回落小药丸。
-                          // 刘海宽度来自屏幕派生的 closedNotchSize，按机器自适应。
-                          CompactWidgetBarView(
-                              height: max(34, vm.effectiveClosedNotchHeight + 4),
-                              notchWidth: vm.closedNotchSize.width
-                          )
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
@@ -335,13 +373,13 @@ struct ContentView: View {
                            BoringHeader()
                                .frame(height: max(24, vm.effectiveClosedNotchHeight))
                                .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
-                       } else if Defaults[.enablePomodoro], pomodoroManager.isRunning {
-                           // 番茄钟计时中时在收起状态显示倒计时
+                       } else if Defaults[.enablePomodoro], pomodoroManager.isRunning, !widgetBarActive {
+                           // 番茄钟计时中时在收起状态显示倒计时（组件条启用时由两翼展示，刘海内不重复）
                            // 尺寸必须约束在收起刘海内，否则黑色背景会撑满整个窗口宽度
                            PomodoroCompactView()
                                .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
-                       } else if Defaults[.enableWeather], weatherManager.snapshot != nil {
-                           // 空闲时显示当前天气
+                       } else if Defaults[.enableWeather], weatherManager.snapshot != nil, !widgetBarActive {
+                           // 空闲时显示当前天气（组件条启用时由两翼展示，刘海内不重复）
                            WeatherCompactView()
                                .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
                        } else {
@@ -433,7 +471,14 @@ struct ContentView: View {
             && Defaults[.enableWeather] && weatherManager.snapshot != nil
         let pomodoro = Defaults[.widgetBarShowPomodoro]
             && Defaults[.enablePomodoro] && pomodoroManager.isRunning
-            return music || weather || pomodoro
+        // 网速与时钟一样只作附加块——不触发组件条常驻，空闲回落经典小药丸
+        return music || weather || pomodoro
+    }
+
+    /// 收起态组件条是否处于激活状态（启用 + 有内容）。
+    /// 激活时刘海内的天气/番茄钟兜底药丸让位给两翼组件条，避免重复展示。
+    private var widgetBarActive: Bool {
+        Defaults[.compactWidgetBar] && !vm.hideOnClosed && widgetBarHasContent
     }
 
     @ViewBuilder

@@ -20,7 +20,6 @@ let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: 
 
 /// 展开尺寸的取值边界
 let expandedWidthRange: ClosedRange<Double> = 520...900
-let expandedHeightRange: ClosedRange<Double> = 240...400
 
 /// 效率卡片面板是否启用（任一效率模块或日历开启即启用，展开态切换为卡片看板）
 @MainActor var isDashboardEnabled: Bool {

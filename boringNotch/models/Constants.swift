@@ -167,7 +167,6 @@ extension Defaults.Keys {
     /// 展开态宽度（卡片看板布局的画布宽度）
     static let expandedWidth = Key<Double>("expandedWidth", default: 640)
     /// 展开态高度（卡片看板需要两行内容，比基座的 190 更高）
-    static let expandedHeight = Key<Double>("expandedHeight", default: 320)
     /// 卡片背景风格
     static let cardStyle = Key<CardStyle>("cardStyle", default: .plain)
     /// 锁定展开：开启后鼠标移出、通知结束都不自动收起
@@ -182,6 +181,7 @@ extension Defaults.Keys {
     static let widgetBarShowMusic = Key<Bool>("widgetBarShowMusic", default: true)
     static let widgetBarShowWeather = Key<Bool>("widgetBarShowWeather", default: true)
     static let widgetBarShowPomodoro = Key<Bool>("widgetBarShowPomodoro", default: true)
+    static let widgetBarShowNetwork = Key<Bool>("widgetBarShowNetwork", default: true)
     static let widgetBarShowTodo = Key<Bool>("widgetBarShowTodo", default: true)
 
     // MARK: 快捷启动（对标 Nook X 组件）
@@ -288,6 +288,12 @@ extension Defaults.Keys {
 
     // MARK: 设备卡片
     static let enableDeviceCard = Key<Bool>("enableDeviceCard", default: false)
+
+    // MARK: 岛行为
+    /// 前台应用全屏时自动隐藏小岛
+    static let hideInFullscreen = Key<Bool>("hideInFullscreen", default: true)
+    /// 健康提醒 / 番茄钟事件在岛上展开显示
+    static let islandNotifications = Key<Bool>("islandNotifications", default: true)
 
     // MARK: Pomodoro
     static let enablePomodoro = Key<Bool>("enablePomodoro", default: false)

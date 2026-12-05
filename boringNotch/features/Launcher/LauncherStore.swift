@@ -27,6 +27,8 @@ final class LauncherStore: ObservableObject {
         var seen = Set<String>()
         let searchDirs = FileManager.default.urls(for: .applicationDirectory, in: .localDomainMask)
             + FileManager.default.urls(for: .applicationDirectory, in: .userDomainMask)
+            + [URL(fileURLWithPath: "/System/Applications"),
+               URL(fileURLWithPath: "/System/Applications/Utilities")]
         for dir in searchDirs {
             let apps = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
             for url in apps where url.pathExtension == "app" {
