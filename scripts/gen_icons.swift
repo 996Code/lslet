@@ -20,149 +20,61 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     img.lockFocus()
     let s = size
 
-    // ===== 画布：近黑背景（屏幕外围）=====
-    NSColor(red: 0.04, green: 0.04, blue: 0.06, alpha: 1).setFill()
-    let canvas = NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: s, height: s),
-                              xRadius: s * 0.225, yRadius: s * 0.225)
-    canvas.fill()
-
-    // ===== 屏幕：圆角矩形（Mac 显示器正面）=====
-    let screenX = s * 0.06, screenY = s * 0.10
-    let screenW = s * 0.88, screenH = s * 0.78
-    let screenRadius = s * 0.09
-
-    // 屏幕内全部内容裁剪到屏幕矩形
-    NSGraphicsContext.current?.saveGraphicsState()
-    let screenClip = NSBezierPath(roundedRect: NSRect(x: screenX, y: screenY,
-                                                      width: screenW, height: screenH),
-                                  xRadius: screenRadius, yRadius: screenRadius)
-    screenClip.addClip()
-    let sw = screenW, sh = screenH
-    let sx = screenX, sy = screenY
-
-    // 屏幕内容 1：夜海壁纸渐变
-    let sky = NSGradient(colors: [
-        NSColor(red: 0.12, green: 0.15, blue: 0.32, alpha: 1),
-        NSColor(red: 0.08, green: 0.10, blue: 0.22, alpha: 1),
-        NSColor(red: 0.05, green: 0.07, blue: 0.16, alpha: 1),
+    // ===== 彩色渐变屏幕：日落 → 暮紫 → 深蓝（艳色）=====
+    let bg = NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: s, height: s),
+                          xRadius: s * 0.225, yRadius: s * 0.225)
+    bg.addClip()
+    let aurora = NSGradient(colors: [
+        NSColor(red: 1.00, green: 0.62, blue: 0.30, alpha: 1),   // 日落橙
+        NSColor(red: 0.98, green: 0.44, blue: 0.56, alpha: 1),   // 玫粉
+        NSColor(red: 0.62, green: 0.40, blue: 0.98, alpha: 1),   // 亮紫
+        NSColor(red: 0.22, green: 0.28, blue: 0.90, alpha: 1),   // 靛蓝
     ])!
-    sky.draw(in: NSRect(x: sx, y: sy, width: sw, height: sh), angle: -90)
+    aurora.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
 
-    // 屏幕内容 2：星星
-    for _ in 0..<40 {
-        let x = sx + rnd() * sw
-        let y = sy + sh * 0.42 + rnd() * sh * 0.52
-        let r = (0.004 + rnd() * 0.008) * s
-        NSColor.white.withAlphaComponent(0.25 + rnd() * 0.5).setFill()
-        NSBezierPath(ovalIn: NSRect(x: x - r, y: y - r, width: r * 2, height: r * 2)).fill()
-    }
+    // 顶部中央柔白光斑（衬托刘海）
+    NSGraphicsContext.current?.saveGraphicsState()
+    let glowRect = NSRect(x: s * 0.24, y: s * 0.58, width: s * 0.52, height: s * 0.46)
+    NSBezierPath(ovalIn: glowRect).addClip()
+    let glow = NSGradient(colors: [
+        NSColor.white.withAlphaComponent(0.55),
+        NSColor.white.withAlphaComponent(0.0),
+    ])!
+    glow.draw(in: glowRect, angle: -90)
+    NSGraphicsContext.current?.restoreGraphicsState()
 
-    // 屏幕内容 3：硬件刘海（黑色，挂屏幕顶中央）
-    let notchW = sw * 0.22, notchH = sh * 0.085
+    // ===== 黑色刘海胶囊（挂在屏幕顶中央）=====
+    let notchW = s * 0.30, notchH = s * 0.115
+    let notchX = (s - notchW) / 2
+    let notchY = s - s * 0.055 - notchH
     NSColor.black.setFill()
-    NSBezierPath(roundedRect: NSRect(x: sx + (sw - notchW) / 2, y: sy + sh - notchH,
-                                     width: notchW, height: notchH),
-                 xRadius: s * 0.02, yRadius: s * 0.02).fill()
+    NSBezierPath(roundedRect: NSRect(x: notchX, y: notchY, width: notchW, height: notchH),
+                 xRadius: s * 0.035, yRadius: s * 0.035).fill()
+    // 摄像头小点（白色镂空圆点，刘海正中偏右）
+    NSGraphicsContext.current?.compositingOperation = .clear
+    let camR = s * 0.022
+    NSBezierPath(ovalIn: NSRect(x: notchX + notchW * 0.72 - camR, y: notchY + notchH / 2 - camR,
+                                width: camR * 2, height: camR * 2)).fill()
+    NSGraphicsContext.current?.compositingOperation = .sourceOver
 
-    // 屏幕内容 4：海面（下 28%）
-    let seaH = sh * 0.28
-    let seaY = sy
-    let sea = NSGradient(colors: [
-        NSColor(red: 0.06, green: 0.09, blue: 0.20, alpha: 1),
-        NSColor(red: 0.04, green: 0.06, blue: 0.14, alpha: 1),
-    ])!
-    sea.draw(in: NSRect(x: sx, y: seaY, width: sw, height: seaH), angle: -90)
-
-    // 屏幕内容 5：发光音乐胶囊（悬在海面上方 = App 的灵魂元素）
-    let pillW = sw * 0.36, pillH = sh * 0.12
-    let pillCX = sx + sw * 0.50, pillCY = sy + sh * 0.55
-    NSGraphicsContext.current?.saveGraphicsState()
-    let haloRect = NSRect(x: pillCX - s * 0.26, y: pillCY - s * 0.20,
-                          width: s * 0.52, height: s * 0.40)
-    NSBezierPath(ovalIn: haloRect).addClip()
-    let halo = NSGradient(colors: [
-        NSColor(red: 1.0, green: 0.92, blue: 0.66, alpha: 0.35),
-        NSColor(red: 1.0, green: 0.92, blue: 0.66, alpha: 0.0),
-    ])!
-    halo.draw(in: haloRect, angle: -90)
-    NSGraphicsContext.current?.restoreGraphicsState()
-    let pillRect = NSRect(x: pillCX - pillW / 2, y: pillCY - pillH / 2, width: pillW, height: pillH)
-    let pill = NSBezierPath(roundedRect: pillRect, xRadius: pillH / 2, yRadius: pillH / 2)
-    let pillFill = NSGradient(colors: [
-        NSColor(red: 1.0, green: 0.98, blue: 0.93, alpha: 1),
-        NSColor(red: 1.0, green: 0.88, blue: 0.62, alpha: 1),
-    ])!
-    pillFill.draw(in: pillRect, angle: -90)
-    // 咬口记号
-    NSGraphicsContext.current?.saveGraphicsState()
-    let biteRect = NSRect(x: pillCX - s * 0.028, y: pillCY + pillH / 2 - s * 0.024,
-                          width: s * 0.056, height: s * 0.026)
-    NSBezierPath(roundedRect: biteRect, xRadius: s * 0.01, yRadius: s * 0.01).addClip()
-    NSColor(red: 0.55, green: 0.50, blue: 0.40, alpha: 1).setFill()
-    biteRect.fill()
-    NSGraphicsContext.current?.restoreGraphicsState()
-
-    // 海面倒影（暖光碎斑，对齐胶囊）
-    for i in 0..<5 {
-        let w = (0.18 - CGFloat(i) * 0.025) * s
-        let x = pillCX - w / 2 + (rnd() - 0.5) * s * 0.04
-        let y = seaY + seaH - s * 0.03 - CGFloat(i) * s * 0.04
-        NSColor(red: 1.0, green: 0.90, blue: 0.62, alpha: 0.26 - CGFloat(i) * 0.04).setFill()
-        NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: s * 0.011),
-                     xRadius: s * 0.006, yRadius: s * 0.006).fill()
-    }
-
-    // 屏幕内容 6：小岛 + 棕榈剪影（海平线上）
-    let islandY = seaY + seaH
-    NSColor(red: 0.02, green: 0.04, blue: 0.10, alpha: 1).setFill()
-    let island = NSBezierPath()
-    island.move(to: NSPoint(x: sx + sw * 0.28, y: islandY))
-    island.curve(to: NSPoint(x: sx + sw * 0.44, y: islandY + sh * 0.085),
-                 controlPoint1: NSPoint(x: sx + sw * 0.33, y: islandY + sh * 0.015),
-                 controlPoint2: NSPoint(x: sx + sw * 0.38, y: islandY + sh * 0.07))
-    island.line(to: NSPoint(x: sx + sw * 0.60, y: islandY + sh * 0.085))
-    island.curve(to: NSPoint(x: sx + sw * 0.75, y: islandY),
-                 controlPoint1: NSPoint(x: sx + sw * 0.66, y: islandY + sh * 0.07),
-                 controlPoint2: NSPoint(x: sx + sw * 0.70, y: islandY + sh * 0.015))
-    island.close()
-    island.fill()
-    let trunk = NSBezierPath()
-    trunk.move(to: NSPoint(x: sx + sw * 0.502, y: islandY + sh * 0.085))
-    trunk.curve(to: NSPoint(x: sx + sw * 0.523, y: islandY + sh * 0.20),
-                controlPoint1: NSPoint(x: sx + sw * 0.503, y: islandY + sh * 0.125),
-                controlPoint2: NSPoint(x: sx + sw * 0.515, y: islandY + sh * 0.17))
-    trunk.curve(to: NSPoint(x: sx + sw * 0.536, y: islandY + sh * 0.085),
-                controlPoint1: NSPoint(x: sx + sw * 0.527, y: islandY + sh * 0.17),
-                controlPoint2: NSPoint(x: sx + sw * 0.522, y: islandY + sh * 0.125))
-    trunk.close()
-    trunk.fill()
-    let fronds = NSBezierPath()
-    let top = NSPoint(x: sx + sw * 0.521, y: islandY + sh * 0.20)
-    for (dx, dy, c1x, c1y) in [(-0.085, 0.055, -0.045, 0.075), (0.085, 0.055, 0.045, 0.075),
-                               (-0.07, -0.012, -0.042, 0.018), (0.07, -0.012, 0.042, 0.018)] {
-        fronds.move(to: top)
-        fronds.curve(to: NSPoint(x: top.x + sw * CGFloat(dx) * 0.06, y: top.y + sh * CGFloat(dy) * 0.4),
-                     controlPoint1: NSPoint(x: top.x + sw * CGFloat(c1x) * 0.06, y: top.y + sh * CGFloat(c1y) * 0.4),
-                     controlPoint2: NSPoint(x: top.x + sw * CGFloat(c1x) * 0.04, y: top.y + sh * CGFloat(c1y) * 0.25))
-        fronds.close()
-    }
-    fronds.fill()
-
-    // 暗角（屏幕内）
-    let vignette = NSGradient(colors: [
+    // ===== 底部：海平线暗色过渡（压住下半部，突出上部的暖色）=====
+    let fade = NSGradient(colors: [
         NSColor.black.withAlphaComponent(0.0),
-        NSColor.black.withAlphaComponent(0.20),
+        NSColor(red: 0.05, green: 0.02, blue: 0.18, alpha: 0.55),
     ])!
-    vignette.draw(in: NSRect(x: sx, y: sy, width: sw, height: sh), angle: -90)
-    NSGraphicsContext.current?.restoreGraphicsState()
+    fade.draw(in: NSRect(x: 0, y: 0, width: s, height: s * 0.45), angle: -90)
 
-    // ===== 屏幕边框（细描边）=====
-    NSColor.white.withAlphaComponent(0.10).setStroke()
-    let border = NSBezierPath(roundedRect: NSRect(x: screenX, y: screenY,
-                                                  width: screenW, height: screenH),
-                              xRadius: screenRadius, yRadius: screenRadius)
-    border.lineWidth = s * 0.008
-    border.stroke()
+    // ===== 斜向高光（玻璃质感）=====
+    NSGraphicsContext.current?.saveGraphicsState()
+    let sheenRect = NSRect(x: 0, y: 0, width: s, height: s)
+    bg.addClip()
+    let sheen = NSGradient(colors: [
+        NSColor.white.withAlphaComponent(0.0),
+        NSColor.white.withAlphaComponent(0.28),
+        NSColor.white.withAlphaComponent(0.0),
+    ])!
+    sheen.draw(in: NSRect(x: -s * 0.2, y: s * 0.45, width: s * 1.4, height: s * 0.5), angle: -65)
+    NSGraphicsContext.current?.restoreGraphicsState()
 
     img.unlockFocus()
     return img
