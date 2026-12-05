@@ -126,30 +126,65 @@ func drawAppIcon(size: CGFloat) -> NSImage {
     return img
 }
 
-/// 菜单栏模板图标：刘海胶囊——顶部中央一个"咬口"，
-/// 学习邻居图标的极简语言：单一圆润形状，零细节堆砌。
+/// 菜单栏模板图标：顶部中央带刘海凹陷的圆角屏——单一平滑形状，小尺寸清晰。
 func drawMenuBarIcon(size: CGFloat) -> NSImage {
     let img = NSImage(size: NSSize(width: size, height: size))
     img.lockFocus()
     let s = size
     NSColor.black.setFill()
 
-    // 胶囊主体（closed notch 的形状语言）
-    let pillW = s * 0.84, pillH = s * 0.46
-    let pillX = (s - pillW) / 2, pillY = (s - pillH) / 2
-    let pill = NSBezierPath(roundedRect: NSRect(x: pillX, y: pillY, width: pillW, height: pillH),
-                            xRadius: pillH / 2, yRadius: pillH / 2)
-    pill.fill()
+    let w = s * 0.90, h = s * 0.46
+    let x0 = (s - w) / 2, y0 = (s - h) / 2
+    let r = s * 0.14          // 圆角
+    let dip = s * 0.20        // 顶部中央凹陷深度
+    let cx = s / 2            // 中线
+    let dipHalf = s * 0.11    // 凹陷半宽
 
-    // 顶部中央的"刘海咬口"：从上缘咬下来的半圆缺口
-    NSGraphicsContext.current?.compositingOperation = .clear
-    let biteR = s * 0.105
-    NSBezierPath(ovalIn: NSRect(x: s / 2 - biteR, y: pillY + pillH - biteR,
-                                width: biteR * 2, height: biteR * 2)).fill()
-    NSGraphicsContext.current?.compositingOperation = .sourceOver
+    let path = NSBezierPath()
+    path.move(to: NSPoint(x: x0 + w - r, y: y0))
+    path.curve(to: NSPoint(x: x0 + w, y: y0 + r),
+               controlPoint1: NSPoint(x: x0 + w, y: y0),
+               controlPoint2: NSPoint(x: x0 + w, y: y0 + r * 0.55))
+    path.line(to: NSPoint(x: x0 + w, y: y0 + h - r))
+    path.curve(to: NSPoint(x: x0 + w - r, y: y0 + h),
+               controlPoint1: NSPoint(x: x0 + w, y: y0 + h - r * 0.55),
+               controlPoint2: NSPoint(x: x0 + w, y: y0 + h))
+
+    // 顶边：右段 → 中央凹陷 → 左段（平滑曲线）
+    path.curve(to: NSPoint(x: cx, y: y0 + h - dip),
+               controlPoint1: NSPoint(x: cx + dipHalf * 1.1, y: y0 + h),
+               controlPoint2: NSPoint(x: cx + dipHalf * 0.75, y: y0 + h - dip * 0.15))
+    path.curve(to: NSPoint(x: x0 + r, y: y0 + h),
+               controlPoint1: NSPoint(x: cx - dipHalf * 0.75, y: y0 + h - dip * 0.15),
+               controlPoint2: NSPoint(x: cx - dipHalf * 1.1, y: y0 + h))
+
+    // 左上圆角 + 左缘 + 底部
+    path.curve(to: NSPoint(x: x0, y: y0 + h - r),
+               controlPoint1: NSPoint(x: x0, y: y0 + h),
+               controlPoint2: NSPoint(x: x0, y: y0 + h - r * 0.55))
+    path.line(to: NSPoint(x: x0, y: y0 + r))
+    path.curve(to: NSPoint(x: x0 + r, y: y0),
+               controlPoint1: NSPoint(x: x0, y: y0),
+               controlPoint2: NSPoint(x: x0 + r, y: y0))
+    path.close()
+    path.fill()
 
     img.unlockFocus()
     return img
+}
+
+func write(_ img: NSImage, pixels: Int, to dir: URL, name: String) {
+    let resized = NSImage(size: NSSize(width: pixels, height: pixels))
+    resized.lockFocus()
+    img.draw(in: NSRect(x: 0, y: 0, width: pixels, height: pixels))
+    resized.unlockFocus()
+    guard let tiff = resized.tiffRepresentation,
+          let out = NSBitmapImageRep(data: tiff),
+          let png = out.representation(using: NSBitmapImageRep.FileType.png, properties: [:]) else {
+        print("生成失败: \(name)")
+        return
+    }
+    try! png.write(to: dir.appendingPathComponent(name))
 }
 
 let outDir = URL(fileURLWithPath: CommandLine.arguments.count > 1
