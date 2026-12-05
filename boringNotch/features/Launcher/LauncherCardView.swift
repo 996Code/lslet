@@ -57,7 +57,7 @@ struct LauncherCardView: View {
     }
 }
 
-/// 快捷启动标签页：钉住的 App 全区域网格（图标 + 名称）。
+/// 快捷启动标签页：钉住的 App 居中坞式排布（图标 52pt + 名称）。
 struct LauncherBoardView: View {
     @ObservedObject var store: LauncherStore = .shared
 
@@ -74,40 +74,41 @@ struct LauncherBoardView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 14) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 20) {
                         ForEach(store.apps, id: \.self) { bundleID in
                             Button {
                                 store.launch(bundleID)
                             } label: {
-                                VStack(spacing: 4) {
+                                VStack(spacing: 5) {
                                     if let icon = store.icon(for: bundleID) {
                                         Image(nsImage: icon)
                                             .resizable()
                                             .aspectRatio(1, contentMode: .fit)
-                                            .frame(width: 44, height: 44)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .frame(width: 52, height: 52)
+                                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                            .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
                                     } else {
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 13, style: .continuous)
                                             .fill(Color.white.opacity(0.12))
-                                            .frame(width: 44, height: 44)
+                                            .frame(width: 52, height: 52)
                                     }
                                     Text(store.displayName(for: bundleID))
-                                        .font(.system(size: 9))
-                                        .foregroundStyle(.white.opacity(0.8))
+                                        .font(.system(size: 10))
+                                        .foregroundStyle(.white.opacity(0.85))
                                         .lineLimit(1)
                                         .truncationMode(.tail)
                                 }
-                                .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.plain)
                             .help(bundleID)
                         }
                     }
+                    .padding(.horizontal, 24)
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .center)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
         }
-        .padding(.horizontal, 10)
     }
 }
