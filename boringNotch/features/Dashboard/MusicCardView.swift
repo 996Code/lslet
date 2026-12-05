@@ -117,10 +117,6 @@ struct MusicCardView: View {
             HoverButton(icon: "shuffle", iconColor: musicManager.isShuffled ? tint : .white, scale: .medium) {
                 musicManager.toggleShuffle()
             }
-        case .previous:
-            HoverButton(icon: "backward.fill", iconColor: .white, scale: .medium) {
-                musicManager.previousTrack()
-            }
         case .playPause:
             HoverButton(
                 icon: musicManager.isPlaying ? "pause.fill" : "play.fill",
@@ -168,7 +164,8 @@ struct MusicCardView: View {
         musicManager.repeatMode != .off
     }
 
-    /// 进度条：悬停出现拇指 + 拖动跳转（TimelineView 内插值，seek 乐观更新本地状态）
+    /// 进度条：悬停/拖动时加高并显示拇指圆点，松手跳转。
+    /// 手势挂在 GeometryReader 内部（geo 可用），命中区为整块区域。
     private var progressSlider: some View {
         GeometryReader { geo in
             TimelineView(.animation(minimumInterval: 0.5)) { timeline in
@@ -176,8 +173,10 @@ struct MusicCardView: View {
                 VStack(spacing: 2) {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.18))
+                            .frame(height: (dragging || hovering) ? 8 : 4)
                         Capsule().fill(tint)
-                            .frame(width: shown * geo.size.width)
+                            .frame(width: shown * geo.size.width,
+                                   height: (dragging || hovering) ? 8 : 4)
                         if dragging || hovering {
                             Circle()
                                 .fill(Color.white)
@@ -186,7 +185,6 @@ struct MusicCardView: View {
                                 .offset(x: shown * geo.size.width - 5.5)
                         }
                     }
-                    .frame(height: (dragging || hovering) ? 8 : 4)
                     HStack {
                         Text(formatTime(Double(shown) * musicManager.songDuration))
                         Spacer()
@@ -198,7 +196,7 @@ struct MusicCardView: View {
                 }
             }
         }
-        .frame(height: (dragging || hovering) ? 8 : 4)
+        .frame(height: (dragging || hovering) ? 12 : 4, alignment: .top)
         .contentShape(Rectangle())
         .onHover { h in
             withAnimation(.easeOut(duration: 0.15)) { hovering = h }
