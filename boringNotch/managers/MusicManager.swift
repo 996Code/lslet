@@ -518,6 +518,11 @@ class MusicManager: ObservableObject {
     }
 
     func seek(to position: TimeInterval) {
+        // 乐观更新本地插值状态：控制器推送新位置可能延迟 0.5~2s，
+        // 不先更新的话歌词和进度条会停留在旧位置
+        elapsedTime = min(max(position, 0), max(songDuration, 0))
+        timestampDate = Date()
+
         Task {
             await activeController?.seek(to: position)
         }
