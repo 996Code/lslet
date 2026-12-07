@@ -138,6 +138,7 @@ python3 scripts/build_local.py --dmg    # 构建并打包 DMG
 - Islet 基于 [TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.notch) 二次开发，感谢上游团队的出色工作
 - 本项目沿用 **GPL-3.0** 开源协议，见 [LICENSE](LICENSE)
 - 上游致谢：[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)、[NotchDrop](https://github.com/Lakr233/NotchDrop)
+- 桌宠角色素材：[KuroCat](https://github.com/qianyiai/kurocat)（MIT）——收起态刘海旁的看板娘
 
 ## 参与贡献
 

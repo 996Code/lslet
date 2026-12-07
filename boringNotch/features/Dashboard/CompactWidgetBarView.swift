@@ -128,28 +128,31 @@ struct CompactWidgetBarView: View {
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 
-    // MARK: - 空闲表情块（会眨眼的极简脸；音乐 logo 的空闲替身）
+    // MARK: - 空闲角色块（KuroCat 帧动画：待机/眨眼/开心/害羞）
 
     private var idleFaceBlock: some View {
         TimelineView(.periodic(from: .now, by: 0.1)) { context in
-            let phase = context.date.timeIntervalSinceReferenceDate
-                .truncatingRemainder(dividingBy: 3.4)
-            let blinking = phase < 0.24
-            HStack(spacing: 5) {
-                Capsule()
-                    .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
-                    .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
-                Capsule()
-                    .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
-                    .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
-            }
-            .frame(width: 26, height: 26)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
-            .animation(.easeInOut(duration: 0.12), value: blinking)
+            Image(kuroFrameName(context.date))
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 42, height: 52)
         }
     }
 
-    // MARK: - 时钟块（日期小字在上 + 时间大字在下）
+    /// 帧循环节奏：待机 2.8s → 眨眼 0.3s → 待机 1.2s → 开心 1.2s → 待机 1.5s → 害羞 1.2s → 循环
+    private func kuroFrameName(_ date: Date) -> String {
+        let phase = date.timeIntervalSinceReferenceDate
+            .truncatingRemainder(dividingBy: 8.2)
+        if phase < 2.8 { return "kuro-idle" }
+        if phase < 3.1 { return "kuro-blink" }
+        if phase < 4.3 { return "kuro-idle" }
+        if phase < 5.5 { return "kuro-happy" }
+        if phase < 7.0 { return "kuro-idle" }
+        if phase < 8.2 { return "kuro-shy" }
+        return "kuro-idle"
+    }
+
+    // MARK: - 时钟块    // MARK: - 时钟块（日期小字在上 + 时间大字在下）
 
     private var clockBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
