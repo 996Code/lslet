@@ -19,13 +19,13 @@ struct PomodoroSettings: View {
     @ObservedObject private var pomodoroManager = PomodoroManager.shared
 
     var body: some View {
-        Group {
+        Form {
             Section {
                 Defaults.Toggle(key: .enablePomodoro) {
-                    Text("Show pomodoro timer in the notch")
+                    Text("在刘海中显示番茄钟")
                 }
             } header: {
-                Text("Pomodoro")
+                Text("番茄钟")
             } footer: {
                 Text("The timer keeps running while Islet is in the background, and the countdown follows the system clock so it never drifts.")
                     .font(.caption)
@@ -34,27 +34,27 @@ struct PomodoroSettings: View {
 
             Section {
                 Stepper(value: $workMinutes, in: 1...120, step: 5) {
-                    stepperLabel("Focus duration", value: "\(workMinutes) minutes")
+                    stepperLabel("Focus duration", value: "\(workMinutes) 分钟")
                 }
                 Stepper(value: $shortBreakMinutes, in: 1...30) {
-                    stepperLabel("Short break", value: "\(shortBreakMinutes) minutes")
+                    stepperLabel("Short break", value: "\(shortBreakMinutes) 分钟")
                 }
                 Stepper(value: $longBreakMinutes, in: 1...60, step: 5) {
-                    stepperLabel("Long break", value: "\(longBreakMinutes) minutes")
+                    stepperLabel("Long break", value: "\(longBreakMinutes) 分钟")
                 }
                 Stepper(value: $longBreakInterval, in: 2...12) {
-                    stepperLabel("Long break after", value: "\(longBreakInterval) pomodoros")
+                    stepperLabel("Long break after", value: "\(longBreakInterval) 个番茄")
                 }
             } header: {
-                Text("Durations")
+                Text("时长")
             }
 
             Section {
                 Defaults.Toggle(key: .pomodoroAutoStartBreaks) {
-                    Text("Start breaks automatically")
+                    Text("自动开始休息")
                 }
             } header: {
-                Text("Behaviour")
+                Text("行为")
             }
 
             Section {
@@ -66,9 +66,10 @@ struct PomodoroSettings: View {
                     pomodoroManager.resetTodayCount()
                 }
             } header: {
-                Text("Statistics")
+                Text("统计")
             }
         }
+        .formStyle(.grouped)
         .onChange(of: enablePomodoro) { _, _ in
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }

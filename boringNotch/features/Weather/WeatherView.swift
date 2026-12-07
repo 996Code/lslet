@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 import Defaults
 
 /// 刘海内的紧凑天气视图（收起状态）。
@@ -38,23 +39,101 @@ struct WeatherPanelView: View {
     @ObservedObject var weatherManager: WeatherManager = .shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            currentSection
-            if !dailyRows.isEmpty {
-                Divider().opacity(0.3)
-                dailySection
+        // 按分配到的实际宽度自适应：窄卡只留温度，宽卡才展开体感与多日预报
+        GeometryReader { geo in
+            content(width: geo.size.width)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { Self.openWeatherApp() }
+        .help("点击打开天气 App")
+    }
+
+    /// 点击卡片跳转系统天气 App。
+    static func openWeatherApp() {
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.weather") {
+            NSWorkspace.shared.openApplication(at: url, configuration: .init())
+        }
+    }
+
+    @ViewBuilder
+    private func content(width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            // 窄卡（1 格）：位置 + 当前天气 + 未来 2 天
+            if width < 200 {
+                compactCurrent
+                if dailyRows.count >= 3 {
+                    compactDayRow(dailyRows[1])
+                    compactDayRow(dailyRows[2])
+                }
+            } else {
+                // 宽卡：完整头部 + 多日预报（≥280 全部天数）
+                currentSection(compact: false)
+                if !dailyRows.isEmpty, width >= 280 {
+                    Divider().opacity(0.3)
+                    dailySection
+                } else if !dailyRows.isEmpty, dailyRows.count >= 3 {
+                    Divider().opacity(0.3)
+                    compactDayRow(dailyRows[1])
+                    compactDayRow(dailyRows[2])
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var currentSection: some View {
+    /// 窄卡当前行：图标 + 温度 + 位置
+    private var compactCurrent: some View {
+        HStack(spacing: 6) {
+            if let snapshot = weatherManager.snapshot {
+                Image(systemName: snapshot.current.symbolName)
+                    .font(.system(size: 18, weight: .light))
+                    .foregroundStyle(.white)
+                Text("\(Int(snapshot.current.temperature.rounded()))°")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                if let name = snapshot.locationName {
+                    Text(name)
+                        .font(.system(size: 9))
+                        .foregroundStyle(.gray)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            } else if weatherManager.isLoading {
+                ProgressView().controlSize(.small)
+            } else {
+                Text("暂无天气数据")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.gray)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    /// 窄卡单日行：星期 + 低/高温
+    private func compactDayRow(_ row: DailyRow) -> some View {
+        HStack(spacing: 6) {
+            Text(row.title)
+                .font(.system(size: 9))
+                .foregroundStyle(.gray)
+                .frame(width: 26, alignment: .leading)
+            Spacer(minLength: 0)
+            Text("\(Int(row.weather.temperatureMin.rounded()))°")
+                .font(.system(size: 9))
+                .foregroundStyle(.gray.opacity(0.75))
+            Text("\(Int(row.weather.temperatureMax.rounded()))°")
+                .font(.system(size: 9, weight: .medium))
+                .foregroundStyle(.white.opacity(0.85))
+        }
+    }
+
+    private func currentSection(compact: Bool) -> some View {
         HStack(alignment: .center, spacing: 9) {
             if let snapshot = weatherManager.snapshot {
                 Image(systemName: snapshot.current.symbolName)
-                    .font(.system(size: 26, weight: .light))
+                    .font(.system(size: compact ? 20 : 26, weight: .light))
                     .foregroundStyle(.white)
-                    .frame(width: 32)
+                    .frame(width: compact ? 24 : 32)
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
@@ -62,19 +141,22 @@ struct WeatherPanelView: View {
                             .font(.system(size: 21, weight: .semibold))
                             .foregroundStyle(.white)
                         Text(snapshot.current.description)
-                            .font(.system(size: 11))
+                            .font(.system(size: compact ? 10 : 11))
                             .foregroundStyle(.gray)
+                            .lineLimit(1)
                     }
-                    HStack(spacing: 5) {
-                        if let name = snapshot.locationName {
-                            Text(name)
-                                .font(.system(size: 9))
-                                .foregroundStyle(.gray)
-                        }
-                        if let apparent = snapshot.current.apparentTemperature {
-                            Text("体感 \(Int(apparent.rounded()))°")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.gray.opacity(0.8))
+                    if !compact {
+                        HStack(spacing: 5) {
+                            if let name = snapshot.locationName {
+                                Text(name)
+                                    .font(.system(size: 9))
+                                    .foregroundStyle(.gray)
+                            }
+                            if let apparent = snapshot.current.apparentTemperature {
+                                Text("体感 \(Int(apparent.rounded()))°")
+                                    .font(.system(size: 9))
+                                    .foregroundStyle(.gray.opacity(0.8))
+                            }
                         }
                     }
                 }

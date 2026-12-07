@@ -19,6 +19,12 @@ final class NetworkSpeedManager: ObservableObject {
     @Published private(set) var download: Double = 0
     /// 上行速率（字节/秒）。
     @Published private(set) var upload: Double = 0
+    /// 本机 IPv4 地址（局域网）。
+    @Published private(set) var localIP: String = ""
+    /// 启动以来累计下行流量（字节）。
+    @Published private(set) var totalDownload: Int64 = 0
+    /// 启动以来累计上行流量（字节）。
+    @Published private(set) var totalUpload: Int64 = 0
 
     private var timer: Timer?
     private var lastBytes: (rx: Int64, tx: Int64)?
@@ -27,7 +33,10 @@ final class NetworkSpeedManager: ObservableObject {
 
     private init() {
         restartIfNeeded()
-        observation = Defaults.observe(.widgetBarShowNetwork, options: []) { [weak self] _ in
+        observation = Defaults.observe(
+            keys: .widgetBarShowNetwork, .deviceCardMetrics,
+            options: []
+        ) { [weak self] in
             MainActor.assumeIsolated {
                 self?.restartIfNeeded()
             }
@@ -35,11 +44,15 @@ final class NetworkSpeedManager: ObservableObject {
     }
 
     func restartIfNeeded() {
-        Defaults[.widgetBarShowNetwork] ? start() : stop()
+        // 收起条网速块或设备卡勾选了网速，任一开启即采样
+        let needed = Defaults[.widgetBarShowNetwork]
+            || Defaults[.deviceCardMetrics].contains("network")
+        needed ? start() : stop()
     }
 
     func start() {
         guard timer == nil else { return }
+        if localIP.isEmpty { localIP = Self.primaryIPv4() ?? "" }
         sample()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in
@@ -85,8 +98,12 @@ final class NetworkSpeedManager: ObservableObject {
         let now = Date()
         if let previous = lastBytes, let previousDate = lastDate {
             let elapsed = max(now.timeIntervalSince(previousDate), 0.001)
-            download = max(Double(rx - previous.rx) / elapsed, 0)
-            upload = max(Double(tx - previous.tx) / elapsed, 0)
+            let dRx = max(rx - previous.rx, 0)
+            let dTx = max(tx - previous.tx, 0)
+            download = Double(dRx) / elapsed
+            upload = Double(dTx) / elapsed
+            totalDownload += dRx
+            totalUpload += dTx
         }
         lastBytes = (rx, tx)
         lastDate = now
@@ -98,6 +115,30 @@ final class NetworkSpeedManager: ObservableObject {
 
     var uploadText: String {
         Self.speedText(upload)
+    }
+
+    /// 主网卡（en0）的 IPv4 地址。
+    static func primaryIPv4() -> String? {
+        var ifaddr: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
+        defer { freeifaddrs(first) }
+        var pointer: UnsafeMutablePointer<ifaddrs>? = first
+        var fallback: String?
+        while let item = pointer {
+            let iface = item.pointee
+            if let addr = iface.ifa_addr, addr.pointee.sa_family == UInt8(AF_INET) {
+                var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                if getnameinfo(addr, socklen_t(addr.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
+                    let ip = String(cString: host)
+                    if iface.ifa_name.map({ String(cString: $0) }) == "en0" {
+                        return ip
+                    }
+                    if fallback == nil { fallback = ip }
+                }
+            }
+            pointer = iface.ifa_next
+        }
+        return fallback
     }
 
     /// 自适应单位：B/s → K/s → M/s。

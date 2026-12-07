@@ -40,6 +40,24 @@ struct SettingsView: View {
                 NavigationLink(value: "Efficiency") {
                     Label("Efficiency panel", systemImage: "square.grid.2x2")
                 }
+                NavigationLink(value: "Layout") {
+                    Label("排版", systemImage: "rectangle.and.hand.point.up.left")
+                }
+                NavigationLink(value: "Weather") {
+                    Label("天气", systemImage: "cloud.sun.fill")
+                }
+                NavigationLink(value: "Pomodoro") {
+                    Label("番茄钟", systemImage: "timer")
+                }
+                NavigationLink(value: "Device") {
+                    Label("设备", systemImage: "cpu")
+                }
+                NavigationLink(value: "Health") {
+                    Label("健康提醒", systemImage: "figure.walk")
+                }
+                NavigationLink(value: "WidgetBar") {
+                    Label("组件条", systemImage: "rectangle.bottomthird.inset.filled")
+                }
                 NavigationLink(value: "QuickLaunch") {
                     Label("快捷启动", systemImage: "square.grid.2x2.fill")
                 }
@@ -94,6 +112,18 @@ struct SettingsView: View {
                     Media()
                 case "Efficiency":
                     EfficiencySettings()
+                case "Layout":
+                    LayoutSettingsView()
+                case "Weather":
+                    WeatherSettings()
+                case "Pomodoro":
+                    PomodoroSettings()
+                case "Device":
+                    DeviceSettings()
+                case "Health":
+                    HealthReminderSettings()
+                case "WidgetBar":
+                    WidgetBarSettings()
                 case "QuickLaunch":
                     QuickLaunchSettings()
                 case "Calendar":
@@ -125,6 +155,8 @@ struct SettingsView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // 所有设置页的 Form 统一为系统设置同款内嵌分组样式
+            .formStyle(.grouped)
         }
         .navigationSplitViewStyle(.balanced)
         .toolbar(removing: .sidebarToggle)
@@ -154,7 +186,6 @@ struct GeneralSettings: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
 
-    @Default(.mirrorShape) var mirrorShape
     @Default(.showEmojis) var showEmojis
     @Default(.gestureSensitivity) var gestureSensitivity
     @Default(.minimumHoverDuration) var minimumHoverDuration
@@ -282,6 +313,7 @@ struct GeneralSettings: View {
 
             gestureControls()
         }
+        .formStyle(.grouped)
         .toolbar {
             Button("Quit app") {
                 NSApp.terminate(self)
@@ -391,6 +423,7 @@ struct Charge: View {
                 Text("Battery Information")
             }
         }
+        .formStyle(.grouped)
         .onAppear {
             Task { @MainActor in
                 await XPCHelperClient.shared.isAccessibilityAuthorized()
@@ -591,6 +624,7 @@ struct HUD: View {
             }
             .disabled(!Defaults[.hudReplacement])
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("HUDs")
         .task {
@@ -704,6 +738,7 @@ struct Media: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
     }
@@ -728,33 +763,36 @@ struct CalendarSettings: View {
     var body: some View {
         Form {
             Defaults.Toggle(key: .showCalendar) {
-                Text("Show calendar")
+                Text("显示日历")
             }
             Defaults.Toggle(key: .hideCompletedReminders) {
-                Text("Hide completed reminders")
+                Text("隐藏已完成的提醒")
             }
             Defaults.Toggle(key: .hideAllDayEvents) {
-                Text("Hide all-day events")
+                Text("隐藏全天日程")
             }
             Defaults.Toggle(key: .autoScrollToNextEvent) {
-                Text("Auto-scroll to next event")
+                Text("自动滚动到下一个日程")
             }
             Defaults.Toggle(key: .showFullEventTitles) {
-                Text("Always show full event titles")
+                Text("始终显示完整日程标题")
             }
-            Section(header: Text("Calendars")) {
+            Section(header: Text("日历列表")) {
                 if calendarManager.calendarAuthorizationStatus != .fullAccess {
-                    Text("Calendar access is denied. Please enable it in System Settings.")
+                    Text("日历访问被拒绝。请在系统设置中开启。")
                         .foregroundColor(.red)
                         .multilineTextAlignment(.center)
                         .padding()
-                    Button("Open Calendar Settings") {
+                    Button("打开日历设置") {
                         if let settingsURL = URL(
                             string:
                                 "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
                         ) {
                             NSWorkspace.shared.open(settingsURL)
                         }
+                    }
+                    Button("重新申请授权") {
+                        Task { await calendarManager.checkCalendarAuthorization() }
                     }
                 } else {
                     List {
@@ -778,19 +816,22 @@ struct CalendarSettings: View {
                     }
                 }
             }
-            Section(header: Text("Reminders")) {
+            Section(header: Text("提醒事项")) {
                 if calendarManager.reminderAuthorizationStatus != .fullAccess {
-                    Text("Reminder access is denied. Please enable it in System Settings.")
+                    Text("提醒事项访问被拒绝。请在系统设置中开启。")
                         .foregroundColor(.red)
                         .multilineTextAlignment(.center)
                         .padding()
-                    Button("Open Reminder Settings") {
+                    Button("打开提醒事项设置") {
                         if let settingsURL = URL(
                             string:
                                 "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders"
                         ) {
                             NSWorkspace.shared.open(settingsURL)
                         }
+                    }
+                    Button("重新申请授权") {
+                        Task { await calendarManager.checkReminderAuthorization() }
                     }
                 } else {
                     List {
@@ -815,6 +856,7 @@ struct CalendarSettings: View {
                 }
             }
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("Calendar")
         .onAppear {
@@ -898,6 +940,7 @@ struct About: View {
                 }
                 .buttonStyle(PlainButtonStyle())
             }
+            .formStyle(.grouped)
             VStack(spacing: 0) {
                 Divider()
                 Text("Islet is derived from boring.notch by TheBoredTeam (GPL-3.0)")
@@ -916,6 +959,7 @@ struct About: View {
             //            .controlSize(.extraLarge)
             CheckForUpdatesView(updater: updaterController.updater)
         }
+        .formStyle(.grouped)
         .navigationTitle("About")
     }
 }
@@ -1024,6 +1068,7 @@ struct Shelf: View {
                     .foregroundColor(.secondary)
             }
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("Shelf")
     }
@@ -1170,19 +1215,10 @@ struct Shelf: View {
 
 struct Appearance: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
-    @Default(.mirrorShape) var mirrorShape
     @Default(.sliderColor) var sliderColor
-    @Default(.useMusicVisualizer) var useMusicVisualizer
-    @Default(.customVisualizers) var customVisualizers
-    @Default(.selectedVisualizer) var selectedVisualizer
 
     let icons: [String] = ["logo2"]
     @State private var selectedIcon: String = "logo2"
-    @State private var selectedListVisualizer: CustomVisualizer? = nil
-    @State private var isPresented: Bool = false
-    @State private var name: String = ""
-    @State private var url: String = ""
-    @State private var speed: CGFloat = 1.0
     var body: some View {
         Form {
             Section {
@@ -1215,175 +1251,13 @@ struct Appearance: View {
 
             LyricsSettings()
 
-            Section {
-                List {
-                    ForEach(customVisualizers, id: \.self) { visualizer in
-                        HStack {
-                            LottieView(
-                                url: visualizer.url, speed: visualizer.speed,
-                                loopMode: .loop
-                            )
-                            .frame(width: 30, height: 30, alignment: .center)
-                            Text(visualizer.name)
-                            Spacer(minLength: 0)
-                            if selectedVisualizer == visualizer {
-                                Text("selected")
-                                    .font(.caption)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.trailing, 8)
-                            }
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .padding(.vertical, 2)
-                        .background(
-                            selectedListVisualizer != nil
-                                ? selectedListVisualizer == visualizer
-                                    ? Color.effectiveAccent : Color.clear : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 5)
-                        )
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if selectedListVisualizer == visualizer {
-                                selectedListVisualizer = nil
-                                return
-                            }
-                            selectedListVisualizer = visualizer
-                        }
-                    }
-                }
-                .safeAreaPadding(
-                    EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0)
-                )
-                .frame(minHeight: 120)
-                .actionBar {
-                    HStack(spacing: 5) {
-                        Button {
-                            name = ""
-                            url = ""
-                            speed = 1.0
-                            isPresented.toggle()
-                        } label: {
-                            Image(systemName: "plus")
-                                .foregroundStyle(.secondary)
-                                .contentShape(Rectangle())
-                        }
-                        Divider()
-                        Button {
-                            if selectedListVisualizer != nil {
-                                let visualizer = selectedListVisualizer!
-                                selectedListVisualizer = nil
-                                customVisualizers.remove(
-                                    at: customVisualizers.firstIndex(of: visualizer)!)
-                                if visualizer == selectedVisualizer && customVisualizers.count > 0 {
-                                    selectedVisualizer = customVisualizers[0]
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "minus")
-                                .foregroundStyle(.secondary)
-                                .contentShape(Rectangle())
-                        }
-                    }
-                }
-                .controlSize(.small)
-                .buttonStyle(PlainButtonStyle())
-                .overlay {
-                    if customVisualizers.isEmpty {
-                        Text("No custom visualizer")
-                            .foregroundStyle(Color(.secondaryLabelColor))
-                            .padding(.bottom, 22)
-                    }
-                }
-                .sheet(isPresented: $isPresented) {
-                    VStack(alignment: .leading) {
-                        Text("Add new visualizer")
-                            .font(.largeTitle.bold())
-                            .padding(.vertical)
-                        TextField("Name", text: $name)
-                        TextField("Lottie JSON URL", text: $url)
-                        HStack {
-                            Text("Speed")
-                            Spacer(minLength: 80)
-                            Text("\(speed, specifier: "%.1f")s")
-                                .multilineTextAlignment(.trailing)
-                                .foregroundStyle(.secondary)
-                            Slider(value: $speed, in: 0...2, step: 0.1)
-                        }
-                        .padding(.vertical)
-                        HStack {
-                            Button {
-                                isPresented.toggle()
-                            } label: {
-                                Text("Cancel")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
 
-                            Button {
-                                let visualizer: CustomVisualizer = .init(
-                                    UUID: UUID(),
-                                    name: name,
-                                    url: URL(string: url)!,
-                                    speed: speed
-                                )
-
-                                if !customVisualizers.contains(visualizer) {
-                                    customVisualizers.append(visualizer)
-                                }
-
-                                isPresented.toggle()
-                            } label: {
-                                Text("Add")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                            .buttonStyle(BorderedProminentButtonStyle())
-                        }
-                    }
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .controlSize(.extraLarge)
-                    .padding()
-                }
-            } header: {
-                HStack(spacing: 0) {
-                    Text("Custom vizualizers (Lottie)")
-                    if !Defaults[.customVisualizers].isEmpty {
-                        Text(" – \(Defaults[.customVisualizers].count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            Section {
-                Defaults.Toggle(key: .showMirror) {
-                    Text("Enable boring mirror")
-                }
-                    .disabled(!checkVideoInput())
-                Picker("Mirror shape", selection: $mirrorShape) {
-                    Text("Circle")
-                        .tag(MirrorShapeEnum.circle)
-                    Text("Square")
-                        .tag(MirrorShapeEnum.rectangle)
-                }
-                Defaults.Toggle(key: .showNotHumanFace) {
-                    Text("Show cool face animation while inactive")
-                }
-            } header: {
-                HStack {
-                    Text("Additional features")
-                }
-            }
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("Appearance")
     }
 
-    func checkVideoInput() -> Bool {
-        if AVCaptureDevice.default(for: .video) != nil {
-            return true
-        }
-
-        return false
-    }
 }
 
 struct Advanced: View {
@@ -1563,6 +1437,7 @@ struct Advanced: View {
                 Text("Window Behavior")
             }
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("Advanced")
         .onAppear {
@@ -1675,6 +1550,7 @@ struct Shortcuts: View {
                 KeyboardShortcuts.Recorder("Toggle Notch Open:", name: .toggleNotchOpen)
             }
         }
+        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
         .navigationTitle("Shortcuts")
     }
@@ -1732,73 +1608,35 @@ func warningBadge(_ text: String, _ description: String) -> some View {
     HUD()
 }
 
-/// 效率面板设置：天气 / 番茄钟 / 待办 / 健康提醒 + 面板尺寸 + 组件条，
-/// 合并原先侧栏的五个独立标签（对标 Nook X 的收纳式设置）。
+/// 效率面板设置：面板宽度上限 + 卡片风格。
+/// 天气/番茄钟/设备/健康提醒/组件条已拆分为独立侧栏菜单。
 struct EfficiencySettings: View {
     @Default(.expandedWidth) private var expandedWidth
     @Default(.cardStyle) private var cardStyle
 
     var body: some View {
         Form {
-            WeatherSettings()
-            PomodoroSettings()
-            DeviceSettings()
-            HealthReminderSettings()
-
             Section {
-                LabeledContent("Expanded width") {
+                LabeledContent("展开宽度") {
                     Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
                         .onChange(of: expandedWidth) { _, _ in
                             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                         }
                 }
-                Picker("Card style", selection: $cardStyle) {
+                Picker("卡片风格", selection: $cardStyle) {
                     ForEach(CardStyle.allCases) { style in
                         Text(style.displayName).tag(style)
                     }
                 }
             } header: {
-                Text("Panel size")
+                Text("面板尺寸")
             } footer: {
-                Text("The expanded panel hugs its content; the width cap limits how far it can grow when every card is enabled.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .compactWidgetBar) {
-                    Text("Compact widget bar in the closed notch")
-                }
-                Defaults.Toggle(key: .hideInFullscreen) {
-                    Text("Hide the island in fullscreen apps")
-                }
-                LabeledContent("Arrangement") {
-                    HStack(spacing: 12) {
-                        Defaults.Toggle(key: .widgetBarShowClock) {
-                            Text("Clock")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowMusic) {
-                            Text("Music")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowWeather) {
-                            Text("Weather")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowPomodoro) {
-                            Text("Pomodoro")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowNetwork) {
-                            Text("Network")
-                        }
-                    }
-                }
-            } header: {
-                Text("Widget bar")
-            } footer: {
-                Text("The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look.")
+                Text("展开面板紧贴内容；宽度是所有卡片都开启时的最大上限，内容最小宽度不足时会自动撑开。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
+        .formStyle(.grouped)
         .navigationTitle("效率面板")
     }
 }
@@ -1824,11 +1662,14 @@ struct LauncherPicker: View {
                     }
                     Text(store.displayName(for: bundleID))
                     Spacer()
-                    Button("移除") {
+                    Button {
                         store.remove(bundleID)
+                    } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.borderless)
-                    .font(.caption)
+                    .buttonStyle(.plain)
+                    .help("移除")
                 }
             }
             Menu {
@@ -1868,6 +1709,374 @@ struct QuickLaunchSettings: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .formStyle(.grouped)
         .navigationTitle("快捷启动")
+    }
+}
+
+
+/// 排版编辑器：迷你画布拖拽换位 + 宽度格数 + 行高（独立菜单）。
+struct LayoutSettingsView: View {
+    @Default(.dashboardCardOrder) private var savedOrder
+    @Default(.dashboardCardSpans) private var spans
+    @Default(.dashboardRowHeight) private var rowHeight
+    @Default(.enableWeather) private var enableWeather
+    @Default(.enablePomodoro) private var enablePomodoro
+    @Default(.enableDeviceCard) private var enableDeviceCard
+    @Default(.showCalendar) private var showCalendar
+
+    @State private var selectedCard: String?
+    @State private var dragFrames: [String: CGRect] = [:]
+    @State private var draggingCard: String?
+
+    private let cardNames: [String: String] = [
+        "music": "音乐", "weather": "天气", "pomodoro": "番茄钟",
+        "device": "设备", "calendar": "日历",
+    ]
+
+    private var rows: [[String]] { dashboardGridRows() }
+    private var flatCards: [String] { rows.flatMap { $0 } }
+
+    private func isEnabled(_ id: String) -> Bool {
+        switch id {
+        case "weather": return enableWeather
+        case "pomodoro": return enablePomodoro
+        case "device": return enableDeviceCard
+        case "calendar": return showCalendar
+        default: return true
+        }
+    }
+
+    /// 把画布里的拖拽换位写回顺序（两卡在序列中互换）。
+    private func swap(_ a: String, with b: String) {
+        var order = savedOrder.filter { isEnabled($0) }
+        for id in flatCards where !order.contains(id) {
+            order.append(id)
+        }
+        guard let i = order.firstIndex(of: a), let j = order.firstIndex(of: b), i != j else { return }
+        order.swapAt(i, j)
+        savedOrder = order
+    }
+
+    private func setSpan(_ id: String, _ value: Int) {
+        var map = spans
+        map[id] = value
+        spans = map
+    }
+
+    var body: some View {
+        Form {
+            DashboardOrderSettings()
+            canvasSection
+            if let id = selectedCard, let name = cardNames[id] {
+                selectedSection(id: id, name: name)
+            }
+            rowHeightSection
+        }
+        .formStyle(.grouped)
+        .navigationTitle("排版")
+    }
+
+    /// 迷你画布：所见即所得
+    private var canvasSection: some View {
+        Section {
+            VStack(spacing: 6) {
+                ForEach(rows.indices, id: \.self) { rowIndex in
+                    HStack(spacing: 8) {
+                        ForEach(rows[rowIndex], id: \.self) { id in
+                            canvasBlock(for: id)
+                        }
+                    }
+                }
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.black)
+            )
+            .coordinateSpace(name: "layoutEditor")
+            .onPreferenceChange(LayoutFrameKey.self) { dragFrames = $0 }
+            .frame(maxWidth: .infinity, alignment: .center)
+        } header: {
+            Text("画布预览")
+        } footer: {
+            Text("拖动卡片到另一张上可交换位置；点选卡片后在下方调整宽度。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// 画布中的单个卡片块。
+    @ViewBuilder
+    private func canvasBlock(for id: String) -> some View {
+        let span = dashboardSpan(for: id)
+        let isSelected = selectedCard == id
+        Text(cardNames[id] ?? id)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(isSelected ? Color.white : .white.opacity(0.8))
+            .frame(maxWidth: .infinity, minHeight: 34)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isSelected ? Color.accentColor.opacity(0.85) : Color.white.opacity(0.1))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(
+                        isSelected ? Color.clear : Color.white.opacity(0.12),
+                        lineWidth: 1
+                    )
+            )
+            .overlay(alignment: .trailing) {
+                Text("\(span)格")
+                    .font(.system(size: 7))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .padding(3)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { selectedCard = id }
+            .background(
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: LayoutFrameKey.self,
+                        value: [id: geo.frame(in: .named("layoutEditor"))]
+                    )
+                }
+            )
+            .gesture(
+                DragGesture(minimumDistance: 8, coordinateSpace: .named("layoutEditor"))
+                    .onChanged { value in
+                        if draggingCard == nil { draggingCard = id }
+                        guard draggingCard == id,
+                              let target = dragFrames.first(where: { key, frame in
+                                  key != id && frame.contains(value.location)
+                              })?.key else { return }
+                        swap(id, with: target)
+                        selectedCard = target
+                    }
+                    .onEnded { _ in draggingCard = nil }
+            )
+    }
+
+    /// 选中卡片的宽度与位置调整。
+    private func selectedSection(id: String, name: String) -> some View {
+        Section {
+            Picker("宽度", selection: Binding(
+                get: { dashboardSpan(for: id) },
+                set: { setSpan(id, $0) }
+            )) {
+                Text("1 格").tag(1)
+                Text("2 格").tag(2)
+                Text("3 格").tag(3)
+                Text("4 格（独占一行）").tag(4)
+            }
+            .pickerStyle(.segmented)
+
+            HStack {
+                Button {
+                    if let index = flatCards.firstIndex(of: id), index > 0 {
+                        swap(id, with: flatCards[index - 1])
+                    }
+                } label: {
+                    Label("上移", systemImage: "chevron.up")
+                }
+                Button {
+                    if let index = flatCards.firstIndex(of: id), index < flatCards.count - 1 {
+                        swap(id, with: flatCards[index + 1])
+                    }
+                } label: {
+                    Label("下移", systemImage: "chevron.down")
+                }
+            }
+            .buttonStyle(.borderless)
+        } header: {
+            Text("选中：\(name)")
+        } footer: {
+            Text("宽度格数决定卡片占面板的比例（4 格 = 独占一行）。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// 行高（90~130，滑条边界即高度上限）。
+    private var rowHeightSection: some View {
+        Section {
+            LabeledContent("行高") {
+                HStack {
+                    Slider(value: $rowHeight, in: 90...130, step: 5)
+                    Text("\(Int(rowHeight))pt")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, alignment: .trailing)
+                }
+            }
+        } header: {
+            Text("行高")
+        } footer: {
+            Text("岛身高度 = 行高 × 行数 + 头部，行高上限 130pt。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// 排版画布中各卡片的位置（拖拽换位用）。
+struct LayoutFrameKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { current, _ in current }
+    }
+}
+
+/// 组件条设置：收起态组件条开关 / 全屏隐藏 / 编排 / 岛上通知。
+struct WidgetBarSettings: View {
+
+
+
+    var body: some View {
+        Form {
+            Section {
+                Defaults.Toggle(key: .compactWidgetBar) {
+                    Text("收起态显示组件条")
+                }
+                Defaults.Toggle(key: .hideInFullscreen) {
+                    Text("前台应用全屏时隐藏小岛")
+                }
+                LabeledContent("Arrangement") {
+                    HStack(spacing: 12) {
+                        Defaults.Toggle(key: .widgetBarShowClock) {
+                            Text("时钟")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowMusic) {
+                            Text("音乐")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowWeather) {
+                            Text("天气")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowPomodoro) {
+                            Text("番茄钟")
+                        }
+                        Defaults.Toggle(key: .widgetBarShowNetwork) {
+                            Text("网速")
+                        }
+                    }
+                }
+            } header: {
+                Text("Widget bar")
+            } footer: {
+                Text("有内容（音乐播放、天气、番茄计时、网速）时才显示；空闲时回落经典小药丸。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Defaults.Toggle(key: .islandNotifications) {
+                    Text("提醒在小岛上展开显示")
+                }
+            } header: {
+                Text("岛上通知")
+            } footer: {
+                Text("空闲时（未播放音乐）在时钟旁显示眨眼表情，播放时替换为专辑封面。番茄钟与健康提醒触发时，也会在小岛上展开提示。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+
+
+            Section {
+                Defaults.Toggle(key: .islandNotifications) {
+                    Text("提醒在小岛上展开显示")
+                }
+            } header: {
+                Text("岛上通知")
+            } footer: {
+                Text("空闲时（未播放音乐）在时钟旁显示眨眼表情，播放时替换为专辑封面。番茄钟与健康提醒触发时，也会在小岛上展开提示。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("组件条")
+    }
+}
+
+/// 效率面板：卡片顺序调整（上移/下移，即时生效并保存）。
+struct DashboardOrderSettings: View {
+    @Default(.dashboardCardOrder) private var savedOrder
+    @Default(.enableWeather) private var enableWeather
+    @Default(.enablePomodoro) private var enablePomodoro
+    @Default(.enableDeviceCard) private var enableDeviceCard
+    @Default(.showCalendar) private var showCalendar
+
+    private let allCards: [(id: String, name: String, icon: String)] = [
+        ("music", "音乐", "music.note"),
+        ("weather", "天气", "cloud.sun.fill"),
+        ("pomodoro", "番茄钟", "timer"),
+        ("device", "设备", "cpu"),
+        ("calendar", "日历", "calendar"),
+    ]
+
+    private func isEnabled(_ id: String) -> Bool {
+        switch id {
+        case "weather": return enableWeather
+        case "pomodoro": return enablePomodoro
+        case "device": return enableDeviceCard
+        case "calendar": return showCalendar
+        default: return true // 音乐常驻
+        }
+    }
+
+    private var visibleOrder: [String] {
+        var order = savedOrder.filter { isEnabled($0) }
+        for card in allCards where isEnabled(card.id) && !order.contains(card.id) {
+            order.append(card.id)
+        }
+        return order
+    }
+
+    private func move(_ id: String, offset: Int) {
+        var order = visibleOrder
+        guard let index = order.firstIndex(of: id) else { return }
+        let target = index + offset
+        guard order.indices.contains(target) else { return }
+        order.swapAt(index, target)
+        savedOrder = order
+    }
+
+    var body: some View {
+        Section {
+            ForEach(visibleOrder, id: \.self) { id in
+                if let card = allCards.first(where: { $0.id == id }) {
+                    HStack {
+                        Label(card.name, systemImage: card.icon)
+                        Spacer()
+                        HStack(spacing: 6) {
+                            Button {
+                                move(id, offset: -1)
+                            } label: {
+                                Image(systemName: "chevron.up")
+                                    .frame(width: 26, height: 20)
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(id == visibleOrder.first)
+
+                            Button {
+                                move(id, offset: 1)
+                            } label: {
+                                Image(systemName: "chevron.down")
+                                    .frame(width: 26, height: 20)
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(id == visibleOrder.last)
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text("卡片顺序")
+        } footer: {
+            Text("上下箭头调整卡片在面板中的排列顺序，即时生效。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 }

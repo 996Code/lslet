@@ -8,6 +8,7 @@
 import Foundation
 import Combine
 import Defaults
+import os
 import UserNotifications
 
 @MainActor
@@ -22,7 +23,19 @@ final class HealthReminderManager: ObservableObject {
     /// 岛上通知展开态的触发定时器（与系统通知同节奏）
     private var bannerTimers: [Timer] = []
 
-    private init() {}
+    private init() {
+        // 设置页通过 @Default 直接写键（绕过 didSet），这里监听键变化统一重排
+        Defaults.observe(
+            keys: .enableWaterReminder, .waterReminderInterval,
+            .enableStretchReminder, .stretchReminderInterval,
+            .islandNotifications,
+            options: []
+        ) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.rescheduleAll()
+            }
+        }
+    }
 
     // MARK: - 配置
 
@@ -61,7 +74,8 @@ final class HealthReminderManager: ObservableObject {
 
     // MARK: - 权限
 
-    /// 启动时静默检查已授予的通知权限（不触发弹窗），已授权则恢复排期。
+    /// 启动时静默检查通知授权（不触发弹窗），随后无条件恢复排期——
+    /// 岛上横幅不依赖通知授权，系统通知由 rescheduleAll 内部的授权门禁把关。
     func checkNotificationAuthorizationOnLaunch() {
         UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
             Task { @MainActor in
@@ -69,9 +83,7 @@ final class HealthReminderManager: ObservableObject {
                 self.notificationAuthorized =
                     settings.authorizationStatus == .authorized
                     || settings.authorizationStatus == .provisional
-                if self.notificationAuthorized {
-                    self.rescheduleAll()
-                }
+                self.rescheduleAll()
             }
         }
     }
@@ -86,9 +98,17 @@ final class HealthReminderManager: ObservableObject {
     /// 请求通知权限。
     func requestNotificationAuthorization() async {
         let center = UNUserNotificationCenter.current()
-        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
-        notificationAuthorized = granted
-        if granted {
+        do {
+            let granted = try await center.requestAuthorization(options: [.alert, .sound])
+            notificationAuthorized = granted
+            Logger(subsystem: "com.islet.app", category: "debug")
+                .notice("通知授权结果 granted=\(granted)")
+        } catch {
+            notificationAuthorized = false
+            Logger(subsystem: "com.islet.app", category: "debug")
+                .notice("通知授权失败: \(error.localizedDescription)")
+        }
+        if notificationAuthorized {
             rescheduleAll()
         }
     }
@@ -96,49 +116,61 @@ final class HealthReminderManager: ObservableObject {
     // MARK: - 排期
 
     /// 依据当前设置重新排期所有提醒。
+    /// 岛上横幅不依赖通知授权；系统通知仅在已授权时排期。
     func rescheduleAll() {
         clearScheduled()
-        guard notificationAuthorized else {
-            // 懒申请：有提醒开启但尚未授权时才弹权限请求
-            if waterEnabled || stretchEnabled {
-                ensureNotificationAuthorization()
-            }
-            return
-        }
+
+        let waterBody = String(localized: "Take a sip of water and stretch a little.")
+        let stretchBody = String(localized: "You've been sitting for a while. Move around for a minute.")
 
         if waterEnabled {
-            scheduleRepeating(
+            if notificationAuthorized {
+                scheduleSystemNotification(
+                    identifier: "health.water",
+                    title: String(localized: "Time to drink water"),
+                    body: waterBody,
+                    interval: TimeInterval(max(1, waterInterval) * 60)
+                )
+            }
+            scheduleBannerTimer(
                 identifier: "health.water",
-                title: String(localized: "Time to drink water"),
-                body: String(localized: "Take a sip of water and stretch a little."),
+                body: waterBody,
                 icon: "drop.fill",
-                interval: TimeInterval(max(1, waterInterval) * 60),
-                delay: TimeInterval(max(1, waterInterval) * 60)
+                interval: TimeInterval(max(1, waterInterval) * 60)
             )
         }
 
         if stretchEnabled {
-            scheduleRepeating(
+            if notificationAuthorized {
+                scheduleSystemNotification(
+                    identifier: "health.stretch",
+                    title: String(localized: "Time to stand up"),
+                    body: stretchBody,
+                    interval: TimeInterval(max(1, stretchInterval) * 60)
+                )
+            }
+            scheduleBannerTimer(
                 identifier: "health.stretch",
-                title: String(localized: "Time to stand up"),
-                body: String(localized: "You've been sitting for a while. Move around for a minute."),
+                body: stretchBody,
                 icon: "figure.walk",
-                interval: TimeInterval(max(1, stretchInterval) * 60),
-                delay: TimeInterval(max(1, stretchInterval) * 60)
+                interval: TimeInterval(max(1, stretchInterval) * 60)
             )
         }
 
+        if (waterEnabled || stretchEnabled) && !notificationAuthorized && !authorizationRequested {
+            // 懒申请：仅系统通知需要授权；横幅不受影响
+            ensureNotificationAuthorization()
+        }
     }
 
     // MARK: - 私有
 
-    private func scheduleRepeating(
+    /// 排期系统通知（需授权）。
+    private func scheduleSystemNotification(
         identifier: String,
         title: String,
         body: String,
-        icon: String,
-        interval: TimeInterval,
-        delay: TimeInterval
+        interval: TimeInterval
     ) {
         let content = UNMutableNotificationContent()
         content.title = title
@@ -148,21 +180,27 @@ final class HealthReminderManager: ObservableObject {
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request)
         scheduledIdentifiers.append(identifier)
+    }
 
-        // 岛上通知展开态：与系统通知同节奏，在岛上展开提示
-        if Defaults[.islandNotifications] {
-            let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
-                Task { @MainActor in
-                    self?.showIslandBanner(
-                        identifier: identifier,
-                        title: title,
-                        body: body,
-                        icon: icon
-                    )
-                }
+    /// 排期岛上横幅定时器（不依赖通知授权）。
+    private func scheduleBannerTimer(
+        identifier: String,
+        body: String,
+        icon: String,
+        interval: TimeInterval
+    ) {
+        guard Defaults[.islandNotifications] else { return }
+        let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.showIslandBanner(
+                    identifier: identifier,
+                    title: "",
+                    body: body,
+                    icon: icon
+                )
             }
-            bannerTimers.append(timer)
         }
+        bannerTimers.append(timer)
     }
 
     /// 在小岛展开健康提醒，并移除刚送达的系统通知避免重复打扰。

@@ -281,6 +281,7 @@ TRANSLATIONS = {
 # --- 新增 key：源语言(en) -> 简体中文 ---
 NEW_KEYS = {
     "Islet": "Islet",
+    "All day": "全天",
     "Device": "设备",
     "Memory": "内存",
     "Disk": "磁盘",
@@ -289,6 +290,8 @@ NEW_KEYS = {
     "Hide the island in fullscreen apps": "前台应用全屏时隐藏小岛",
     "Island notifications": "岛上通知",
     "Pomodoro and health reminders briefly expand on the island.": "番茄钟与健康提醒触发时会在小岛上短暂展开显示。",
+    "Local IP": "本机 IP",
+    "Traffic": "今日流量",
     "Warm": "偏热",
     "Hot": "热警告",
     "Overheated": "过热",
@@ -296,6 +299,8 @@ NEW_KEYS = {
     "Hide the island in fullscreen apps": "前台应用全屏时隐藏小岛",
     "Island notifications": "岛上通知",
     "Pomodoro and health reminders briefly expand on the island.": "番茄钟与健康提醒触发时会在小岛上短暂展开显示。",
+    "Local IP": "本机 IP",
+    "Traffic": "今日流量",
     "Warm": "偏热",
     "Hot": "热警告",
     "Overheated": "过热",

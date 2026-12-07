@@ -2402,6 +2402,16 @@
         }
       }
     },
+    "All day" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "全天",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "All-day" : {
       "localizations" : {
         "ar" : {
@@ -12794,6 +12804,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "正在加载天气…",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Local IP" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "本机 IP",
             "state" : "translated"
           }
         }
@@ -23330,6 +23350,16 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "触发 Sneak Peek："
+          }
+        }
+      }
+    },
+    "Traffic" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "今日流量",
+            "state" : "translated"
           }
         }
       }

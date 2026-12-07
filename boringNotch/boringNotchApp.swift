@@ -289,7 +289,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// 窗口保持顶边居中位置不变，只调整宽高。
     @MainActor func updateWindowSize() {
         let showPanel = isDashboardEnabled
-        let fullSize = fullWindowSize(showPanel: showPanel)
+        var fullSize = fullWindowSize(showPanel: showPanel)
+        // 启动台标签：窗口收窄为 Dock 横条高度
+        if vm.notchState == .open, BoringViewCoordinator.shared.currentView == .launcher {
+            fullSize.height = launcherExpandedHeight + shadowPadding
+        }
 
         var targets: [NSWindow] = []
         if Defaults[.showOnAllDisplays] {
@@ -305,12 +309,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        // 打开状态下的视图立即使用新尺寸
+        // 打开状态下的视图立即使用新尺寸（启动台标签保持 Dock 横条高度）
         if vm.notchState == .open {
             vm.notchSize = expandedSize()
+            if BoringViewCoordinator.shared.currentView == .launcher {
+                vm.notchSize.height = launcherExpandedHeight
+            }
         }
         for viewModel in viewModels.values where viewModel.notchState == .open {
             viewModel.notchSize = expandedSize()
+            if BoringViewCoordinator.shared.currentView == .launcher {
+                viewModel.notchSize.height = launcherExpandedHeight
+            }
         }
     }
 

@@ -18,13 +18,6 @@ let appVersion = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as
 let temporaryDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
 let spacing: CGFloat = 16
 
-struct CustomVisualizer: Codable, Hashable, Equatable, Defaults.Serializable {
-    let UUID: UUID
-    var name: String
-    var url: URL
-    var speed: CGFloat = 1.0
-}
-
 enum CalendarSelectionState: Codable, Defaults.Serializable {
     case all
     case selected(Set<String>)
@@ -175,7 +168,7 @@ extension Defaults.Keys {
     static let showKeepNotchExpandedToggle = Key<Bool>("showKeepNotchExpandedToggle", default: true)
     /// 收起态宽组件条（对标 Nook X 的标志性形态）。默认关闭——收起态保持
     /// 上游原版行为，想要组件条的用户在 设置→外观→组件条 里打开。
-    static let compactWidgetBar = Key<Bool>("compactWidgetBar", default: false)
+    static let compactWidgetBar = Key<Bool>("compactWidgetBar", default: true)
     /// 组件条排版：各组件的显示开关（时钟与音乐跟随系统状态，其余按此开关）
     static let widgetBarShowClock = Key<Bool>("widgetBarShowClock", default: true)
     static let widgetBarShowMusic = Key<Bool>("widgetBarShowMusic", default: true)
@@ -195,14 +188,11 @@ extension Defaults.Keys {
     // MARK: Appearance
     static let showEmojis = Key<Bool>("showEmojis", default: false)
     //static let alwaysShowTabs = Key<Bool>("alwaysShowTabs", default: true)
-    static let showMirror = Key<Bool>("showMirror", default: false)
-    static let mirrorShape = Key<MirrorShapeEnum>("mirrorShape", default: MirrorShapeEnum.rectangle)
     static let settingsIconInNotch = Key<Bool>("settingsIconInNotch", default: true)
     static let lightingEffect = Key<Bool>("lightingEffect", default: true)
     static let enableShadow = Key<Bool>("enableShadow", default: true)
     static let cornerRadiusScaling = Key<Bool>("cornerRadiusScaling", default: true)
 
-    static let showNotHumanFace = Key<Bool>("showNotHumanFace", default: false)
     static let tileShowLabels = Key<Bool>("tileShowLabels", default: false)
     static let showCalendar = Key<Bool>("showCalendar", default: false)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
@@ -212,8 +202,6 @@ extension Defaults.Keys {
     )
     static let playerColorTinting = Key<Bool>("playerColorTinting", default: true)
     static let useMusicVisualizer = Key<Bool>("useMusicVisualizer", default: true)
-    static let customVisualizers = Key<[CustomVisualizer]>("customVisualizers", default: [])
-    static let selectedVisualizer = Key<CustomVisualizer?>("selectedVisualizer", default: nil)
     
     // MARK: Gestures
     static let enableGestures = Key<Bool>("enableGestures", default: true)
@@ -274,7 +262,7 @@ extension Defaults.Keys {
     )
 
     // MARK: Weather
-    static let enableWeather = Key<Bool>("enableWeather", default: false)
+    static let enableWeather = Key<Bool>("enableWeather", default: true)
     /// 手动选择的城市名（为空表示使用定位）
     static let weatherCity = Key<String>("weatherCity", default: "")
     static let weatherUseQWeather = Key<Bool>("weatherUseQWeather", default: false)
@@ -287,7 +275,18 @@ extension Defaults.Keys {
     )
 
     // MARK: 设备卡片
-    static let enableDeviceCard = Key<Bool>("enableDeviceCard", default: false)
+    static let enableDeviceCard = Key<Bool>("enableDeviceCard", default: true)
+
+    /// 看板卡片显示顺序（拖拽调整，空 = 默认顺序）
+    static let dashboardCardOrder = Key<[String]>("dashboardCardOrder", default: [])
+    /// 看板卡片宽度格数（1~4 格，缺省 2 格）
+    static let dashboardCardSpans = Key<[String: Int]>("dashboardCardSpans", default: [:])
+    /// 设备卡显示的指标（最多 4 个，按序显示）
+    static let deviceCardMetrics = Key<[String]>("deviceCardMetrics", default: ["cpu", "memory", "gpu", "disk"])
+    /// 收起条时钟旁的小图标序列（表情/小猫/小狗/小兔/熊猫，可多选）
+    /// 收起条空闲占位的样式（音乐 logo 的空闲替身）
+    /// 看板行高（90~130，滑条边界即高度上限）
+    static let dashboardRowHeight = Key<Double>("dashboardRowHeight", default: 110)
 
     // MARK: 岛行为
     /// 前台应用全屏时自动隐藏小岛
@@ -296,7 +295,7 @@ extension Defaults.Keys {
     static let islandNotifications = Key<Bool>("islandNotifications", default: true)
 
     // MARK: Pomodoro
-    static let enablePomodoro = Key<Bool>("enablePomodoro", default: false)
+    static let enablePomodoro = Key<Bool>("enablePomodoro", default: true)
     static let pomodoroWorkMinutes = Key<Int>("pomodoroWorkMinutes", default: 25)
     static let pomodoroShortBreakMinutes = Key<Int>("pomodoroShortBreakMinutes", default: 5)
     static let pomodoroLongBreakMinutes = Key<Int>("pomodoroLongBreakMinutes", default: 15)

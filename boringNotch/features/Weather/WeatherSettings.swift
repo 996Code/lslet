@@ -22,22 +22,22 @@ struct WeatherSettings: View {
     @State private var showEndpointEditor = false
 
     var body: some View {
-        Group {
+        Form {
             Section {
                 Defaults.Toggle(key: .enableWeather) {
-                    Text("Show weather in the notch")
+                    Text("在刘海中显示天气")
                 }
             } header: {
-                Text("Weather")
+                Text("天气")
             } footer: {
-                Text("Uses Open-Meteo by default, which is free and needs no API key. Add a QWeather key for more accurate data in China.")
+                Text("默认使用 Open-Meteo（免费、无需 API Key）。国内可填和风天气 Key 获得更精准数据。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Picker("City", selection: $weatherCity) {
-                    Text("Current location").tag("")
+                Picker("城市", selection: $weatherCity) {
+                    Text("自动定位").tag("")
                     ForEach(WeatherCityCatalog.cities) { city in
                         Text(city.name).tag(city.name)
                     }
@@ -47,19 +47,19 @@ struct WeatherSettings: View {
                 }
 
                 Defaults.Toggle(key: .weatherUseQWeather) {
-                    Text("Use QWeather")
+                    Text("使用和风天气")
                 }
 
                 if useQWeather {
-                    SecureField("QWeather API key", text: $qWeatherKey)
+                    SecureField("和风天气 API Key", text: $qWeatherKey)
                         .textFieldStyle(.roundedBorder)
                 }
             } header: {
-                Text("Location")
+                Text("位置")
             }
 
             Section {
-                Picker("Forecast days", selection: $forecastDays) {
+                Picker("预报天数", selection: $forecastDays) {
                     Text("1").tag(1)
                     Text("3").tag(3)
                     Text("5").tag(5)
@@ -67,21 +67,21 @@ struct WeatherSettings: View {
                 }
 
                 // 存储单位是秒（WeatherManager 直接按秒比较缓存年龄）
-                Picker("Refresh interval", selection: $refreshInterval) {
-                    Text("15 minutes").tag(900.0)
-                    Text("30 minutes").tag(1800.0)
-                    Text("1 hour").tag(3600.0)
-                    Text("3 hours").tag(10800.0)
+                Picker("刷新间隔", selection: $refreshInterval) {
+                    Text("15 分钟").tag(900.0)
+                    Text("30 分钟").tag(1800.0)
+                    Text("1 小时").tag(3600.0)
+                    Text("3 小时").tag(10800.0)
                 }
 
-                Button("Refresh now") {
+                Button("立即刷新") {
                     Task { await weatherManager.refresh(force: true) }
                 }
                 .disabled(!enableWeather)
             } header: {
-                Text("Refresh")
+                Text("刷新")
             } footer: {
-                Text("The forecast is cached locally; the app only contacts the weather service when the cache expires.")
+                Text("预报数据本地缓存，仅在缓存过期后请求天气服务。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -96,9 +96,9 @@ struct WeatherSettings: View {
                 }
                 .buttonStyle(.borderless)
             } header: {
-                Text("Advanced")
+                Text("高级")
             } footer: {
-                Text("Point this at a mirror if the default endpoint is unreachable.")
+                Text("默认接口无法访问时，可在此填入镜像地址。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -117,12 +117,13 @@ struct WeatherSettings: View {
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Status")
+                Text("状态")
             }
         }
         .onAppear {
             weatherManager.cityName = weatherCity
         }
+        .formStyle(.grouped)
         .onChange(of: enableWeather) { _, _ in
             // 模块开关影响展开尺寸（卡片面板 ↔ 经典主页），同步窗口
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)

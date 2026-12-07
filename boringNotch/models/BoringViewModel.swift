@@ -7,6 +7,7 @@
 
 import Combine
 import Defaults
+import os
 import SwiftUI
 
 class BoringViewModel: NSObject, ObservableObject {
@@ -36,10 +37,6 @@ class BoringViewModel: NSObject, ObservableObject {
 
     @Published var notchSize: CGSize = getClosedNotchSize()
     @Published var closedNotchSize: CGSize = getClosedNotchSize()
-    
-    let webcamManager = WebcamManager.shared
-    @Published var isCameraExpanded: Bool = false
-    @Published var isRequestingAuthorization: Bool = false
     
     deinit {
         destroy()
@@ -127,54 +124,6 @@ class BoringViewModel: NSObject, ObservableObject {
 
         return max(0, menuBarHeight - currentHeight)
     }
-
-    func toggleCameraPreview() {
-        if isRequestingAuthorization {
-            return
-        }
-
-        switch webcamManager.authorizationStatus {
-        case .authorized:
-            if webcamManager.isSessionRunning {
-                webcamManager.stopSession()
-                isCameraExpanded = false
-            } else if webcamManager.cameraAvailable {
-                webcamManager.startSession()
-                isCameraExpanded = true
-            }
-
-        case .denied, .restricted:
-            DispatchQueue.main.async {
-                NSApp.setActivationPolicy(.regular)
-                NSApp.activate(ignoringOtherApps: true)
-
-                let alert = NSAlert()
-                alert.messageText = "Camera Access Required"
-                alert.informativeText = "Please allow camera access in System Settings."
-                alert.addButton(withTitle: "Open Settings")
-                alert.addButton(withTitle: "Cancel")
-
-                if alert.runModal() == .alertFirstButtonReturn {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-
-                NSApp.setActivationPolicy(.accessory)
-                NSApp.deactivate()
-            }
-
-        case .notDetermined:
-            isRequestingAuthorization = true
-            webcamManager.checkAndRequestVideoAuthorization()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                self.isRequestingAuthorization = false
-            }
-
-        default:
-            break
-        }
-    }
     
     func isMouseHovering(position: NSPoint = NSEvent.mouseLocation) -> Bool {
         let screenFrame = getScreenFrame(screenUUID)
@@ -191,11 +140,16 @@ class BoringViewModel: NSObject, ObservableObject {
 
     func open() {
         // 前台应用全屏时小岛自动隐藏（对标 Nook X）
+        Logger(subsystem: "com.islet.app", category: "debug").notice("open() gate: hideInFullscreen=\(Defaults[.hideInFullscreen]) fsActive=\(FullscreenMonitor.shared.isFullscreenAppActive)")
         if Defaults[.hideInFullscreen], FullscreenMonitor.shared.isFullscreenAppActive {
             return
         }
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
         self.notchSize = expandedSize()
+        // 启动台标签只需要 Dock 横条高度
+        if BoringViewCoordinator.shared.currentView == .launcher {
+            self.notchSize.height = launcherExpandedHeight
+        }
         self.notchState = .open
 
         // Force music information update when notch is opened

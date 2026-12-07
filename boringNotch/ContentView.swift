@@ -16,7 +16,6 @@ import SwiftUIIntrospect
 @MainActor
 struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
-    @ObservedObject var webcamManager = WebcamManager.shared
 
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
@@ -38,7 +37,6 @@ struct ContentView: View {
 
     @Default(.useMusicVisualizer) var useMusicVisualizer
 
-    @Default(.showNotHumanFace) var showNotHumanFace
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.showCalendar) private var showCalendar
@@ -85,11 +83,6 @@ struct ContentView: View {
             && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
         {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
-        } else if !coordinator.expandingView.show && vm.notchState == .closed
-            && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
-            && !vm.hideOnClosed
-        {
-            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         }
 
         return chinWidth
@@ -114,7 +107,7 @@ struct ContentView: View {
                         ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
                         : cornerRadiusInsets.closed.bottom
                     )
-                    .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
+                    .padding([.horizontal, .bottom], vm.notchState == .open ? 8 : 0)
                     .background(.black)
                     .clipShape(currentNotchShape)
                     .overlay(alignment: .top) {
@@ -193,6 +186,17 @@ struct ContentView: View {
                             vm.close()
                         }
                     }
+                    .onChange(of: coordinator.currentView) { _, newView in
+                        // 启动台只需要 Dock 横条高度，切换标签时岛身同步收窄/恢复
+                        guard vm.notchState == .open else { return }
+                        let targetHeight = newView == .launcher
+                            ? launcherExpandedHeight
+                            : expandedSize().height
+                        if abs(vm.notchSize.height - targetHeight) > 1 {
+                            vm.notchSize.height = targetHeight
+                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
+                    }
                     .onChange(of: vm.notchState) { _, newState in
                         if newState == .closed && isHovering {
                             withAnimation {
@@ -222,11 +226,6 @@ struct ContentView: View {
                             }
                         }
                         .keyboardShortcut(KeyEquivalent(","), modifiers: .command)
-                        //                    Button("Edit") { // Doesnt work....
-                        //                        let dn = DynamicNotch(content: EditPanelView())
-                        //                        dn.toggle()
-                        //                    }
-                        //                    .keyboardShortcut("E", modifiers: .command)
                     }
                 if vm.chinHeight > 0 {
                     Rectangle()
@@ -248,10 +247,36 @@ struct ContentView: View {
             if Defaults[.compactWidgetBar], vm.notchState == .closed,
                !vm.hideOnClosed, widgetBarHasContent {
                 CompactWidgetBarView(
-                    height: max(34, vm.effectiveClosedNotchHeight + 4),
+                    height: vm.effectiveClosedNotchHeight,
                     notchWidth: vm.closedNotchSize.width
                 )
                 .frame(width: fullContentSize.width)
+                .allowsHitTesting(false)
+            }
+        }
+        // 岛上通知横幅：刘海正下方的紧凑居中胶囊（番茄钟/健康提醒触发）
+        .overlay(alignment: .top) {
+            if coordinator.expandingView.show,
+               (coordinator.expandingView.type == .pomodoro || coordinator.expandingView.type == .health),
+               vm.notchState == .closed, Defaults[.islandNotifications] {
+                HStack(spacing: 10) {
+                    Image(systemName: coordinator.expandingView.icon)
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(.white)
+                    Text(coordinator.expandingView.message)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                .padding(.horizontal, 16)
+                .frame(height: max(40, vm.effectiveClosedNotchHeight + 10))
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(Color.black.opacity(0.95))
+                )
+                .offset(y: vm.effectiveClosedNotchHeight + 8)
+                .frame(width: fullContentSize.width, alignment: .top)
                 .allowsHitTesting(false)
             }
         }
@@ -308,33 +333,7 @@ struct ContentView: View {
                     .padding(.top, 40)
                     Spacer()
                 } else {
-                    if (coordinator.expandingView.type == .pomodoro || coordinator.expandingView.type == .health)
-                        && coordinator.expandingView.show
-                        && vm.notchState == .closed && Defaults[.islandNotifications]
-                    {
-                        // 岛上通知展开态（对标 Nook X）：文字在左、图标在右
-                        HStack(spacing: 0) {
-                            HStack {
-                                Text(coordinator.expandingView.message)
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(.white)
-                                    .lineLimit(2)
-                                    .multilineTextAlignment(.leading)
-                                    .padding(.horizontal, 4)
-                            }
-
-                            Rectangle()
-                                .fill(.black)
-                                .frame(width: vm.closedNotchSize.width + 10)
-
-                            HStack {
-                                Image(systemName: coordinator.expandingView.icon)
-                                    .font(.system(size: 18, weight: .medium))
-                                    .foregroundStyle(.white)
-                            }
-                            .frame(width: 56, alignment: .center)
-                        }
-                    } else if coordinator.expandingView.type == .battery && coordinator.expandingView.show
+                    if coordinator.expandingView.type == .battery && coordinator.expandingView.show
                         && vm.notchState == .closed && Defaults[.showPowerStatusNotifications]
                     {
                         HStack(spacing: 0) {
@@ -367,8 +366,7 @@ struct ContentView: View {
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
-                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
-                          BoringFaceAnimation()
+
                        } else if vm.notchState == .open {
                            BoringHeader()
                                .frame(height: max(24, vm.effectiveClosedNotchHeight))
@@ -482,27 +480,6 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    func BoringFaceAnimation() -> some View {
-        HStack {
-            HStack {
-                Rectangle()
-                    .fill(.clear)
-                    .frame(
-                        width: max(0, vm.effectiveClosedNotchHeight - 12),
-                        height: max(0, vm.effectiveClosedNotchHeight - 12)
-                    )
-                Rectangle()
-                    .fill(.black)
-                    .frame(width: vm.closedNotchSize.width - 20)
-                MinimalFaceFeatures()
-            }
-        }.frame(
-            height: vm.effectiveClosedNotchHeight,
-            alignment: .center
-        )
-    }
-
-    @ViewBuilder
     func MusicLiveActivity() -> some View {
         HStack {
             Image(nsImage: musicManager.albumArt)
@@ -579,10 +556,8 @@ struct ContentView: View {
                             AudioSpectrumView(isPlaying: $musicManager.isPlaying)
                                 .frame(width: 16, height: 12)
                         }
-                } else {
-                    LottieAnimationContainer()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+
             }
             .frame(
                 width: max(

@@ -4,9 +4,11 @@
 //
 //  展开态卡片看板：按 dashboardLayout() 的自适应结果渲染——
 //  贪心分行，行内按每卡 [min, ideal, max] 弹性解宽，行高固定 110pt，面板贴内容。
+//  卡片顺序在 设置 → 效率面板 → 卡片顺序 里调整。
 //
 
 import SwiftUI
+import AppKit
 import Defaults
 
 /// 效率面板：卡片看板布局。
@@ -24,10 +26,10 @@ struct DashboardView: View {
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(Array(layout.rows[rowIndex].enumerated()), id: \.offset) { _, card in
                         cardView(for: card.0)
-                            .frame(width: card.1)
+                            .frame(width: card.1, height: dashboardRowHeight - 12)
                     }
                 }
-                .frame(height: dashboardRowHeight, alignment: .top)
+                .frame(height: dashboardRowHeight, alignment: .center)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
         }
@@ -51,9 +53,8 @@ struct DashboardView: View {
             DevicePanelView()
                 .dashboardCardStyle()
         case "calendar":
-            CalendarView()
+            DashboardCalendarCardView()
                 .dashboardCardStyle()
-                .frame(height: dashboardRowHeight - 10)
         default:
             EmptyView()
         }
@@ -64,5 +65,82 @@ struct DashboardView: View {
         Defaults[.cardStyle] == .gradient
             ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.35)
             : nil
+    }
+}
+
+/// 看板紧凑日历卡：今天的日期 + 当天待办/日程列表（放不下时可滚动）。
+struct DashboardCalendarCardView: View {
+    @ObservedObject private var calendarManager = CalendarManager.shared
+
+    private var calendar: Calendar { Calendar.current }
+
+    private var todayTitle: String {
+        let week = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][calendar.component(.weekday, from: Date()) - 1]
+        let month = calendar.component(.month, from: Date())
+        let day = calendar.component(.day, from: Date())
+        return "\(month)月\(day)日 \(week)"
+    }
+
+    /// 今天的日程/待办（全天优先，其余按开始时间）。
+    private var todayEvents: [EventModel] {
+        let today = calendar.startOfDay(for: Date())
+        return calendarManager.events
+            .filter { calendar.isDate($0.start, inSameDayAs: today) }
+            .sorted {
+                if $0.isAllDay != $1.isAllDay { return $0.isAllDay }
+                return $0.start < $1.start
+            }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(todayTitle)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+
+            if todayEvents.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("今天没有日程")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.gray)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(todayEvents) { event in
+                            HStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 1.5)
+                                    .fill(Color.accentColor)
+                                    .frame(width: 2.5, height: 12)
+                                Text(event.isAllDay
+                                     ? String(localized: "All day")
+                                     : event.start.formatted(.dateTime.hour().minute()))
+                                    .font(.system(size: 9).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.6))
+                                    .frame(width: 36, alignment: .leading)
+                                Text(event.title)
+                                    .font(.system(size: 10, weight: .medium))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                            }
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                // 点击跳转日历/提醒事项 App 对应条目
+                                if let url = event.url {
+                                    NSWorkspace.shared.open(url)
+                                }
+                            }
+                            .help("点击在日历 App 中查看")
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: .infinity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }

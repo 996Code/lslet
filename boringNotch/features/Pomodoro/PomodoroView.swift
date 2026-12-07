@@ -37,6 +37,82 @@ struct PomodoroPanelView: View {
     @ObservedObject var pomodoroManager: PomodoroManager = .shared
 
     var body: some View {
+        // 按分配宽度自适应：窄卡（1 格）精简为一行计时 + 开始按钮
+        GeometryReader { geo in
+            if geo.size.width < 190 {
+                compactPanel
+            } else {
+                fullPanel
+            }
+        }
+    }
+
+    /// 窄卡（1 格）：两行布局——上行计时与阶段，下行启动类型按钮
+    private var compactPanel: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: pomodoroManager.phase.symbolName)
+                    .font(.system(size: 15, weight: .light))
+                    .foregroundStyle(accentColor)
+
+                Text(pomodoroManager.remaining.formattedTimer)
+                    .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+
+                Spacer(minLength: 0)
+
+                Text("今天")
+                    .font(.system(size: 8))
+                    .foregroundStyle(.gray)
+                Text("\(pomodoroManager.completedToday)")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+
+            HStack(spacing: 10) {
+                if pomodoroManager.isRunning {
+                    compactCircleButton("pause.fill", tint: Color.white.opacity(0.12)) {
+                        pomodoroManager.pause()
+                    }
+                    compactCircleButton("forward.fill", tint: Color.white.opacity(0.12)) {
+                        pomodoroManager.skip()
+                    }
+                    compactCircleButton("stop.fill", tint: Color.white.opacity(0.12)) {
+                        pomodoroManager.stop()
+                    }
+                } else {
+                    compactCircleButton("play.fill", tint: Color.accentColor.opacity(0.85)) {
+                        pomodoroManager.startWorking()
+                    }
+                    compactCircleButton("cup.and.saucer.fill", tint: Color.green.opacity(0.75)) {
+                        pomodoroManager.startShortBreak()
+                    }
+                    compactCircleButton("bed.double.fill", tint: Color.blue.opacity(0.7)) {
+                        pomodoroManager.startLongBreak()
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    /// 紧凑圆形按钮。
+    private func compactCircleButton(_ icon: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 11))
+                .foregroundStyle(.white)
+                .frame(width: 24, height: 24)
+                .background(tint, in: Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 宽卡：完整面板（图标 + 倒计时 + 今日统计 + 全部按钮）
+    private var fullPanel: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 9) {
                 Image(systemName: pomodoroManager.phase.symbolName)
@@ -77,8 +153,15 @@ struct PomodoroPanelView: View {
                         pomodoroManager.stop()
                     }
                 } else {
-                    Button("Start") {
+                    // 开始类型可选：专注 / 短休息 / 长休息
+                    Button("专注") {
                         pomodoroManager.startWorking()
+                    }
+                    Button("短休息") {
+                        pomodoroManager.startShortBreak()
+                    }
+                    Button("长休息") {
+                        pomodoroManager.startLongBreak()
                     }
                     Button("Reset") {
                         pomodoroManager.stop()

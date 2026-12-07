@@ -15,30 +15,31 @@ struct HealthReminderSettings: View {
     @Default(.stretchReminderInterval) private var stretchInterval
 
     var body: some View {
-        Group {
+        Form {
             Section {
                 Defaults.Toggle(key: .enableWaterReminder) {
-                    Text("Water reminder")
+                    Text("喝水提醒")
                 }
-                Stepper("Every \(waterInterval) minutes", value: $waterInterval, in: 5...180, step: 5)
+                Stepper("每 \(waterInterval) 分钟", value: $waterInterval, in: 5...180, step: 5)
                     .disabled(!waterEnabled)
             } header: {
-                Text("Drink water")
+                Text("喝水")
             }
 
             Section {
                 Defaults.Toggle(key: .enableStretchReminder) {
-                    Text("Stretch reminder")
+                    Text("久坐提醒")
                 }
-                Stepper("Every \(stretchInterval) minutes", value: $stretchInterval, in: 10...180, step: 5)
+                Stepper("每 \(stretchInterval) 分钟", value: $stretchInterval, in: 10...180, step: 5)
                     .disabled(!stretchEnabled)
             } header: {
-                Text("Stand up")
+                Text("站起来活动")
             } footer: {
-                Text("Reminds you to move around after sitting for a while.")
+                Text("久坐后提醒你起来活动一下。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
+        .formStyle(.grouped)
     }
 }

@@ -32,7 +32,29 @@ struct MusicCardView: View {
     }
 
     var body: some View {
-        // 横排迷你播放器：封面左、信息/歌词/进度/控制右，总高 ~96pt（行高 120 内）
+        // 按分配宽度自适应：极窄（1 格）只留封面 logo + 播放键，宽卡才展开全部
+        GeometryReader { geo in
+            if geo.size.width < 190 {
+                // 极窄：logo + 进度条 + 播放键，一行放下
+                VStack(spacing: 8) {
+                    HStack(spacing: 10) {
+                        albumArt
+                        Spacer(minLength: 0)
+                    }
+                    HStack(spacing: 8) {
+                        progressSlider
+                        slotView(for: .playPause)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            } else {
+                fullCard
+            }
+        }
+    }
+
+    /// 完整横排迷你播放器：封面左、信息/歌词/进度/控制右
+    private var fullCard: some View {
         HStack(spacing: 8) {
             albumArt
 

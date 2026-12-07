@@ -11,6 +11,48 @@ import Foundation
 import IOKit
 import Metal
 
+// MARK: - 指标定义
+
+/// 设备卡可选指标（勾选显示，最多 4 个）。
+enum DeviceMetric: String, CaseIterable, Identifiable {
+    case cpu = "cpu"
+    case memory = "memory"
+    case gpu = "gpu"
+    case disk = "disk"
+    case network = "network"
+    case battery = "battery"
+    case ip = "ip"
+    case traffic = "traffic"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .cpu: return "CPU"
+        case .memory: return String(localized: "Memory")
+        case .gpu: return "GPU"
+        case .disk: return String(localized: "Disk")
+        case .network: return String(localized: "Network")
+        case .battery: return String(localized: "Battery")
+        case .ip: return String(localized: "Local IP")
+        case .traffic: return String(localized: "Traffic")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .cpu: return "cpu"
+        case .memory: return "memorychip"
+        case .gpu: return "bolt.horizontal"
+        case .disk: return "internaldrive"
+        case .network: return "wifi"
+        case .battery: return "battery.100"
+        case .ip: return "wifi.router"
+        case .traffic: return "arrow.up.arrow.down"
+        }
+    }
+}
+
 // MARK: - 快照
 
 /// 一次采样的设备信息快照。
@@ -26,6 +68,8 @@ struct DeviceSnapshot {
     var gpuName: String = ""
     /// 系统热状态（SMC 温度不可用时的定性指标）
     var thermalState: ProcessInfo.ThermalState = .nominal
+    /// 开机时长（秒）
+    var uptime: TimeInterval = 0
 
     /// 内存使用率 0~1。
     var memoryFraction: Double {
@@ -35,6 +79,16 @@ struct DeviceSnapshot {
     /// 磁盘使用率 0~1。
     var diskFraction: Double {
         diskTotal > 0 ? min(diskUsed / diskTotal, 1) : 0
+    }
+
+    /// 判断两次采样是否有值得刷新的差异（按显示精度比较）。
+    func almostEquals(_ other: DeviceSnapshot) -> Bool {
+        Int(cpuUsage) == Int(other.cpuUsage)
+            && Int(memoryUsed / 104_857_600) == Int(other.memoryUsed / 104_857_600) // 0.1GB 粒度
+            && Int(gpuUsage ?? -1) == Int(other.gpuUsage ?? -1)
+            && Int(diskUsed / 1_073_741_824) == Int(other.diskUsed / 1_073_741_824)
+            && thermalState == other.thermalState
+            && Int(uptime / 3600) == Int(other.uptime / 3600) // 开机时长按小时粒度
     }
 }
 
@@ -105,7 +159,10 @@ final class DeviceManager: ObservableObject {
         sampleTemperatures(into: &next)
         sampleDisk(into: &next)
         next.thermalState = ProcessInfo.processInfo.thermalState
-        snapshot = next
+        // 数值无实质变化时不发布，避免每 2 秒无谓的全局重绘
+        if !next.almostEquals(snapshot) {
+            snapshot = next
+        }
     }
 
     /// CPU 总占用：PROCESSOR_CPU_LOAD_INFO 相邻两轮差值。

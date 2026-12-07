@@ -8,6 +8,7 @@
 
 import AppKit
 import Defaults
+import os
 import Foundation
 
 @MainActor
@@ -73,8 +74,10 @@ final class FullscreenMonitor: ObservableObject {
     /// 检测并更新状态（收起动作由持有 vm 的视图层响应）。
     func check() {
         let detected = Self.detectFullscreen()
-        guard detected != isFullscreenAppActive else { return }
-        isFullscreenAppActive = detected
+        if detected != isFullscreenAppActive {
+            Logger(subsystem: "com.islet.app", category: "debug").notice("fullscreen state -> \(detected)")
+            isFullscreenAppActive = detected
+        }
     }
 
     /// 屏幕上是否有铺满屏幕的其他进程零层窗口（= 全屏应用）。

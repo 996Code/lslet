@@ -26,10 +26,10 @@ final class PomodoroManager: ObservableObject {
 
         var displayName: String {
             switch self {
-            case .idle: return "Idle"
-            case .working: return "Focus"
-            case .shortBreak: return "Short break"
-            case .longBreak: return "Long break"
+            case .idle: return "空闲"
+            case .working: return "专注中"
+            case .shortBreak: return "短休息"
+            case .longBreak: return "长休息"
             }
         }
 
@@ -52,6 +52,8 @@ final class PomodoroManager: ObservableObject {
     @Published private(set) var completedToday: Int = 0
     /// 连续完成的工作番茄数（用于决定何时进入长休息）
     @Published private(set) var streak: Int = 0
+    /// 阶段结束后等待用户处理（未自动开始下一阶段）——收起条右端显示提醒角标
+    @Published private(set) var awaitingAttention: Bool = false
 
     /// 记录上一个阶段，用于暂停后继续。
     private var lastPhase: Phase = .working
@@ -104,6 +106,16 @@ final class PomodoroManager: ObservableObject {
         transition(to: .working, minutes: workDuration)
     }
 
+    /// 开始短休息。
+    func startShortBreak() {
+        transition(to: .shortBreak, minutes: shortBreakMinutes)
+    }
+
+    /// 开始长休息。
+    func startLongBreak() {
+        transition(to: .longBreak, minutes: longBreakMinutes)
+    }
+
     /// 暂停（保留剩余时间）。
     func pause() {
         guard isRunning else { return }
@@ -139,6 +151,7 @@ final class PomodoroManager: ObservableObject {
     private func transition(to newPhase: Phase, seconds: TimeInterval) {
         phase = newPhase
         lastPhase = newPhase
+        awaitingAttention = false
         remaining = max(1, seconds)
         phaseEndDate = Date().addingTimeInterval(remaining)
         startTicker()
@@ -162,6 +175,7 @@ final class PomodoroManager: ObservableObject {
                 phaseEndDate = nil
                 remaining = 0
                 stopTicker()
+                awaitingAttention = true
             }
         case .shortBreak, .longBreak:
             if autoStartBreaks {
@@ -232,6 +246,7 @@ final class PomodoroManager: ObservableObject {
                 phaseEndDate = nil
                 remaining = 0
                 stopTicker()
+                awaitingAttention = true
             }
         } else {
             if autoStartBreaks {
@@ -241,6 +256,7 @@ final class PomodoroManager: ObservableObject {
                 phaseEndDate = nil
                 remaining = 0
                 stopTicker()
+                awaitingAttention = true
             }
         }
 
