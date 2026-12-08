@@ -420,8 +420,11 @@ class MusicManager: ObservableObject {
             debounceIdleTask = Task { [weak self] in
                 guard let self = self else { return }
                 try? await Task.sleep(for: .seconds(Defaults[.waitInterval]))
-                withAnimation {
-                    self.isPlayerIdle = !self.isPlaying
+                // Task 不继承 actor——必须显式回主线程再写 @Published
+                await MainActor.run {
+                    withAnimation {
+                        self.isPlayerIdle = !self.isPlaying
+                    }
                 }
             }
         }

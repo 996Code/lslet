@@ -659,7 +659,7 @@ struct ContentView: View {
         }
 
         withAnimation(animationSpring) {
-            gestureProgress = (translation / Defaults[.gestureSensitivity]) * 20
+            gestureProgress = (translation / max(Defaults[.gestureSensitivity], 1)) * 20
         }
 
         if translation > Defaults[.gestureSensitivity] {
@@ -677,7 +677,7 @@ struct ContentView: View {
         guard vm.notchState == .open && !vm.isHoveringCalendar else { return }
 
         withAnimation(animationSpring) {
-            gestureProgress = (translation / Defaults[.gestureSensitivity]) * -20
+            gestureProgress = (translation / max(Defaults[.gestureSensitivity], 1)) * -20
         }
 
         if phase == .ended {

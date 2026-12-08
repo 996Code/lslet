@@ -8,7 +8,7 @@
 import SwiftUI
 import Defaults
 
-let bundleIdentifier = Bundle.main.bundleIdentifier!
+let bundleIdentifier = Bundle.main.bundleIdentifier ?? "com.islet.app"
 let spacing: CGFloat = 16
 
 enum CalendarSelectionState: Codable, Defaults.Serializable {

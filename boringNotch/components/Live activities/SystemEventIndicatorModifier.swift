@@ -151,8 +151,9 @@ struct DraggableProgressBar: View {
     
     private func updateValue(gesture: DragGesture.Value, in geometry: GeometryProxy) {
         let dragPosition = gesture.location.x
-        let newValue = dragPosition / geometry.size.width
-        
+        // 过渡瞬间 width 可能为 0：除零产生 NaN，max/min 无法清洗
+        let newValue = dragPosition / max(geometry.size.width, 1)
+
         value = max(0, min(newValue, 1))
         onChange?(value)
     }

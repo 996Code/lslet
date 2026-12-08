@@ -66,6 +66,11 @@ class AudioSpectrum: NSView {
         animationTimer = nil
         resetBars()
     }
+
+    deinit {
+        // 播放中销毁视图时 timer 挂在主 runloop 上不会随对象释放
+        animationTimer?.invalidate()
+    }
     
     private func updateBars() {
         for (i, barLayer) in barLayers.enumerated() {

@@ -256,7 +256,8 @@ struct MusicCardView: View {
     }
 
     private func formatTime(_ time: TimeInterval) -> String {
-        let total = Int(time.rounded())
+        // 外部媒体状态可能注入 NaN，Int(NaN) 直接 trap
+        let total = Int(time.isFinite ? time.rounded() : 0)
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 }

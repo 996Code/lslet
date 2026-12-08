@@ -22,10 +22,12 @@ final class HealthReminderManager: ObservableObject {
     private var scheduledIdentifiers: [String] = []
     /// 岛上通知展开态的触发定时器（与系统通知同节奏）
     private var bannerTimers: [Timer] = []
+    /// 键观察必须持有 token，否则返回值释放时观察立即注销（handler 一次都不会触发）
+    private var settingsObservation: (any Defaults.Observation)?
 
     private init() {
         // 设置页通过 @Default 直接写键（绕过 didSet），这里监听键变化统一重排
-        Defaults.observe(
+        settingsObservation = Defaults.observe(
             keys: .enableWaterReminder, .waterReminderInterval,
             .enableStretchReminder, .stretchReminderInterval,
             .islandNotifications,

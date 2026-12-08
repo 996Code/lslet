@@ -123,6 +123,7 @@ final class PomodoroManager: ObservableObject {
         phaseEndDate = nil
         phase = .idle
         stopTicker()
+        cancelScheduledNotifications()
     }
 
     /// 继续未完成的阶段。
@@ -137,6 +138,7 @@ final class PomodoroManager: ObservableObject {
         phase = .idle
         phaseEndDate = nil
         remaining = 0
+        cancelScheduledNotifications()
     }
 
     /// 跳过当前阶段：专注未完成——不计入今日完成、不推进长休息节奏。
@@ -300,13 +302,21 @@ final class PomodoroManager: ObservableObject {
         }
         content.sound = .default
 
+        // 固定 identifier：新排期自动顶替旧排期，暂停/停止时按 id 撤销，
+        // 避免暂停后旧通知照发、反复暂停越积越多
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
         let request = UNNotificationRequest(
-            identifier: "pomodoro-\(phase.rawValue)-\(UUID().uuidString)",
+            identifier: Self.phaseNotificationIdentifier,
             content: content,
             trigger: trigger
         )
         UNUserNotificationCenter.current().add(request)
+    }
+
+    /// 撤销已排期的阶段结束通知（暂停/停止时调用）。
+    private func cancelScheduledNotifications() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: [Self.phaseNotificationIdentifier])
     }
 
     private func playCompletionSound() {
@@ -315,12 +325,19 @@ final class PomodoroManager: ObservableObject {
 
     // MARK: - 统计
 
-    /// 今日所属日期（yyyy-MM-dd）；跨天时清零今日计数。
-    private var todayKey: String {
+    /// 阶段结束通知的固定 identifier（新排期顶替旧排期）。
+    private static let phaseNotificationIdentifier = "pomodoro-phase"
+
+    /// 今日所属日期键（固定公历 + POSIX，防系统非公历日历导致日期键漂移）。
+    private static let dayKeyFormatter: DateFormatter = {
         let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: Date())
-    }
+        return formatter
+    }()
+
+    private var todayKey: String { Self.dayKeyFormatter.string(from: Date()) }
 
     private func loadTodayCount() {
         // 连续番茄数跨天保留（决定长休息节奏，不属于"今日"统计）

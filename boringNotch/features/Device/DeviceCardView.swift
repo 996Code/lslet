@@ -78,7 +78,7 @@ struct DevicePanelView: View {
                 detail: "↓\(networkManager.downloadText) ↑\(networkManager.uploadText)"
             )
         case .battery:
-            let level = Int(batteryModel.levelBattery.rounded())
+            let level = Int(batteryModel.levelBattery.isFinite ? batteryModel.levelBattery.rounded() : 0)
             usageRow(
                 icon: DeviceMetric.battery.icon,
                 label: String(localized: "Battery"),

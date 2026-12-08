@@ -1720,20 +1720,6 @@ struct WidgetBarSettings: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-
-
-
-            Section {
-                Defaults.Toggle(key: .islandNotifications) {
-                    Text("提醒在小岛上展开显示")
-                }
-            } header: {
-                Text("岛上通知")
-            } footer: {
-                Text("空闲时（未播放音乐）在时钟旁显示眨眼表情，播放时替换为专辑封面。番茄钟与健康提醒触发时，也会在小岛上展开提示。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
         .formStyle(.grouped)
         .navigationTitle("组件条")

@@ -319,12 +319,16 @@ final class YouTubeMusicController: MediaControllerProtocol {
     
     private func startPeriodicUpdates() async {
         guard isActive() && webSocketClient == nil else { return }
-        
+
         stopPeriodicUpdates()
-        
-        updateTimer = Timer.scheduledTimer(withTimeInterval: configuration.updateInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                await self?.updatePlaybackInfo()
+
+        // 调用链起于非隔离 Task——直接 scheduledTimer 会挂到全局执行器线程的
+        // runloop（永不运行），轮询兜底失效；必须钉到主线程调度
+        await MainActor.run {
+            updateTimer = Timer.scheduledTimer(withTimeInterval: configuration.updateInterval, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    await self?.updatePlaybackInfo()
+                }
             }
         }
     }
@@ -332,6 +336,16 @@ final class YouTubeMusicController: MediaControllerProtocol {
     private func stopPeriodicUpdates() {
         updateTimer?.invalidate()
         updateTimer = nil
+    }
+
+    deinit {
+        // 控制器被 MusicManager 丢弃时兜底清理（其余控制器均有 deinit）
+        updateTimer?.invalidate()
+        appStateObserver?.cancel()
+        artworkFetchTask?.cancel()
+        if let client = webSocketClient {
+            Task { await client.disconnect() }
+        }
     }
 
     func pollPlaybackState() async {

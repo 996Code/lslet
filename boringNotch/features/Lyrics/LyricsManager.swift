@@ -299,6 +299,8 @@ final class LyricsManager: ObservableObject {
     // MARK: - 清理
 
     func clear() {
+        // 换歌/关歌词时取消在途请求，防止旧歌词在完成后回写覆盖
+        fetchTask?.cancel()
         currentTrackKey = nil
         document = .empty
         source = .none

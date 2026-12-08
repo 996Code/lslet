@@ -289,6 +289,8 @@ NEW_KEYS = {
     "Network": "网速",
     "Hide the island in fullscreen apps": "前台应用全屏时隐藏小岛",
     "Island notifications": "岛上通知",
+    "Break finished. Back to work.": "休息结束，回到工作吧。",
+    "Keep the notch expanded": "保持小岛展开",
     "Pomodoro and health reminders briefly expand on the island.": "番茄钟与健康提醒触发时会在小岛上短暂展开显示。",
     "Local IP": "本机 IP",
     "Traffic": "今日流量",

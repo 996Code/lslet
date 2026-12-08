@@ -81,7 +81,7 @@ class CalendarManager: ObservableObject {
                 await reloadCalendarAndReminderLists()
                 events = await calendarService.events(
                     from: currentWeekStartDate,
-                    to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
+                    to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate.addingTimeInterval(86400),
                     calendars: selectedCalendars.map { $0.id })
             }
         case .restricted, .denied:
@@ -91,7 +91,7 @@ class CalendarManager: ObservableObject {
             await reloadCalendarAndReminderLists()
             events = await calendarService.events(
                 from: currentWeekStartDate,
-                to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
+                to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate.addingTimeInterval(86400),
                 calendars: selectedCalendars.map { $0.id })
         case .writeOnly:
             NSLog("Write only")
@@ -187,7 +187,7 @@ class CalendarManager: ObservableObject {
         let calendarIDs = selectedCalendars.map { $0.id }
         let eventsResult = await calendarService.events(
             from: currentWeekStartDate,
-            to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
+            to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate.addingTimeInterval(86400),
             calendars: calendarIDs
         )
         self.events = eventsResult
@@ -198,7 +198,7 @@ class CalendarManager: ObservableObject {
         // Refresh events after updating
         events = await calendarService.events(
             from: currentWeekStartDate,
-            to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate)!,
+            to: Calendar.current.date(byAdding: .day, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate.addingTimeInterval(86400),
             calendars: selectedCalendars.map { $0.id })
     }
 }

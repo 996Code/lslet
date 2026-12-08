@@ -61,14 +61,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let vm: BoringViewModel = .init()
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     var quickShareService = QuickShareService.shared
-    var timer: Timer?
     var closeNotchTask: Task<Void, Never>?
     private var previousScreens: [NSScreen]?
     private var onboardingWindowController: NSWindowController?
     private var screenLockedObserver: Any?
     private var screenUnlockedObserver: Any?
     private var isScreenLocked: Bool = false
-    private var windowScreenDidChangeObserver: Any?
+    /// 每个刘海窗口一个 didChangeScreen 观察者 token（多屏模式每屏建窗，
+    /// 单槽覆盖会让旧 token 永远无法移除、随屏幕插拔累积）
+    private var windowScreenDidChangeObservers: [ObjectIdentifier: Any] = [:]
+
+    /// 移除某窗口的屏幕变化观察者（关闭窗口的各路径都要调用）。
+    private func removeScreenChangeObserver(for window: NSWindow) {
+        let key = ObjectIdentifier(window)
+        if let token = windowScreenDidChangeObservers.removeValue(forKey: key) {
+            NotificationCenter.default.removeObserver(token)
+        }
+    }
     private var dragDetectors: [String: DragDetector] = [:] // UUID -> DragDetector
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -153,6 +162,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if shouldCleanupMulti {
             windows.values.forEach { window in
                 window.close()
+                removeScreenChangeObserver(for: window)
                 NotchSpaceManager.shared.notchSpace.windows.remove(window)
             }
             windows.removeAll()
@@ -160,10 +170,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         } else if let window = window {
             window.close()
             NotchSpaceManager.shared.notchSpace.windows.remove(window)
-            if let obs = windowScreenDidChangeObserver {
-                NotificationCenter.default.removeObserver(obs)
-                windowScreenDidChangeObserver = nil
-            }
+            removeScreenChangeObserver(for: window)
             self.window = nil
         }
     }
@@ -257,7 +264,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NotchSpaceManager.shared.notchSpace.windows.insert(window)
 
         // Observe when the window's screen changes so we can update drag detectors
-        windowScreenDidChangeObserver = NotificationCenter.default.addObserver(
+        windowScreenDidChangeObservers[ObjectIdentifier(window)] = NotificationCenter.default.addObserver(
             forName: NSWindow.didChangeScreenNotification,
             object: window,
             queue: .main) { [weak self] _ in
@@ -416,7 +423,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         KeyboardShortcuts.onKeyDown(for: .toggleNotchOpen) { [weak self] in
-            Task { [weak self] in
+            // Task 不继承调用方线程——显式钉到主 actor（body 里读 NSEvent/NSScreen）
+            Task { @MainActor [weak self] in
                 guard let self = self else { return }
 
                 let mouseLocation = NSEvent.mouseLocation
@@ -461,9 +469,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         if !Defaults[.showOnAllDisplays] {
+            // headless/VNC 瞬断时 screens 可能为空——强解会启动崩溃
+            guard let screen = NSScreen.main ?? NSScreen.screens.first else {
+                NSLog("Islet: no screen available, skip notch window creation")
+                return
+            }
             let viewModel = self.vm
             let window = createBoringNotchWindow(
-                for: NSScreen.main ?? NSScreen.screens.first!, with: viewModel)
+                for: screen, with: viewModel)
             self.window = window
             adjustWindowPosition(changeAlpha: true)
         } else {
@@ -549,6 +562,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             for uuid in windows.keys where !currentScreenUUIDs.contains(uuid) {
                 if let window = windows[uuid] {
                     window.close()
+                    removeScreenChangeObserver(for: window)
                     NotchSpaceManager.shared.notchSpace.windows.remove(window)
                     windows.removeValue(forKey: uuid)
                     viewModels.removeValue(forKey: uuid)
@@ -627,6 +641,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     onFinish: {
                         window.orderOut(nil)
                         window.close()
+                        // 释放 controller，下次（如权限引导）按新 step 重建，避免复用旧窗口
+                        self.onboardingWindowController = nil
                         // 引导页期间以临时 .regular 模式展示（见下方），结束后恢复常驻菜单栏应用
                         NSApp.setActivationPolicy(.accessory)
                         NSApp.deactivate()
@@ -638,10 +654,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     },
                     onOpenSettings: {
                         window.close()
+                        self.onboardingWindowController = nil
                         SettingsWindowController.shared.showWindow()
                     }
                 ))
             window.isRestorable = false
+            // NSWindowController 强持 window，close() 不得触发释放（过释放风险）
+            window.isReleasedWhenClosed = false
             window.identifier = NSUserInterfaceItemIdentifier("OnboardingWindow")
 
             onboardingWindowController = NSWindowController(window: window)
