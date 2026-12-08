@@ -22,7 +22,9 @@ final class ShelfStateViewModel: ObservableObject {
 
     @Published var isLoading: Bool = false
 
-    var isEmpty: Bool { items.isEmpty }
+    /// 与用户所见一致：全部条目都在未挂载卷上时视为空（默认展开/标签页
+    /// 显隐/空态占位都吃这个语义；数据本身仍在 items 里不受影响）
+    var isEmpty: Bool { displayItems.isEmpty }
 
     /// UI 展示集合：卷未挂载/文件暂不可见的项只从展示层过滤，**数据不动**
     /// （外置盘拔出期间打开一次刘海不应永久删除钉住的文件）。

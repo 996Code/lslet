@@ -248,18 +248,43 @@ struct CalendarView: View {
 
 struct EmptyEventsView: View {
     let selectedDate: Date
-    
+    @ObservedObject private var calendarManager = CalendarManager.shared
+
     var body: some View {
-        VStack {
-            Image(systemName: "calendar.badge.checkmark")
-                .font(.title)
-                .foregroundColor(Color(white: 0.65))
-            Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")
-                .font(.subheadline)
-                .foregroundColor(.white)
-            Text("Enjoy your free time!")
-                .font(.caption)
-                .foregroundColor(Color(white: 0.65))
+        // 权限被拒/未决时不能再伪装成「今天没有日程」——那是误导性最强的静默失败
+        if calendarManager.calendarAuthorizationStatus == .fullAccess {
+            VStack {
+                Image(systemName: "calendar.badge.checkmark")
+                    .font(.title)
+                    .foregroundColor(Color(white: 0.65))
+                Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")
+                    .font(.subheadline)
+                    .foregroundColor(.white)
+                Text("Enjoy your free time!")
+                    .font(.caption)
+                    .foregroundColor(Color(white: 0.65))
+            }
+        } else {
+            VStack(spacing: 6) {
+                Image(systemName: "lock.fill")
+                    .font(.title)
+                    .foregroundColor(Color(white: 0.65))
+                Text("Calendar access off")
+                    .font(.subheadline)
+                    .foregroundColor(.white)
+                Button {
+                    if let url = URL(
+                        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
+                    ) {
+                        NSWorkspace.shared.open(url)
+                    }
+                } label: {
+                    Text("Enable in Settings")
+                        .font(.caption)
+                        .foregroundColor(Color.effectiveAccent)
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 }

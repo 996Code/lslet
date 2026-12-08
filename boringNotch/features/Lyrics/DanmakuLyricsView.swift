@@ -85,6 +85,9 @@ struct DanmakuLyricsView: View {
         if !plain.isEmpty {
             return plain.replacingOccurrences(of: "\n", with: " ")
         }
+        if let error = lyricsManager.lastError {
+            return String(localized: "Couldn't load lyrics: \(error)")
+        }
         return String(localized: "No lyrics found")
     }
 }

@@ -253,7 +253,7 @@ private struct DraggableClickHandler<Content: View>: NSViewRepresentable {
         
         private func startDragSession(with event: NSEvent) {
             // Prepare dragging items
-            let selectedItems = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
+            let selectedItems = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.displayItems)
             let itemsToDrag: [ShelfItem]
 
             if selectedItems.count > 1 && selectedItems.contains(where: { $0.id == item.id }) {

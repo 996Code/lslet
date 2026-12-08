@@ -146,6 +146,12 @@ struct LyricsView: View {
                 Text("Loading lyrics…")
                     .font(.subheadline)
                     .foregroundStyle(.gray.opacity(0.7))
+            } else if let error = lyricsManager.lastError {
+                // 失败与「确实没有歌词」分开：网络/接口错误用户该能感知
+                Text("Couldn't load lyrics: \(error)")
+                    .font(.subheadline)
+                    .foregroundStyle(.gray)
+                    .lineLimit(2)
             } else {
                 Text("No lyrics found")
                     .font(.subheadline)

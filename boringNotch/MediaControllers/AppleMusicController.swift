@@ -199,7 +199,9 @@ class AppleMusicController: MediaControllerProtocol {
                 end try
                 return {playerState, currentTrackName, currentTrackArtist, currentTrackAlbum, trackPosition, trackDuration, shuffleState, repeatValue, currentVolume, artData, favoriteState}
             on error
-                return {false, "Not Playing", "Unknown", "Unknown", 0, 0, false, 0, 50, "", false}
+                -- 空串而非 "Not Playing"：兜底文案会直接成为歌名上屏，
+                -- 空串让 MusicCardView 走未播放空态
+                return {false, "", "", "", 0, 0, false, 0, 50, "", false}
             end try
         end tell
         """

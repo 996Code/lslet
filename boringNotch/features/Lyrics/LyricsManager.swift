@@ -95,6 +95,10 @@ final class LyricsManager: ObservableObject {
 
             self.document = document
             self.source = document.source
+            // 降级链中途的失败原因不留到成功之后（空态会展示 lastError）
+            if !document.isEmpty {
+                self.lastError = nil
+            }
             self.isFetching = false
         }
     }

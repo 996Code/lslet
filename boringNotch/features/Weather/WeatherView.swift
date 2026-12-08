@@ -21,14 +21,17 @@ struct WeatherCompactView: View {
                     .foregroundStyle(.white)
                 Text("\(Int(snapshot.current.temperature.rounded()))°")
                     .font(.system(size: 12, weight: .medium))
+                    .monospacedDigit()
                     .foregroundStyle(.white)
             } else if weatherManager.isLoading {
                 ProgressView()
                     .controlSize(.mini)
             } else {
+                // 失败态灰云图标：不再从收起态静默消失，悬停可见失败原因
                 Image(systemName: "cloud.sun.fill")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.gray)
+                    .help(weatherManager.lastError ?? String(localized: "Weather unavailable"))
             }
         }
     }
@@ -39,14 +42,20 @@ struct WeatherPanelView: View {
     @ObservedObject var weatherManager: WeatherManager = .shared
 
     var body: some View {
-        // 按分配到的实际宽度自适应：窄卡只留温度，宽卡才展开体感与多日预报
-        GeometryReader { geo in
-            content(width: geo.size.width)
+        // 按分配到的实际宽度自适应：窄卡只留温度，宽卡才展开体感与多日预报。
+        // 用 Button 而非 onTapGesture：手势不产生无障碍激活动作，VoiceOver 无法点开
+        Button {
+            Self.openWeatherApp()
+        } label: {
+            GeometryReader { geo in
+                content(width: geo.size.width)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .onTapGesture { Self.openWeatherApp() }
-        .help("点击打开天气 App")
+        .buttonStyle(.plain)
+        .help("Open the weather app")
+        .accessibilityLabel("Open the weather app")
     }
 
     /// 点击卡片跳转系统天气 App。
@@ -91,6 +100,7 @@ struct WeatherPanelView: View {
                     .foregroundStyle(.white)
                 Text("\(Int(snapshot.current.temperature.rounded()))°")
                     .font(.system(size: 17, weight: .semibold))
+                    .monospacedDigit()
                     .foregroundStyle(.white)
                 if let name = snapshot.locationName {
                     Text(name)
@@ -102,7 +112,7 @@ struct WeatherPanelView: View {
             } else if weatherManager.isLoading {
                 ProgressView().controlSize(.small)
             } else {
-                Text("暂无天气数据")
+                Text("Weather unavailable")
                     .font(.system(size: 10))
                     .foregroundStyle(.gray)
                     .lineLimit(1)
@@ -120,9 +130,11 @@ struct WeatherPanelView: View {
             Spacer(minLength: 0)
             Text("\(Int(row.weather.temperatureMin.rounded()))°")
                 .font(.system(size: 9))
+                .monospacedDigit()
                 .foregroundStyle(.gray.opacity(0.75))
             Text("\(Int(row.weather.temperatureMax.rounded()))°")
                 .font(.system(size: 9, weight: .medium))
+                .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.85))
         }
     }
@@ -139,6 +151,7 @@ struct WeatherPanelView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text("\(Int(snapshot.current.temperature.rounded()))°")
                             .font(.system(size: 21, weight: .semibold))
+                            .monospacedDigit()
                             .foregroundStyle(.white)
                         Text(snapshot.current.description)
                             .font(.system(size: compact ? 10 : 11))
@@ -153,8 +166,10 @@ struct WeatherPanelView: View {
                                     .foregroundStyle(.gray)
                             }
                             if let apparent = snapshot.current.apparentTemperature {
-                                Text("体感 \(Int(apparent.rounded()))°")
+                                // 查表 key「Feels like %lld°」→ 体感 xx°
+                                Text("Feels like \(Int(apparent.rounded()))°")
                                     .font(.system(size: 9))
+                                    .monospacedDigit()
                                     .foregroundStyle(.gray.opacity(0.8))
                             }
                         }
@@ -199,10 +214,12 @@ struct WeatherPanelView: View {
                     Spacer(minLength: 0)
                     Text("\(Int(row.weather.temperatureMin.rounded()))°")
                         .font(.system(size: 10))
+                        .monospacedDigit()
                         .foregroundStyle(.gray.opacity(0.7))
                         .frame(width: 26, alignment: .trailing)
                     Text("\(Int(row.weather.temperatureMax.rounded()))°")
                         .font(.system(size: 10, weight: .medium))
+                        .monospacedDigit()
                         .foregroundStyle(.white)
                         .frame(width: 26, alignment: .trailing)
                 }

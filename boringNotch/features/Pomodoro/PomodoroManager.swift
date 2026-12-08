@@ -54,6 +54,8 @@ final class PomodoroManager: ObservableObject {
     @Published private(set) var streak: Int = 0
     /// 阶段结束后等待用户处理（未自动开始下一阶段）——收起条右端显示提醒角标
     @Published private(set) var awaitingAttention: Bool = false
+    /// 通知权限被拒（设置页显示引导；此前被拒后静默失效零反馈）
+    @Published private(set) var notificationDenied = false
 
     /// 记录上一个阶段，用于暂停后继续。
     private var lastPhase: Phase = .working
@@ -282,6 +284,19 @@ final class PomodoroManager: ObservableObject {
         let center = UNUserNotificationCenter.current()
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         notificationAuthorized = granted
+        if !granted {
+            // 权限被拒此前零反馈：后台场景阶段提醒直接失效，用户却以为会收到。
+            // 岛上通知横幅说清后果（渲染端自带 islandNotifications 开关门控）
+            notificationDenied = true
+            BoringViewCoordinator.shared.toggleExpandingView(
+                status: true,
+                type: .pomodoro,
+                message: String(localized: "Notifications are off; you won't get phase alerts while Islet is in the background"),
+                icon: "bell.slash.fill"
+            )
+        } else {
+            notificationDenied = false
+        }
         // 授权成功时当前阶段可能已在计时，补排一次阶段结束通知
         if granted, isRunning, let end = phaseEndDate {
             scheduleNotification(for: phase, after: max(1, end.timeIntervalSinceNow))

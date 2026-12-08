@@ -30,11 +30,13 @@ class MusicManager: ObservableObject {
     private var activeController: (any MediaControllerProtocol)?
 
     // Published properties for UI
-    @Published var songTitle: String = "I'm Handsome"
-    @Published var artistName: String = "Me"
+    // 空态默认值为空字符串（LyricSettings 的 isEmpty 禁用判断依赖它）；
+    // 上游的 "I'm Handsome" 假歌名彩蛋会让空态永远不成立，已删除
+    @Published var songTitle: String = ""
+    @Published var artistName: String = ""
     @Published var albumArt: NSImage = defaultImage
     @Published var isPlaying = false
-    @Published var album: String = "Self Love"
+    @Published var album: String = ""
     @Published var isPlayerIdle: Bool = true
     @Published var animations: BoringAnimations = .init()
     @Published var avgColor: NSColor = .white
@@ -55,6 +57,8 @@ class MusicManager: ObservableObject {
     @Published var localAudioFileURL: URL? = nil
     @Published var canFavoriteTrack: Bool = false
     @Published var isFavoriteTrack: Bool = false
+    /// 当前控制器不可用的原因（适配器启动失败/意外退出），音乐卡空闲态展示
+    @Published var activeControllerError: String? = nil
 
     private var artworkData: Data? = nil
 
@@ -127,6 +131,7 @@ class MusicManager: ObservableObject {
         if activeController != nil {
             controllerCancellables.removeAll()
             activeController = nil
+            activeControllerError = nil
         }
 
         let newController: (any MediaControllerProtocol)?
@@ -165,6 +170,18 @@ class MusicManager: ObservableObject {
                     self.updateFromPlaybackState(state)
                 }
                 .store(in: &controllerCancellables)
+
+            // NowPlaying 适配器的错误态（启动失败/退出）透传给音乐卡空闲文案
+            if let nowPlaying = controller as? NowPlayingController {
+                nowPlaying.$adapterError
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] error in
+                        guard let self = self,
+                              self.activeController === controller else { return }
+                        self.activeControllerError = error
+                    }
+                    .store(in: &controllerCancellables)
+            }
         }
 
         return newController

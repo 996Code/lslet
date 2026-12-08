@@ -19,6 +19,9 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     @Published private(set) var playbackState: PlaybackState = .init(
         bundleIdentifier: "com.apple.Music"
     )
+    /// 适配器启动失败/意外退出的用户可见原因（此前仅 assertionFailure，
+    /// Release 构建下音乐功能静默死亡，用户无从排查）
+    @Published private(set) var adapterError: String?
 
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> {
         $playbackState.eraseToAnyPublisher()
@@ -198,6 +201,7 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
             let frameworkPath = Bundle.main.privateFrameworksPath?.appending("/MediaRemoteAdapter.framework")
         else {
             assertionFailure("Could not find mediaremote-adapter.pl script or framework path")
+            adapterError = String(localized: "The media adapter is missing from the app bundle; music status is unavailable. Reinstall Islet.")
             return
         }
         
@@ -221,16 +225,26 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
             }
         } catch {
             assertionFailure("Failed to launch mediaremote-adapter.pl: \(error)")
+            adapterError = String(localized: "Couldn't launch the media adapter; music status is unavailable. Restart Islet.")
         }
     }
 
     // MARK: - Async Stream Processing
     private func processJSONStream() async {
         guard let pipeHandler = self.pipeHandler else { return }
-        
+
         await pipeHandler.readJSONLines(as: NowPlayingUpdate.self) { [weak self] update in
             await self?.handleAdapterUpdate(update)
         }
+
+        // 读循环退出 = 适配器进程退出/管道 EOF。此前状态会冻结在最后值
+        // （isPlaying 卡 true、进度插值一路走到曲尾）——显式置为暂停。
+        // 控制器正常析构触发的 close 也走这里，但那时订阅早已解除，无副作用
+        var stopped = playbackState
+        stopped.isPlaying = false
+        stopped.lastUpdated = Date()
+        playbackState = stopped
+        adapterError = String(localized: "The media adapter exited unexpectedly; music status may be stale. Restart Islet.")
     }
 
     // MARK: - Update Methods
@@ -364,7 +378,9 @@ actor JSONLinesPipeHandler {
     private var buffer = ""
     /// 挂起中的读 continuation：close 时必须释放，否则连整个读循环 Task 一起泄漏
     private var pendingRead: CheckedContinuation<Data, Error>?
-    
+    /// close 只执行一次（deinit 的清理 Task 与外部调用可能并发抵达）
+    private var isClosed = false
+
     init() {
         self.pipe = Pipe()
         self.fileHandle = pipe.fileHandleForReading
@@ -422,12 +438,24 @@ actor JSONLinesPipeHandler {
             fileHandle.readabilityHandler = { handle in
                 let data = handle.availableData
                 handle.readabilityHandler = nil
-                continuation.resume(returning: data)
+                // 不能在系统队列直接 resume：pendingRead 槽位要回 actor 清空，
+                // 否则 handler resume 后到下一轮 readData 之间，close() 会
+                // 对同一 continuation 二次 resume（Swift 运行时必崩）
+                Task { await self.finishRead(data) }
             }
         }
     }
 
+    /// readabilityHandler 回调（系统队列）转回 actor：取走槽位里的
+    /// continuation 再 resume。与 close() 走同一互斥路径，杜绝双 resume
+    private func finishRead(_ data: Data) {
+        pendingRead?.resume(returning: data)
+        pendingRead = nil
+    }
+
     func close() async {
+        guard !isClosed else { return }
+        isClosed = true
         // 先释放挂起的读（readabilityHandler 已置 nil 的话 continuation
         // 永远不会被 resume）
         pendingRead?.resume(throwing: PipeHandlerClosedError())
@@ -435,9 +463,11 @@ actor JSONLinesPipeHandler {
         fileHandle.readabilityHandler = nil
         do {
             try fileHandle.close()
-            try pipe.fileHandleForWriting.close()
         } catch {
             print("Error closing pipe handler: \(error)")
         }
+        // 写端归 setupNowPlayingObserver 所有（process.run() 后即关，EOF 语义）。
+        // 不在此重复 close——父进程侧写端早已关闭，fd 号可能已被其它文件
+        // 复用，再 close 会误关别人的描述符
     }
 }

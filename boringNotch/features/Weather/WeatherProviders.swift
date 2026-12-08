@@ -255,7 +255,11 @@ struct QWeatherProvider {
 
         let daily = decoded.daily?.forecast?.enumerated().compactMap { index, item -> DailyWeather? in
             guard let max = Double(item.tempMax ?? ""),
-                  let min = Double(item.tempMin ?? "") else { return nil }
+                  let min = Double(item.tempMin ?? ""),
+                  // current 的 temp 已守卫，daily 同样可能带出 "NaN"/"inf"，
+                  // 下游 Int(x.rounded()) 遇 NaN 直接 trap
+                  max.isFinite, min.isFinite,
+                  max.magnitude < 300, min.magnitude < 300 else { return nil }
 
             let date = item.date.flatMap { value -> Date? in
                 let formatter = DateFormatter()
@@ -279,7 +283,9 @@ struct QWeatherProvider {
                 weatherCode: QWeatherProvider.code(fromIcon: now.icon),
                 humidity: Int(now.humidity ?? ""),
                 windSpeed: Double(now.windSpeed ?? "").flatMap { $0.isFinite ? $0 : nil },
-                updatedAt: nil
+                // 取数成功时刻即缓存时间戳：留 nil 会让 WeatherManager 的
+                // 刷新间隔守卫直接短路，QWeather 路径每 5 分钟都实打 API
+                updatedAt: Date()
             ),
             daily: daily,
             source: .qWeather,

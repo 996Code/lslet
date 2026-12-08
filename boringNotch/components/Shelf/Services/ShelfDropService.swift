@@ -41,8 +41,22 @@ struct ShelfDropService {
             return nil
         }
         
-        if let text = await provider.extractText() {
+        switch await provider.extractTextResult() {
+        case .text(let text):
             return await ShelfItem(kind: .text(string: text), isTemporary: false)
+        case .tooLarge:
+            // 超限文本此前静默丢弃（用户以为拖丢了，重试依旧无效）——岛上通知告知
+            await MainActor.run {
+                BoringViewCoordinator.shared.toggleExpandingView(
+                    status: true,
+                    type: .shelf,
+                    message: String(localized: "Text exceeds the 1 MB limit and was ignored"),
+                    icon: "exclamationmark.triangle.fill"
+                )
+            }
+            return nil
+        case .notText:
+            break
         }
         
         if let data = await provider.loadData() {

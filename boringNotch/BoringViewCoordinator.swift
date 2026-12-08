@@ -19,6 +19,8 @@ enum SneakContentType {
     case battery
     case pomodoro
     case health
+    /// 置物架的即时反馈（如超大文本被拒收）——非 HUD、非 sneak peek，仅岛上通知横幅
+    case shelf
 }
 
 struct sneakPeek {
@@ -44,6 +46,8 @@ class BoringViewCoordinator: ObservableObject {
 
     @Published var currentView: NotchViews = .home
     @Published var helloAnimationRunning: Bool = false
+    /// HUD 替换被自动停用的原因（此前开关被静默复位，用户不知道为什么）
+    @Published var hudDisabledReason: String?
     private var hudEnableTask: Task<Void, Never>?
 
     @AppStorage("firstLaunch") var firstLaunch: Bool = true
@@ -139,8 +143,10 @@ class BoringViewCoordinator: ObservableObject {
                             if Task.isCancelled { return }
 
                             if granted {
+                                self.hudDisabledReason = nil
                                 await MediaKeyInterceptor.shared.start()
                             } else {
+                                self.hudDisabledReason = String(localized: "HUD replacement was turned off: the XPC helper is unavailable or accessibility permission was not granted")
                                 Defaults[.hudReplacement] = false
                             }
                         }
@@ -156,8 +162,10 @@ class BoringViewCoordinator: ObservableObject {
             if Defaults[.hudReplacement] {
                 let authorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
                 if !authorized {
+                    hudDisabledReason = String(localized: "HUD replacement was turned off: the XPC helper is unavailable or accessibility permission was not granted")
                     Defaults[.hudReplacement] = false
                 } else {
+                    hudDisabledReason = nil
                     await MediaKeyInterceptor.shared.start(promptIfNeeded: false)
                 }
             }

@@ -251,10 +251,12 @@ struct ContentView: View {
                 .allowsHitTesting(false)
             }
         }
-        // 岛上通知横幅：刘海正下方的紧凑居中胶囊（番茄钟/健康提醒触发）
+        // 岛上通知横幅：刘海正下方的紧凑居中胶囊（番茄钟/健康提醒/置物架反馈触发）
         .overlay(alignment: .top) {
             if coordinator.expandingView.show,
-               (coordinator.expandingView.type == .pomodoro || coordinator.expandingView.type == .health),
+               (coordinator.expandingView.type == .pomodoro
+                || coordinator.expandingView.type == .health
+                || coordinator.expandingView.type == .shelf),
                vm.notchState == .closed, Defaults[.islandNotifications] {
                 HStack(spacing: 10) {
                     Image(systemName: coordinator.expandingView.icon)
@@ -375,8 +377,12 @@ struct ContentView: View {
                            // 尺寸必须约束在收起刘海内，否则黑色背景会撑满整个窗口宽度
                            PomodoroCompactView()
                                .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
-                       } else if Defaults[.enableWeather], weatherManager.snapshot != nil, !widgetBarActive {
-                           // 空闲时显示当前天气（组件条启用时由两翼展示，刘海内不重复）
+                       } else if Defaults[.enableWeather], !widgetBarActive,
+                                 weatherManager.snapshot != nil
+                                 || weatherManager.isLoading
+                                 || weatherManager.lastError != nil {
+                           // 空闲时显示当前天气（组件条启用时由两翼展示，刘海内不重复）。
+                           // 加载中/失败也占位：此前失败即静默消失，用户分不清网络挂了还是功能没了
                            WeatherCompactView()
                                .frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight, alignment: .center)
                        } else {
@@ -505,7 +511,6 @@ struct ContentView: View {
                                 .constant(musicManager.songTitle),
                                 textColor: Defaults[.coloredSpectrogram]
                                     ? Color(nsColor: musicManager.avgColor) : Color.gray,
-                                minDuration: 0.4,
                                 frameWidth: 100
                             )
                             .opacity(

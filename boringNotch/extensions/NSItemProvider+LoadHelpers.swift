@@ -87,15 +87,35 @@ extension NSItemProvider {
         return nil
     }
 
-    func extractText() async -> String? {
+    /// 文本提取结果：区分「拿不到文本」与「超限被拒」两种 nil 成因
+    enum TextExtractionOutcome {
+        case text(String)
+        case notText
+        case tooLarge
+    }
+
+    func extractTextResult() async -> TextExtractionOutcome {
         let textTypes = [UTType.utf8PlainText.identifier, UTType.plainText.identifier]
 
         for typeIdentifier in textTypes where self.hasItemConformingToTypeIdentifier(typeIdentifier) {
-            if let text = await loadText(typeIdentifier: typeIdentifier) {
-                return text
+            switch await loadText(typeIdentifier: typeIdentifier) {
+            case .text(let text):
+                return .text(text)
+            case .tooLarge:
+                return .tooLarge
+            case .notText:
+                continue
             }
         }
 
+        return .notText
+    }
+
+    /// 兼容旧调用方：只关心文本本身，成因不关心
+    func extractText() async -> String? {
+        if case .text(let text) = await extractTextResult() {
+            return text
+        }
         return nil
     }
 
@@ -177,23 +197,23 @@ extension NSItemProvider {
     }
 
     /// Loads text from the provider for the given type identifier.
-    func loadText(typeIdentifier: String) async -> String? {
-        await withCheckedContinuation { (cont: CheckedContinuation<String?, Never>) in
+    func loadText(typeIdentifier: String) async -> TextExtractionOutcome {
+        await withCheckedContinuation { (cont: CheckedContinuation<TextExtractionOutcome, Never>) in
             self.loadItem(forTypeIdentifier: typeIdentifier, options: nil) { item, error in
                 if error != nil {
-                    cont.resume(returning: nil)
+                    cont.resume(returning: .notText)
                     return
                 }
 
                 // 超大文本（如剪贴板 100MB）会经主线程 JSON 编码+落盘卡死数秒
                 let maxTextBytes = 1_048_576  // 1MB
                 if let string = item as? String {
-                    cont.resume(returning: string.utf8.count <= maxTextBytes ? string : nil)
+                    cont.resume(returning: string.utf8.count <= maxTextBytes ? .text(string) : .tooLarge)
                 } else if let data = item as? Data,
                           let string = String(data: data, encoding: .utf8) {
-                    cont.resume(returning: data.count <= maxTextBytes ? string : nil)
+                    cont.resume(returning: data.count <= maxTextBytes ? .text(string) : .tooLarge)
                 } else {
-                    cont.resume(returning: nil)
+                    cont.resume(returning: .notText)
                 }
             }
         }

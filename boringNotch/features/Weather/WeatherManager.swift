@@ -161,6 +161,8 @@ final class WeatherManager: NSObject, ObservableObject {
                     if let snapshot = try? await fetchOpenMeteo(
                         latitude: coordinate.latitude, longitude: coordinate.longitude
                     ) {
+                        // 回退成功也留痕：填了 Key 的用户以为在看和风数据
+                        lastError = String(localized: "QWeather failed (\(error.localizedDescription)); using Open-Meteo instead")
                         return snapshot
                     }
                 }

@@ -155,7 +155,22 @@ enum LyricParser {
             }
 
             let trimmed = text.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty else { continue }
+            if trimmed.isEmpty {
+                // 行级回退：klyric 也有纯 [t,d]文本 形态（行内无 <> 词级段）。
+                // 直接跳行会让整份 klyric 解析为空、退化到纯文本时间轴全丢
+                let bodyText = body.trimmingCharacters(in: .whitespaces)
+                guard !bodyText.isEmpty else { continue }
+                lines.append(
+                    LyricLine(
+                        index: lines.count,
+                        text: bodyText,
+                        start: header.start,
+                        duration: header.duration,
+                        words: []
+                    )
+                )
+                continue
+            }
 
             lines.append(
                 LyricLine(
