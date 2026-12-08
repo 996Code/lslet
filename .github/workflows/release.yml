@@ -57,12 +57,16 @@ jobs:
       - name: Build
         run: |
           set -euo pipefail
+          # 版本号由 tag 注入（工程里的 MARKETING_VERSION 只是本地开发占位）：
+          # appcast 的 sparkle:version 必须随发布单调递增，否则 Sparkle 更新判断错乱
           xcodebuild build \
             -project "$PROJECT_NAME.xcodeproj" \
             -scheme "$PROJECT_NAME" \
             -configuration Release \
             -destination "generic/platform=macOS" \
             -derivedDataPath build \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$(date -u +%Y%m%d%H%M)" \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM="" \
