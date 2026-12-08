@@ -195,6 +195,10 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     
     // MARK: - Setup Methods
     private func setupNowPlayingObserver() async {
+        // App 被强杀/崩溃时 adapter（perl）不会跟着死：空闲的 adapter 永不写
+        // 管道、收不到 SIGPIPE，逐次泄漏（实测 16 个 PPID=1 孤儿）。启动时清一遍
+        reapOrphanAdapters()
+
         let process = Process()
         guard
             let scriptURL = Bundle.main.url(forResource: "mediaremote-adapter", withExtension: "pl"),
@@ -204,7 +208,7 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
             adapterError = String(localized: "The media adapter is missing from the app bundle; music status is unavailable. Reinstall Islet.")
             return
         }
-        
+
         process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
         process.arguments = [scriptURL.path, frameworkPath, "stream"]
         
@@ -226,6 +230,29 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
         } catch {
             assertionFailure("Failed to launch mediaremote-adapter.pl: \(error)")
             adapterError = String(localized: "Couldn't launch the media adapter; music status is unavailable. Restart Islet.")
+        }
+    }
+
+    /// 清理历史遗留的孤儿 adapter：父进程（旧 Islet 实例）已死、被 reparent 到
+    /// launchd（PPID=1）的 perl adapter。只按 PPID 判定，活的实例不受影响。
+    /// 脚本内容固定、无用户输入；pgrep 自身命令行也会命中但它的父进程是本
+    /// app（非 1），天然被排除。
+    private func reapOrphanAdapters() {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        task.arguments = ["-c", """
+            for pid in $(pgrep -f 'mediaremote-adapter.pl'); do
+                if [ "$(ps -o ppid= -p "$pid" | tr -d ' ')" = "1" ]; then
+                    kill -9 "$pid"
+                fi
+            done
+        """]
+        task.standardOutput = FileHandle.nullDevice
+        task.standardError = FileHandle.nullDevice
+        do {
+            try task.run()
+        } catch {
+            print("reapOrphanAdapters failed: \(error)")
         }
     }
 
