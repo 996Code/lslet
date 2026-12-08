@@ -95,7 +95,7 @@ enum LyricMatcher {
         var scored: [(song: NetEaseSong, score: Double)] = []
 
         for song in candidates {
-            let titleScore = similarity(song.name, title)
+            let titleScore = similarity(song.name ?? "", title)
             let artistScore = similarity(song.artistNames, artist)
             // 歌手匹配占 45%，歌名占 55%
             var score = titleScore * 0.55 + artistScore * 0.45

@@ -10,14 +10,15 @@ import Foundation
 /// 网易云音乐返回的单条搜索结果。
 struct NetEaseSong: Decodable {
     let id: Int
-    let name: String
-    let artists: [NetEaseArtist]
+    // 全部可选：任一歌曲缺字段不再让整页搜索结果解码失败
+    let name: String?
+    let artists: [NetEaseArtist]?
     let album: NetEaseAlbum?
     let duration: Int?
 
     struct NetEaseArtist: Decodable {
         let id: Int?
-        let name: String
+        let name: String?
     }
 
     struct NetEaseAlbum: Decodable {
@@ -26,7 +27,7 @@ struct NetEaseSong: Decodable {
     }
 
     var artistNames: String {
-        artists.map(\.name).joined(separator: "/")
+        (artists ?? []).compactMap(\.name).joined(separator: "/")
     }
 }
 
@@ -163,6 +164,19 @@ struct NetEaseLyricProvider {
                     plainText: lines.map(\.displayText).joined(separator: "\n"),
                     source: .netEase,
                     format: .wordLevel
+                )
+            }
+        }
+
+        // klyric（逐行，部分歌曲仅有此格式）
+        if let klyric = decoded.klyric?.lyric, !klyric.isEmpty {
+            let lines = LyricParser.parseKRC(klyric)
+            if !lines.isEmpty {
+                return LyricDocument(
+                    lines: lines,
+                    plainText: lines.map(\.text).joined(separator: "\n"),
+                    source: .netEase,
+                    format: .lineLevel
                 )
             }
         }

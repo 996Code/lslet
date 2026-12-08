@@ -31,11 +31,15 @@ final class ShelfPersistenceService {
 
     func load() -> [ShelfItem] {
         guard let data = try? Data(contentsOf: fileURL) else { return [] }
-        
+
         // Try to decode as array first (normal case)
         if let items = try? decoder.decode([ShelfItem].self, from: data) {
             return items
         }
+
+        // 解码失败（升级后格式变化/文件损坏）：留一份 .bak 保底，
+        // 防止后续写回把原始数据覆盖成空
+        preserveBackup(from: data)
         
         // If array decoding fails, try to decode individual items
         do {
@@ -68,6 +72,15 @@ final class ShelfPersistenceService {
             print("❌ Failed to parse shelf persistence file: \(error.localizedDescription)")
             return []
         }
+    }
+
+    /// 把无法解码的原始文件保存为 items.json.bak（保留最早一版，不覆盖）。
+    private func preserveBackup(from data: Data) {
+        let bak = fileURL.appendingPathExtension("bak")
+        let fm = FileManager.default
+        guard !fm.fileExists(atPath: bak.path) else { return }
+        try? data.write(to: bak, options: .atomic)
+        print("⚠️ Shelf persistence decode failed; original preserved at \(bak.path)")
     }
 
     func save(_ items: [ShelfItem]) {

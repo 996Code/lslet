@@ -77,7 +77,9 @@ class MusicManager: ObservableObject {
     // MARK: - Initialization
     init() {
         // Listen for changes to the default controller preference
+        // （sink 回调线程=发通知线程；receive 兜底回主，防未来非主线程发帖）
         NotificationCenter.default.publisher(for: Notification.Name.mediaControllerChanged)
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.setActiveControllerBasedOnPreference()
             }
@@ -429,7 +431,7 @@ class MusicManager: ObservableObject {
             debounceIdleTask = Task { [weak self] in
                 guard let self = self else { return }
                 try? await Task.sleep(for: .seconds(Defaults[.waitInterval]))
-                // Task 不继承 actor——必须显式回主线程再写 @Published
+                // 类为 @MainActor，Task 继承主 actor；MainActor.run 仅作文档性显式化
                 await MainActor.run {
                     withAnimation {
                         self.isPlayerIdle = !self.isPlaying

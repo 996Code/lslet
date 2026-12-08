@@ -193,6 +193,8 @@ enum LyricParser {
     /// 解析标准 LRC 格式：`[mm:ss.xx]歌词`，支持一行多个时间戳。
     static func parseLRC(_ content: String) -> [LyricLine] {
         var entries: [(time: Double, text: String)] = []
+        // [offset:±毫秒]：正值=歌词提前（时间轴整体前移）
+        var offsetMillis: Double = 0
         // 元信息标签（[ti:]、[ar:] 等）
         let metadataKeys = Set([
             "ti", "ar", "al", "by", "offset", "length", "re", "ve", "au", "la", "sign", "id"
@@ -213,6 +215,9 @@ enum LyricParser {
                 if tag.contains(":") && !tag.contains(" ") {
                     let parts = tag.split(separator: ":", maxSplits: 1)
                     if parts.count == 2, metadataKeys.contains(String(parts[0])) {
+                        if parts[0] == "offset", let value = Double(parts[1]) {
+                            offsetMillis = value
+                        }
                         // 元信息，跳过这一行
                         times = []
                         index = line.endIndex
@@ -236,14 +241,16 @@ enum LyricParser {
             }
         }
 
+        let shift = offsetMillis / 1000
         let sorted = entries.sorted { $0.time < $1.time }
         return sorted.enumerated().map { offset, entry in
-            let nextTime = offset + 1 < sorted.count ? sorted[offset + 1].time : entry.time + 5
+            let startTime = entry.time - shift
+            let nextTime = offset + 1 < sorted.count ? sorted[offset + 1].time - shift : startTime + 5
             return LyricLine(
                 index: offset,
                 text: entry.text,
-                start: entry.time,
-                duration: max(0, nextTime - entry.time),
+                start: max(0, startTime),
+                duration: max(0, nextTime - startTime),
                 words: []
             )
         }

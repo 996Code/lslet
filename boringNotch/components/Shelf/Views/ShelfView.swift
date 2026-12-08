@@ -42,7 +42,7 @@ struct ShelfView: View {
     private func updateQuickLookSelection() {
         guard quickLookService.isQuickLookOpen && !selection.selectedIDs.isEmpty else { return }
         
-        let selectedItems = selection.selectedItems(in: tvm.items)
+        let selectedItems = selection.selectedItems(in: tvm.displayItems)
         let urls: [URL] = selectedItems.compactMap { item in
             if let fileURL = item.fileURL {
                 return fileURL
@@ -95,7 +95,7 @@ struct ShelfView: View {
             } else {
                 ScrollView(.horizontal) {
                     HStack(spacing: spacing) {
-                        ForEach(tvm.items) { item in
+                        ForEach(tvm.displayItems) { item in
                             ShelfItemView(item: item)
                                 .environmentObject(quickLookService)
                         }
@@ -108,8 +108,6 @@ struct ShelfView: View {
                 }
             }
         }
-        .onAppear {
-            ShelfStateViewModel.shared.cleanupInvalidItems()
-        }
+
     }
 }

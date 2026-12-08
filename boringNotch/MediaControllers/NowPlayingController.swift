@@ -205,13 +205,17 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
         process.arguments = [scriptURL.path, frameworkPath, "stream"]
         
         let pipeHandler = JSONLinesPipeHandler()
-        process.standardOutput = await pipeHandler.getPipe()
-        
+        let pipe = await pipeHandler.getPipe()
+        process.standardOutput = pipe
+
         self.process = process
         self.pipeHandler = pipeHandler
 
         do {
             try process.run()
+            // 关闭父进程侧写端：EOF 需要所有写端关闭，父进程持有一份会导致
+            // 子进程退出后读循环永久挂起（音乐状态静默冻结）
+            pipe.fileHandleForWriting.closeFile()
             streamTask = Task { [weak self] in
                 await self?.processJSONStream()
             }
@@ -351,10 +355,15 @@ struct NowPlayingPayload: Codable {
     let volume: Double?
 }
 
+/// close() 释放挂起读时抛出的哨兵错误（读循环据此退出）。
+struct PipeHandlerClosedError: Error {}
+
 actor JSONLinesPipeHandler {
     private let pipe: Pipe
     private let fileHandle: FileHandle
     private var buffer = ""
+    /// 挂起中的读 continuation：close 时必须释放，否则连整个读循环 Task 一起泄漏
+    private var pendingRead: CheckedContinuation<Data, Error>?
     
     init() {
         self.pipe = Pipe()
@@ -409,7 +418,7 @@ actor JSONLinesPipeHandler {
     
     private func readData() async throws -> Data {
         return try await withCheckedThrowingContinuation { continuation in
-            
+            pendingRead = continuation
             fileHandle.readabilityHandler = { handle in
                 let data = handle.availableData
                 handle.readabilityHandler = nil
@@ -417,10 +426,14 @@ actor JSONLinesPipeHandler {
             }
         }
     }
-    
+
     func close() async {
+        // 先释放挂起的读（readabilityHandler 已置 nil 的话 continuation
+        // 永远不会被 resume）
+        pendingRead?.resume(throwing: PipeHandlerClosedError())
+        pendingRead = nil
+        fileHandle.readabilityHandler = nil
         do {
-            fileHandle.readabilityHandler = nil
             try fileHandle.close()
             try pipe.fileHandleForWriting.close()
         } catch {

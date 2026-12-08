@@ -52,8 +52,9 @@ final class WeatherManager: NSObject, ObservableObject {
 
     /// 和风天气 API Key（为空时只用 Open-Meteo）。
     var qWeatherKey: String {
-        get { Defaults[.weatherQWeatherKey] }
-        set { Defaults[.weatherQWeatherKey] = newValue }
+        // 粘贴的 key 常带首尾空白——401 静默回退的常见根因
+        get { Defaults[.weatherQWeatherKey].trimmingCharacters(in: .whitespacesAndNewlines) }
+        set { Defaults[.weatherQWeatherKey] = newValue.trimmingCharacters(in: .whitespacesAndNewlines) }
     }
 
     /// 是否启用和风天气。
@@ -154,7 +155,15 @@ final class WeatherManager: NSObject, ObservableObject {
                 }
                 throw WeatherError.locationDenied
             } catch {
-                // 和风失败时静默回退到 Open-Meteo
+                // 和风失败时回退 Open-Meteo：尊重手动城市（原实现无视
+                // cityName 直接 GPS 定位，展示着城市名却出别处的天气）
+                if !cityName.isEmpty, let coordinate = WeatherCityCatalog.coordinate(for: cityName) {
+                    if let snapshot = try? await fetchOpenMeteo(
+                        latitude: coordinate.latitude, longitude: coordinate.longitude
+                    ) {
+                        return snapshot
+                    }
+                }
                 if let location = try? await currentLocation() {
                     let snapshot = try await fetchOpenMeteo(
                         latitude: location.coordinate.latitude,
@@ -254,10 +263,14 @@ final class WeatherManager: NSObject, ObservableObject {
             locationManager.startUpdatingLocation()
             locationManager.requestLocation()
             DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
-                guard let self, self.locationContinuation != nil else { return }
+                guard let self else { return }
+                // 无论是否已送达都要停（定位成功后原来的 guard 会跳过 stop，
+                // startUpdatingLocation 常驻耗电）
                 self.locationManager.stopUpdatingLocation()
-                self.locationContinuation?.resume(returning: nil)
-                self.locationContinuation = nil
+                if self.locationContinuation != nil {
+                    self.locationContinuation?.resume(returning: nil)
+                    self.locationContinuation = nil
+                }
             }
         }
     }
@@ -273,6 +286,7 @@ extension WeatherManager: CLLocationManagerDelegate {
         guard let location = locations.last else { return }
         Task { @MainActor in
             cachedLocation = location
+            locationManager.stopUpdatingLocation()
             locationContinuation?.resume(returning: location)
             locationContinuation = nil
         }

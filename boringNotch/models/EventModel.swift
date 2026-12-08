@@ -93,19 +93,23 @@ extension EventModel {
         }
 
         let date: String
-        if hasRecurrenceRules {
+        if hasRecurrenceRules, isAllDay {
+            // 全天复发：Apple 约定用纯日期段
+            let day = DateFormatter()
+            day.locale = Locale(identifier: "en_US_POSIX")
+            day.calendar = Calendar(identifier: .gregorian)
+            day.dateFormat = "yyyy-MM-dd"
+            guard let formattedDay = day.string(for: start) else { return nil }
+            date = "/\(formattedDay)"
+        } else if hasRecurrenceRules {
+            // 定时复发：以事件自身时区为基准（原 GMT 基准在跨午夜区间会指错天）
             let formatter = DateFormatter()
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.timeZone = timeZone ?? .current
             formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
-            if !isAllDay {
-                formatter.timeZone = .init(secondsFromGMT: 0)
-            }
-            if let formattedDate = formatter.string(for: start) {
-                date = "/\(formattedDate)"
-            } else {
-                return nil
-            }
+            guard let formattedDate = formatter.string(for: start) else { return nil }
+            date = "/\(formattedDate)"
         } else {
             date =  ""
         }

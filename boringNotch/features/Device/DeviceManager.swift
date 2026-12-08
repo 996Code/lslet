@@ -107,6 +107,9 @@ final class DeviceManager: ObservableObject {
     private var timer: Timer?
     /// 上一轮各核心的（已用，总）时钟节拍，用于差值计算。
     private var previousTicks: [(used: Double, total: Double)] = []
+    /// 采样轮次号：防止慢轮结果晚到覆盖新轮
+    private var sampleRound = 0
+    private var lastAppliedRound = 0
     private var smcConnection: io_connect_t = 0
     private var observation: Defaults.Observation?
 
@@ -158,6 +161,9 @@ final class DeviceManager: ObservableObject {
     func sample() {
         let base = snapshot
         let prevTicks = previousTicks
+        // 轮次号：慢一轮的结果晚到时不得覆盖新一轮（CPU 差分窗口会错乱）
+        sampleRound += 1
+        let round = sampleRound
         // SMC 连接在主线程创建一次，读取在后台进行（IOKit 读键不便宜）
         let smc = ensureSMCConnection()
         Task.detached(priority: .utility) { [weak self] in
@@ -172,7 +178,8 @@ final class DeviceManager: ObservableObject {
             let finished = next
             let finishedTicks = ticks
             await MainActor.run { [weak self] in
-                guard let self else { return }
+                guard let self, round >= self.lastAppliedRound + 1 else { return }
+                self.lastAppliedRound = round
                 self.previousTicks = finishedTicks
                 // 数值无实质变化时不发布，避免每 2 秒无谓的全局重绘
                 if !finished.almostEquals(self.snapshot) {

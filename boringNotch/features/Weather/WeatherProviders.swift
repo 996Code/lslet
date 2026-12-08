@@ -20,6 +20,14 @@ enum WeatherNetworking {
 
 /// Open-Meteo 天气提供方（完全免费，无需 API key）。
 struct OpenMeteoProvider {
+    /// open-meteo 返回的当地日期（yyyy-MM-dd，无时区）——按本地时区解析
+    private static let localDayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
 
     let endpoint: String
     let session: URLSession
@@ -115,8 +123,9 @@ struct OpenMeteoProvider {
                       let min = daily.temperature_2m_min[safe: index] ?? nil,
                       let code = daily.weather_code[safe: index] ?? nil else { return nil }
 
-                let date = ISO8601DateFormatter().date(from: dateString + "T00:00:00Z")
-                    ?? Date()
+                // open-meteo 返回的是当地日期（无时区）——按本地时区解析，
+                // 否则负时区用户的预报整体差一天
+                let date = Self.localDayFormatter.date(from: dateString) ?? Date()
                 return DailyWeather(
                     date: date,
                     temperatureMax: max,
@@ -133,7 +142,8 @@ struct OpenMeteoProvider {
                 weatherCode: current.weather_code ?? 0,
                 humidity: current.relative_humidity_2m,
                 windSpeed: current.wind_speed_10m,
-                updatedAt: current.time.flatMap { ISO8601DateFormatter().date(from: $0) }
+                // 服务端时间常无时区解析失败——用取回时刻兜底（缓存判断依赖它）
+                updatedAt: Date()
             ),
             daily: daily,
             source: .openMeteo,
@@ -236,7 +246,10 @@ struct QWeatherProvider {
         }
 
         let decoded = try JSONDecoder().decode(WeatherResponse.self, from: data)
-        guard let now = decoded.now, let temp = Double(now.temp ?? "") else {
+        guard let now = decoded.now,
+              let temp = Double(now.temp ?? ""),
+              // "NaN"/"inf" 会被 Double(String) 成功解析，下游 Int() 即 trap
+              temp.isFinite, temp.magnitude < 300 else {
             throw WeatherError.noData
         }
 
@@ -262,10 +275,10 @@ struct QWeatherProvider {
         return WeatherSnapshot(
             current: CurrentWeather(
                 temperature: temp,
-                apparentTemperature: Double(now.feelsLike ?? ""),
+                apparentTemperature: Double(now.feelsLike ?? "").flatMap { $0.isFinite ? $0 : nil },
                 weatherCode: QWeatherProvider.code(fromIcon: now.icon),
                 humidity: Int(now.humidity ?? ""),
-                windSpeed: Double(now.windSpeed ?? ""),
+                windSpeed: Double(now.windSpeed ?? "").flatMap { $0.isFinite ? $0 : nil },
                 updatedAt: nil
             ),
             daily: daily,

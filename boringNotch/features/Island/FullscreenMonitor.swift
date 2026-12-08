@@ -28,6 +28,8 @@ final class FullscreenMonitor: ObservableObject {
     }
 
     private var timer: Timer?
+    /// 检测代数：旧结果晚到不得覆盖新状态
+    private var detectGeneration = 0
     private var spaceObserver: (any NSObjectProtocol)?
     private var observation: Defaults.Observation?
 
@@ -85,10 +87,14 @@ final class FullscreenMonitor: ObservableObject {
     /// 检测并更新状态（收起动作由持有 vm 的视图层响应）。
     /// 窗口枚举移后台执行，状态回主线程发布（主线程每 2s 枚举会有 hitch 风险）。
     func check() {
+        detectGeneration += 1
+        let generation = detectGeneration
         Task.detached(priority: .utility) { [weak self] in
             let detected = Self.detectFullscreen()
             await MainActor.run { [weak self] in
-                guard let self, detected != self.fullscreenScreens else { return }
+                // 旧的检测结果晚到不得覆盖新状态（并发枚举窗口 ≤2s 自愈）
+                guard let self, generation == self.detectGeneration,
+                      detected != self.fullscreenScreens else { return }
                 Logger(subsystem: "com.islet.app", category: "debug").notice("fullscreen screens -> \(detected)")
                 self.fullscreenScreens = detected
             }

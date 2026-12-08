@@ -155,11 +155,20 @@ extension EventModel {
         )
     }
     
+    /// 按组件自带时区把 DateComponents 转为 Date。
+    private static func date(from components: DateComponents) -> Date? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = components.timeZone ?? .current
+        return calendar.date(from: components)
+    }
+
     init?(from reminder: EKReminder) {
         guard let calendar = reminder.calendar,
               let dueDateComponents = reminder.dueDateComponents,
-              let date = Calendar.current.date(from: dueDateComponents)
+              // 尊重组件自带时区（异地创建/同步的 reminder 否则归错日期）
+              let date = Self.date(from: dueDateComponents)
         else { return nil }
+
         
         self.init(
             id: reminder.calendarItemIdentifier,

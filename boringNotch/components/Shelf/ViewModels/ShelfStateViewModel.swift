@@ -12,12 +12,31 @@ final class ShelfStateViewModel: ObservableObject {
     static let shared = ShelfStateViewModel()
 
     @Published private(set) var items: [ShelfItem] = [] {
-        didSet { ShelfPersistenceService.shared.save(items) }
+        didSet {
+            // 值未变不落盘（Swift 对相同值赋值也触发 didSet——启动加载失败时
+            // items 仍是 []，等值守卫防止把原文件覆盖成空数组）
+            guard items != oldValue else { return }
+            ShelfPersistenceService.shared.save(items)
+        }
     }
 
     @Published var isLoading: Bool = false
 
     var isEmpty: Bool { items.isEmpty }
+
+    /// UI 展示集合：卷未挂载/文件暂不可见的项只从展示层过滤，**数据不动**
+    /// （外置盘拔出期间打开一次刘海不应永久删除钉住的文件）。
+    /// 书签解析为同步调用，频率跟 items 发布一致，开销可接受。
+    var displayItems: [ShelfItem] {
+        items.filter { item in
+            guard case .file(let data) = item.kind else { return true }
+            guard let url = Bookmark(data: data).resolve().url,
+                  FileManager.default.fileExists(atPath: url.path) else {
+                return false
+            }
+            return true
+        }
+    }
 
     // Queue for deferred bookmark updates to avoid publishing during view updates
     private var pendingBookmarkUpdates: [ShelfItem.ID: Data] = [:]
@@ -89,26 +108,8 @@ final class ShelfStateViewModel: ObservableObject {
         }
     }
 
-    func cleanupInvalidItems() {
-        Task { [weak self] in
-            guard let self else { return }
-            var keep: [ShelfItem] = []
-            for item in self.items {
-                switch item.kind {
-                case .file(let data):
-                    let bookmark = Bookmark(data: data)
-                    if await bookmark.validate() {
-                        keep.append(item)
-                    } else {
-                        item.cleanupStoredData()
-                    }
-                default:
-                    keep.append(item)
-                }
-            }
-            await MainActor.run { self.items = keep }
-        }
-    }
+    // cleanupInvalidItems 已移除：原来 onAppear 校验失败即删除并落盘，
+    // 外置卷未挂载时会把钉住的文件永久抹掉。现在由 displayItems 做 UI 过滤。
 
 
     func resolveFileURL(for item: ShelfItem) -> URL? {

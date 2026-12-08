@@ -88,8 +88,11 @@ final class NetworkSpeedManager: ObservableObject {
                addr.pointee.sa_family == UInt8(AF_LINK),
                let data = iface.ifa_data {
                 let name = String(cString: iface.ifa_name)
-                // 排除回环，其余物理/虚拟接口一并统计
-                if !name.hasPrefix("lo") {
+                // 排除回环与隧道/桥接：VPN 全隧道下 utun 与物理口会计双份流量，
+                // awdl（AirDrop）/bridge 同理
+                let lower = name.lowercased()
+                if !lower.hasPrefix("lo") && !lower.hasPrefix("utun")
+                    && !lower.hasPrefix("awdl") && !lower.hasPrefix("bridge") {
                     let networkData = data.assumingMemoryBound(to: if_data.self).pointee
                     rx += Int64(networkData.ifi_ibytes)
                     tx += Int64(networkData.ifi_obytes)
