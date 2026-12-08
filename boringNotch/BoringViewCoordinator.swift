@@ -17,7 +17,6 @@ enum SneakContentType {
     case music
     case mic
     case battery
-    case download
     case pomodoro
     case health
 }
@@ -36,16 +35,10 @@ struct SharedSneakPeek: Codable {
     var icon: String
 }
 
-enum BrowserType {
-    case chromium
-    case safari
-}
-
 struct ExpandedItem {
     var show: Bool = false
     var type: SneakContentType = .battery
     var value: CGFloat = 0
-    var browser: BrowserType = .chromium
     /// 岛上通知展开态的消息文本
     var message: String = ""
     /// 岛上通知展开态的图标（SF Symbol 名）
@@ -63,7 +56,6 @@ class BoringViewCoordinator: ObservableObject {
     private var hudEnableTask: Task<Void, Never>?
 
     @AppStorage("firstLaunch") var firstLaunch: Bool = true
-    @AppStorage("showWhatsNew") var showWhatsNew: Bool = true
     @AppStorage("musicLiveActivityEnabled") var musicLiveActivityEnabled: Bool = true
     @AppStorage("currentMicStatus") var currentMicStatus: Bool = true
 
@@ -269,7 +261,6 @@ class BoringViewCoordinator: ObservableObject {
         status: Bool,
         type: SneakContentType,
         value: CGFloat = 0,
-        browser: BrowserType = .chromium,
         message: String = "",
         icon: String = ""
     ) {
@@ -278,7 +269,6 @@ class BoringViewCoordinator: ObservableObject {
                 self.expandingView.show = status
                 self.expandingView.type = type
                 self.expandingView.value = value
-                self.expandingView.browser = browser
                 self.expandingView.message = message
                 self.expandingView.icon = icon
             }
@@ -293,7 +283,6 @@ class BoringViewCoordinator: ObservableObject {
                 expandingViewTask?.cancel()
                 let duration: TimeInterval = {
                     switch expandingView.type {
-                    case .download: return 2
                     case .pomodoro, .health: return 4
                     default: return 3
                     }

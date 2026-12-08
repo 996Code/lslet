@@ -260,3 +260,33 @@ struct MusicCardView: View {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 }
+
+// MARK: - 收藏按钮（自上游 NotchHomeView 迁入，本卡唯一使用方）
+
+struct FavoriteControlButton: View {
+    @ObservedObject var musicManager = MusicManager.shared
+
+    var body: some View {
+        HoverButton(icon: iconName, iconColor: iconColor, scale: .medium) {
+            MusicManager.shared.toggleFavoriteTrack()
+        }
+        .disabled(!musicManager.canFavoriteTrack)
+        .opacity(musicManager.canFavoriteTrack ? 1 : 0.35)
+    }
+
+    private var iconName: String {
+        musicManager.isFavoriteTrack ? "heart.fill" : "heart"
+    }
+
+    private var iconColor: Color {
+        musicManager.isFavoriteTrack ? .red : .primary
+    }
+}
+
+extension Array where Element == MusicControlButton {
+    /// 槽位不足时补空位填充（自上游 NotchHomeView 迁入）。
+    func padded(to length: Int, filler: MusicControlButton) -> [MusicControlButton] {
+        if count >= length { return self }
+        return self + Array(repeating: filler, count: length - count)
+    }
+}

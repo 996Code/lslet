@@ -117,7 +117,7 @@ struct WheelPicker: View {
                     Circle()
                         .stroke(Color.gray.opacity(0.3), lineWidth: 0)
                 )
-            Text("\(date.date)")
+            Text(String(format: "%02d", Calendar.current.component(.day, from: date)))
                 .font(.body)
                 .fontWeight(.medium)
                 .foregroundColor(isSelected ? .white : Color(white: isToday ? 0.9 : 0.65))

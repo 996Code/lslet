@@ -54,7 +54,6 @@
 - 📚 文件置物架（Shelf）：临时存放文件、AirDrop 分享
 - 🎚️ 系统 HUD 替换：音量 / 亮度 / 背光
 - 🔋 充电动效与电量显示
-- 📷 前置摄像头镜子
 - 🔒 图钉锁定展开
 - ⌨️ 手势与快捷键
 
@@ -111,7 +110,6 @@ Islet 遵循「用到才申请」：启动时不会有权限弹窗轰炸。
 | 通知 | 喝水 / 久坐提醒 | 同上 |
 | 日历 | 日历卡展示日程 | 首次打开日历或进入日历设置页时 |
 | 提醒事项 | 日历卡同步显示提醒事项 | 与日历一同申请 |
-| 相机 | 镜子功能（默认关闭） | 首次开启镜子并打开预览时 |
 | 辅助功能 | 音量 / 亮度 HUD 替换 | 引导页或进入通用设置时 |
 | 自动化 | 控制音乐 App（播放/暂停等） | 首次点按播放控制时 |
 
@@ -138,7 +136,6 @@ python3 scripts/build_local.py --dmg    # 构建并打包 DMG
 - Islet 基于 [TheBoredTeam/boring.notch](https://github.com/TheBoredTeam/boring.notch) 二次开发，感谢上游团队的出色工作
 - 本项目沿用 **GPL-3.0** 开源协议，见 [LICENSE](LICENSE)
 - 上游致谢：[MediaRemoteAdapter](https://github.com/ungive/mediaremote-adapter)、[NotchDrop](https://github.com/Lakr233/NotchDrop)
-- 桌宠角色素材：[KuroCat](https://github.com/qianyiai/kurocat)（MIT）——收起态刘海旁的看板娘
 
 ## 参与贡献
 
