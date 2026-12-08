@@ -230,6 +230,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func handleDragEntersNotchRegion(onScreen screen: NSScreen) {
+        // 引导未完成时不开岛：hover/tap 已被门禁，这里打开会因收起逻辑同样被
+        // 门禁挡住而卡在展开态
+        guard !coordinator.firstLaunch else { return }
         guard let uuid = screen.displayUUID else { return }
         
         if Defaults[.showOnAllDisplays], let viewModel = viewModels[uuid] {
@@ -242,7 +245,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func createBoringNotchWindow(for screen: NSScreen, with viewModel: BoringViewModel) -> NSWindow {
-        let fullSize = fullWindowSize(showPanel: isDashboardEnabled)
+        let fullSize = fullWindowSize()
         let rect = NSRect(x: 0, y: 0, width: fullSize.width, height: fullSize.height)
         let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel, .utilityWindow, .hudWindow]
         
@@ -293,8 +296,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// 展开尺寸或效率模块开关变化后，同步窗口大小与打开态的内容尺寸。
     /// 窗口保持顶边居中位置不变，只调整宽高。
     @MainActor func updateWindowSize() {
-        let showPanel = isDashboardEnabled
-        var fullSize = fullWindowSize(showPanel: showPanel)
+        var fullSize = fullWindowSize()
         // 启动台标签：窗口收窄为 Dock 横条高度
         if vm.notchState == .open, BoringViewCoordinator.shared.currentView == .launcher {
             fullSize.height = launcherExpandedHeight + shadowPadding
@@ -450,7 +452,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     await MainActor.run {
                         viewModel.open()
                     }
-
+                    // open() 可能被全屏隐藏门禁拦下（notchState 不变）——
+                    // 此时不能再排自动收起任务，3 秒后会误杀 sneakPeek HUD
+                    guard viewModel.notchState == .open else { break }
                     let task = Task { [weak viewModel] in
                         do {
                             try await Task.sleep(for: .seconds(3))
@@ -607,7 +611,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
 
             vm.screenUUID = selectedScreen.displayUUID
-            vm.notchSize = getClosedNotchSize(screenUUID: selectedScreen.displayUUID)
+            // 展开中不能覆写为收起尺寸——否则展开态内容瞬间塌缩成细缝（收起时
+            // 下方 vm.close() 已会刷新 closedNotchSize）
+            if vm.notchState == .closed {
+                vm.notchSize = getClosedNotchSize(screenUUID: selectedScreen.displayUUID)
+            }
 
             if window == nil {
                 window = createBoringNotchWindow(for: selectedScreen, with: vm)
@@ -661,6 +669,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.isRestorable = false
             // NSWindowController 强持 window，close() 不得触发释放（过释放风险）
             window.isReleasedWhenClosed = false
+            // 红灯/Cmd+W 关窗会让 firstLaunch 永久卡 true（小岛交互被门禁），直接禁掉
+            window.standardWindowButton(.closeButton)?.isHidden = true
             window.identifier = NSUserInterfaceItemIdentifier("OnboardingWindow")
 
             onboardingWindowController = NSWindowController(window: window)

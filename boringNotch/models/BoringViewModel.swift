@@ -82,11 +82,16 @@ class BoringViewModel: NSObject, ObservableObject {
         let fullscreenStatusPublisher = detector.$fullscreenStatus
             .removeDuplicates()
 
-        // Combine all three: screen UUID, fullscreen status, and enabled setting
-        Publishers.CombineLatest3(screenPublisher, fullscreenStatusPublisher, enabledPublisher)
-            .map { screenUUID, fullscreenStatus, enabled in
+        // 前台应用全屏（FullscreenMonitor，hideInFullscreen 开关）：非刘海屏也要藏起收起药丸
+        let appFullscreenPublisher = FullscreenMonitor.shared.$isFullscreenAppActive
+            .removeDuplicates()
+
+        // Combine all: screen UUID, fullscreen status, enabled setting, app fullscreen
+        Publishers.CombineLatest4(screenPublisher, fullscreenStatusPublisher, enabledPublisher, appFullscreenPublisher)
+            .map { screenUUID, fullscreenStatus, enabled, appFullscreen in
                 let isFullscreen = fullscreenStatus[screenUUID] ?? false
-                return enabled && isFullscreen
+                let hideByAppFullscreen = Defaults[.hideInFullscreen] && appFullscreen
+                return (enabled && isFullscreen) || hideByAppFullscreen
             }
             .removeDuplicates()
             .receive(on: RunLoop.main)
@@ -164,6 +169,7 @@ class BoringViewModel: NSObject, ObservableObject {
         if Defaults[.keepNotchExpanded] {
             return
         }
+        let wasLauncher = coordinator.currentView == .launcher
         self.notchSize = getClosedNotchSize(screenUUID: self.screenUUID)
         self.closedNotchSize = self.notchSize
         self.notchState = .closed
@@ -177,6 +183,11 @@ class BoringViewModel: NSObject, ObservableObject {
             coordinator.currentView = .shelf
         } else if !coordinator.openLastTabByDefault {
             coordinator.currentView = .home
+        }
+
+        // 启动台收窄过的窗口要在收起时恢复全高，否则下次展开内容被旧窗口高度裁切
+        if wasLauncher {
+            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }
     }
 

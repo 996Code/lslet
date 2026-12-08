@@ -52,9 +52,6 @@ struct ContentView: View {
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
 
-    private let extendedHoverPadding: CGFloat = 30
-    private let zeroHeightHoverPadding: CGFloat = 10
-
     private var topCornerRadius: CGFloat {
        ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
                 ? cornerRadiusInsets.opened.top
@@ -293,7 +290,8 @@ struct ContentView: View {
             anyDropDebounceTask?.cancel()
 
             if isTargeted {
-                if vm.notchState == .closed {
+                // 引导未完成时不经拖放开岛（同 hover 门禁，防止卡在展开态）
+                if vm.notchState == .closed, !coordinator.firstLaunch {
                     coordinator.currentView = .shelf
                     doOpen()
                 }
@@ -362,7 +360,8 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && vm.notchState == .closed {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
-                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
+                      } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed && !widgetBarActive {
+                          // 组件条启用时音乐由两翼 26pt 封面块展示，刘海内不重复
                           MusicLiveActivity()
                               .frame(alignment: .center)
 
@@ -472,10 +471,10 @@ struct ContentView: View {
         return music || weather || pomodoro
     }
 
-    /// 收起态组件条是否处于激活状态（启用 + 有内容）。
-    /// 激活时刘海内的天气/番茄钟兜底药丸让位给两翼组件条，避免重复展示。
+    /// 收起态组件条是否处于激活状态（启用 + 收起 + 有内容）。
+    /// 激活时刘海内的音乐/天气/番茄钟兜底药丸让位给两翼组件条，避免重复展示。
     private var widgetBarActive: Bool {
-        Defaults[.compactWidgetBar] && !vm.hideOnClosed && widgetBarHasContent
+        Defaults[.compactWidgetBar] && vm.notchState == .closed && !vm.hideOnClosed && widgetBarHasContent
     }
 
     @ViewBuilder

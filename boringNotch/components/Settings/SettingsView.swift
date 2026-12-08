@@ -683,6 +683,10 @@ struct CalendarSettings: View {
             Defaults.Toggle(key: .showCalendar) {
                 Text("显示日历")
             }
+            .onChange(of: showCalendar) { _, _ in
+                // 日历卡占一整行，开关直接改变展开高度——通知窗口同步尺寸
+                NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+            }
             Defaults.Toggle(key: .hideCompletedReminders) {
                 Text("隐藏已完成的提醒")
             }
@@ -1439,6 +1443,10 @@ struct QuickLaunchSettings: View {
                 Defaults.Toggle(key: .enableQuickLaunch) {
                     Text("Enable quick launch")
                 }
+                .onChange(of: enableQuickLaunch) { _, _ in
+                    // 快捷启动卡影响面板宽度
+                    NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                }
                 if enableQuickLaunch {
                     LauncherPicker()
                 }
@@ -1497,12 +1505,14 @@ struct LayoutSettingsView: View {
         guard let i = order.firstIndex(of: a), let j = order.firstIndex(of: b), i != j else { return }
         order.swapAt(i, j)
         savedOrder = order
+        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
     }
 
     private func setSpan(_ id: String, _ value: Int) {
         var map = spans
         map[id] = value
         spans = map
+        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
     }
 
     var body: some View {
@@ -1644,6 +1654,9 @@ struct LayoutSettingsView: View {
             LabeledContent("行高") {
                 HStack {
                     Slider(value: $rowHeight, in: 90...130, step: 5)
+                        .onChange(of: rowHeight) { _, _ in
+                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
                     Text("\(Int(rowHeight))pt")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)

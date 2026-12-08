@@ -152,7 +152,7 @@ struct DashboardCardSpec {
 }
 
 /// 窗口总尺寸 = 展开尺寸 + 底部阴影缓冲（窗口始终全尺寸，收起态内容画小药丸，其余透明）
-@MainActor func fullWindowSize(showPanel: Bool) -> CGSize {
+@MainActor func fullWindowSize() -> CGSize {
     let size = expandedSize()
     return CGSize(width: size.width, height: size.height + shadowPadding)
 }

@@ -30,8 +30,11 @@ struct BoringHeader: View {
             .zIndex(2)
 
             if vm.notchState == .open {
+                // 多显示器下各窗口用自己所在屏判断刘海（共享 selectedScreenUUID
+                // 会让非选中屏的刘海遮盖矩形显隐错误）
+                let hasPhysicalNotch = (vm.screenUUID.flatMap { NSScreen.screen(withUUID: $0) }?.safeAreaInsets.top ?? 0) > 0
                 Rectangle()
-                    .fill(NSScreen.screen(withUUID: coordinator.selectedScreenUUID)?.safeAreaInsets.top ?? 0 > 0 ? .black : .clear)
+                    .fill(hasPhysicalNotch ? .black : .clear)
                     .frame(width: vm.closedNotchSize.width)
                     .mask {
                         NotchShape()
