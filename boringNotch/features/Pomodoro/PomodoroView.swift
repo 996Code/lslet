@@ -73,23 +73,23 @@ struct PomodoroPanelView: View {
 
             HStack(spacing: 10) {
                 if pomodoroManager.isRunning {
-                    compactCircleButton("pause.fill", tint: Color.white.opacity(0.12)) {
+                    compactCircleButton("pause.fill", help: "Pause", tint: Color.white.opacity(0.12)) {
                         pomodoroManager.pause()
                     }
-                    compactCircleButton("forward.fill", tint: Color.white.opacity(0.12)) {
+                    compactCircleButton("forward.fill", help: "Skip", tint: Color.white.opacity(0.12)) {
                         pomodoroManager.skip()
                     }
-                    compactCircleButton("stop.fill", tint: Color.white.opacity(0.12)) {
+                    compactCircleButton("stop.fill", help: "Stop", tint: Color.white.opacity(0.12)) {
                         pomodoroManager.stop()
                     }
                 } else {
-                    compactCircleButton("play.fill", tint: Color.accentColor.opacity(0.85)) {
+                    compactCircleButton("play.fill", help: "Focus", tint: Color.effectiveAccent.opacity(0.85)) {
                         pomodoroManager.startWorking()
                     }
-                    compactCircleButton("cup.and.saucer.fill", tint: Color.green.opacity(0.75)) {
+                    compactCircleButton("cup.and.saucer.fill", help: "Short break", tint: Color.green.opacity(0.75)) {
                         pomodoroManager.startShortBreak()
                     }
-                    compactCircleButton("bed.double.fill", tint: Color.blue.opacity(0.7)) {
+                    compactCircleButton("bed.double.fill", help: "Long break", tint: Color.blue.opacity(0.7)) {
                         pomodoroManager.startLongBreak()
                     }
                     Spacer(minLength: 0)
@@ -99,16 +99,18 @@ struct PomodoroPanelView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
-    /// 紧凑圆形按钮。
-    private func compactCircleButton(_ icon: String, tint: Color, action: @escaping () -> Void) -> some View {
+    /// 紧凑圆形按钮。28pt 命中区（Apple HIG 建议最小 28pt，原 24pt 偏小）。
+    private func compactCircleButton(_ icon: String, help: String, tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 11))
+                .font(.system(size: 12))
                 .foregroundStyle(.white)
-                .frame(width: 24, height: 24)
+                .frame(width: 28, height: 28)
                 .background(tint, in: Circle())
         }
         .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(help)
     }
 
     /// 宽卡：完整面板（图标 + 倒计时 + 今日统计 + 全部按钮）

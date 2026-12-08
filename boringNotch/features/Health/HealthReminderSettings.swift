@@ -18,24 +18,24 @@ struct HealthReminderSettings: View {
         Form {
             Section {
                 Defaults.Toggle(key: .enableWaterReminder) {
-                    Text("喝水提醒")
+                    Text("Water reminder")
                 }
-                Stepper("每 \(waterInterval) 分钟", value: $waterInterval, in: 5...180, step: 5)
+                Stepper("Every \(waterInterval) minutes", value: $waterInterval, in: 5...180, step: 5)
                     .disabled(!waterEnabled)
             } header: {
-                Text("喝水")
+                Text("Water")
             }
 
             Section {
                 Defaults.Toggle(key: .enableStretchReminder) {
-                    Text("久坐提醒")
+                    Text("Sedentary reminder")
                 }
-                Stepper("每 \(stretchInterval) 分钟", value: $stretchInterval, in: 10...180, step: 5)
+                Stepper("Every \(stretchInterval) minutes", value: $stretchInterval, in: 10...180, step: 5)
                     .disabled(!stretchEnabled)
             } header: {
-                Text("站起来活动")
+                Text("Stand up and move")
             } footer: {
-                Text("久坐后提醒你起来活动一下。")
+                Text("A gentle prompt to stand up and move after sitting too long.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

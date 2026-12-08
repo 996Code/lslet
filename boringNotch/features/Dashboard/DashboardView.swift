@@ -99,49 +99,88 @@ struct DashboardCalendarCardView: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
 
-            if todayEvents.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("今天没有日程")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.gray)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(todayEvents) { event in
-                            HStack(spacing: 6) {
-                                RoundedRectangle(cornerRadius: 1.5)
-                                    .fill(Color.accentColor)
-                                    .frame(width: 2.5, height: 12)
-                                Text(event.isAllDay
-                                     ? String(localized: "All day")
-                                     : event.start.formatted(.dateTime.hour().minute()))
-                                    .font(.system(size: 9).monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.6))
-                                    .frame(width: 36, alignment: .leading)
-                                Text(event.title)
-                                    .font(.system(size: 10, weight: .medium))
-                                    .foregroundStyle(.white)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                            }
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                // 点击跳转日历/提醒事项 App 对应条目。
-                                // 不直开 event.url（EKEvent 的 URL 字段可被 .ics
-                                // 邀请携带任意 scheme），用安全构造的 ical 深链
-                                if let url = event.calendarAppURL() {
-                                    NSWorkspace.shared.open(url)
-                                }
-                            }
-                            .help("点击在日历 App 中查看")
-                        }
+            switch calendarManager.calendarAuthorizationStatus {
+            case .fullAccess:
+                if todayEvents.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("No events today")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.gray)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else {
+                    eventList
                 }
-                .frame(maxHeight: .infinity)
+            default:
+                // 权限被拒/未决/受限：区分于「今天没有日程」，引导去系统设置开启
+                permissionGuide
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// 日程列表（可滚动）。行用 Button 而非 onTapGesture：手势不产生无障碍激活动作
+    private var eventList: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(todayEvents) { event in
+                    Button {
+                        // 点击跳转日历/提醒事项 App 对应条目。
+                        // 不直开 event.url（EKEvent 的 URL 字段可被 .ics
+                        // 邀请携带任意 scheme），用安全构造的 ical 深链
+                        if let url = event.calendarAppURL() {
+                            NSWorkspace.shared.open(url)
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            RoundedRectangle(cornerRadius: 1.5)
+                                .fill(Color.effectiveAccent)
+                                .frame(width: 2.5, height: 12)
+                            Text(event.isAllDay
+                                 ? String(localized: "All day")
+                                 : event.start.formatted(.dateTime.hour().minute()))
+                                .font(.system(size: 9).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.6))
+                                .frame(width: 36, alignment: .leading)
+                            Text(event.title)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open in Calendar")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    /// 权限引导：说明文案 + 打开系统设置隐私页
+    private var permissionGuide: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(.gray)
+            Text("Calendar access off")
+                .font(.system(size: 10))
+                .foregroundStyle(.gray)
+                .lineLimit(2)
+            Button {
+                if let settingsURL = URL(
+                    string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
+                ) {
+                    NSWorkspace.shared.open(settingsURL)
+                }
+            } label: {
+                Text("Enable in Settings")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }

@@ -25,19 +25,19 @@ struct WeatherSettings: View {
         Form {
             Section {
                 Defaults.Toggle(key: .enableWeather) {
-                    Text("在刘海中显示天气")
+                    Text("Show weather in the notch")
                 }
             } header: {
-                Text("天气")
+                Text("Weather")
             } footer: {
-                Text("默认使用 Open-Meteo（免费、无需 API Key）。国内可填和风天气 Key 获得更精准数据。")
+                Text("Uses Open-Meteo by default (free, no API key). Add a QWeather key for more accurate data in China.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Picker("城市", selection: $weatherCity) {
-                    Text("自动定位").tag("")
+                Picker("City", selection: $weatherCity) {
+                    Text("Auto location").tag("")
                     ForEach(WeatherCityCatalog.cities) { city in
                         Text(city.name).tag(city.name)
                     }
@@ -47,19 +47,19 @@ struct WeatherSettings: View {
                 }
 
                 Defaults.Toggle(key: .weatherUseQWeather) {
-                    Text("使用和风天气")
+                    Text("Use QWeather")
                 }
 
                 if useQWeather {
-                    SecureField("和风天气 API Key", text: $qWeatherKey)
+                    SecureField("QWeather API key", text: $qWeatherKey)
                         .textFieldStyle(.roundedBorder)
                 }
             } header: {
-                Text("位置")
+                Text("Location")
             }
 
             Section {
-                Picker("预报天数", selection: $forecastDays) {
+                Picker("Forecast days", selection: $forecastDays) {
                     Text("1").tag(1)
                     Text("3").tag(3)
                     Text("5").tag(5)
@@ -67,21 +67,21 @@ struct WeatherSettings: View {
                 }
 
                 // 存储单位是秒（WeatherManager 直接按秒比较缓存年龄）
-                Picker("刷新间隔", selection: $refreshInterval) {
-                    Text("15 分钟").tag(900.0)
-                    Text("30 分钟").tag(1800.0)
-                    Text("1 小时").tag(3600.0)
-                    Text("3 小时").tag(10800.0)
+                Picker("Refresh interval", selection: $refreshInterval) {
+                    Text("15 min").tag(900.0)
+                    Text("30 min").tag(1800.0)
+                    Text("1 hour").tag(3600.0)
+                    Text("3 hours").tag(10800.0)
                 }
 
-                Button("立即刷新") {
+                Button("Refresh now") {
                     Task { await weatherManager.refresh(force: true) }
                 }
                 .disabled(!enableWeather)
             } header: {
-                Text("刷新")
+                Text("Refresh")
             } footer: {
-                Text("预报数据本地缓存，仅在缓存过期后请求天气服务。")
+                Text("Forecast data is cached locally; the weather service is only contacted after the cache expires.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -91,19 +91,25 @@ struct WeatherSettings: View {
                     TextField("", text: $openMeteoEndpoint)
                         .textFieldStyle(.roundedBorder)
                 }
-                Button(showEndpoints ? "收起接口地址" : "展开接口地址") {
+                Button(showEndpoints ? "Hide endpoints" : "Show endpoints") {
                     withAnimation { showEndpoints.toggle() }
                 }
                 .buttonStyle(.borderless)
             } header: {
-                Text("高级")
+                Text("Advanced")
             } footer: {
-                Text("默认接口无法访问时，可在此填入镜像地址。")
+                Text("If the default endpoint is unreachable, enter a mirror URL here.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
+                if let error = weatherManager.lastError {
+                    // 错误信息上设置页：天气失败原因此前只有宽卡能看到一眼
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(weatherManager.snapshot == nil ? .red : .orange)
+                }
                 LabeledContent("Current temperature") {
                     if let snapshot = weatherManager.snapshot {
                         Text("\(Int(snapshot.current.temperature.rounded()))°")
@@ -116,8 +122,14 @@ struct WeatherSettings: View {
                     Text(weatherManager.snapshot?.source.displayName ?? "—")
                         .foregroundStyle(.secondary)
                 }
+                if let updatedAt = weatherManager.snapshot?.current.updatedAt {
+                    LabeledContent("Last updated") {
+                        Text(updatedAt.formatted(.dateTime.hour().minute().second()))
+                            .foregroundStyle(.secondary)
+                    }
+                }
             } header: {
-                Text("状态")
+                Text("Status")
             }
         }
         .onAppear {

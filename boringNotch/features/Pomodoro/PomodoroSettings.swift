@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import UserNotifications
 
 struct PomodoroSettings: View {
     @Default(.enablePomodoro) private var enablePomodoro
@@ -17,15 +18,17 @@ struct PomodoroSettings: View {
     @Default(.pomodoroAutoStartBreaks) private var autoStartBreaks
 
     @ObservedObject private var pomodoroManager = PomodoroManager.shared
+    /// 权限以系统实时状态为准（用户可能事后在系统设置里改过）
+    @State private var notificationsDenied = false
 
     var body: some View {
         Form {
             Section {
                 Defaults.Toggle(key: .enablePomodoro) {
-                    Text("在刘海中显示番茄钟")
+                    Text("Show pomodoro in the notch")
                 }
             } header: {
-                Text("番茄钟")
+                Text("Pomodoro")
             } footer: {
                 Text("The timer keeps running while Islet is in the background, and the countdown follows the system clock so it never drifts.")
                     .font(.caption)
@@ -34,27 +37,27 @@ struct PomodoroSettings: View {
 
             Section {
                 Stepper(value: $workMinutes, in: 1...120, step: 5) {
-                    stepperLabel("Focus duration", value: "\(workMinutes) 分钟")
+                    stepperLabel("Focus duration", value: "\(workMinutes) minutes")
                 }
                 Stepper(value: $shortBreakMinutes, in: 1...30) {
-                    stepperLabel("Short break", value: "\(shortBreakMinutes) 分钟")
+                    stepperLabel("Short break", value: "\(shortBreakMinutes) minutes")
                 }
                 Stepper(value: $longBreakMinutes, in: 1...60, step: 5) {
-                    stepperLabel("Long break", value: "\(longBreakMinutes) 分钟")
+                    stepperLabel("Long break", value: "\(longBreakMinutes) minutes")
                 }
                 Stepper(value: $longBreakInterval, in: 2...12) {
-                    stepperLabel("Long break after", value: "\(longBreakInterval) 个番茄")
+                    stepperLabel("Long break after", value: "\(longBreakInterval) pomodoros")
                 }
             } header: {
-                Text("时长")
+                Text("Durations")
             }
 
             Section {
                 Defaults.Toggle(key: .pomodoroAutoStartBreaks) {
-                    Text("自动开始休息")
+                    Text("Auto-start breaks")
                 }
             } header: {
-                Text("行为")
+                Text("Behavior")
             }
 
             Section {
@@ -66,7 +69,33 @@ struct PomodoroSettings: View {
                     pomodoroManager.resetTodayCount()
                 }
             } header: {
-                Text("统计")
+                Text("Statistics")
+            }
+
+            if notificationsDenied {
+                // 通知权限被拒时后台提醒静默失效——常驻红字引导去开启
+                Section {
+                    HStack(spacing: 6) {
+                        Image(systemName: "bell.slash.fill")
+                            .foregroundStyle(.red)
+                        Text("Notifications are off; you won't get phase alerts while Islet is in the background")
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                    Button("Open notification settings") {
+                        if let url = URL(
+                            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Notifications"
+                        ) {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear {
+            Task {
+                let settings = await UNUserNotificationCenter.current().notificationSettings()
+                notificationsDenied = settings.authorizationStatus == .denied
             }
         }
         .formStyle(.grouped)
@@ -76,7 +105,7 @@ struct PomodoroSettings: View {
     }
 
     /// Stepper 的标签行：标题在左，当前值在右。
-    private func stepperLabel(_ title: LocalizedStringKey, value: String) -> some View {
+    private func stepperLabel(_ title: LocalizedStringKey, value: LocalizedStringKey) -> some View {
         HStack {
             Text(title)
             Spacer()

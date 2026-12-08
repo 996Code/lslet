@@ -37,7 +37,9 @@ struct CompactWidgetBarView: View {
         showMusic && (musicManager.isPlaying || !musicManager.isPlayerIdle)
     }
     private var weatherOn: Bool {
-        showWeather && enableWeather && weatherManager.snapshot != nil
+        // 加载中/失败也占位：此前失败即从右翼静默消失，用户无从分辨
+        showWeather && enableWeather
+            && (weatherManager.snapshot != nil || weatherManager.isLoading || weatherManager.lastError != nil)
     }
     private var pomodoroOn: Bool {
         showPomodoro && enablePomodoro && pomodoroManager.isRunning
@@ -83,6 +85,15 @@ struct CompactWidgetBarView: View {
                 if weatherOn {
                     if let snapshot = weatherManager.snapshot {
                         weatherBlock(snapshot)
+                    } else if weatherManager.isLoading {
+                        ProgressView()
+                            .controlSize(.mini)
+                    } else {
+                        // 失败态：灰云占位 + 悬停显示原因
+                        Image(systemName: "cloud.sun.fill")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.gray)
+                            .help(weatherManager.lastError ?? String(localized: "Weather unavailable"))
                     }
                 }
                 if pomodoroOn { pomodoroBlock }
@@ -131,7 +142,8 @@ struct CompactWidgetBarView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(Date().formatted(.dateTime.month().day().weekday()))
                 .font(.system(size: 8))
-                .foregroundStyle(.gray)
+                // 8pt 小字在 black.opacity(0.92) 上，gray(≈白0.5) 对比度不足
+                .foregroundStyle(.white.opacity(0.6))
                 .lineLimit(1)
             Text(Date().formatted(.dateTime.hour().minute()))
                 .font(.system(size: 15, weight: .semibold).monospacedDigit())
@@ -151,7 +163,7 @@ struct CompactWidgetBarView: View {
                 if let name = snapshot.locationName {
                     Text(name)
                         .font(.system(size: 8))
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(1)
                 }
                 Text("\(Int(snapshot.current.temperature.rounded()))°")

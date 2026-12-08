@@ -48,7 +48,8 @@ struct CardBackground: ViewModifier {
     }
 
     private var tint: Color {
-        tintColor ?? .accentColor
+        // 用户自定义强调色时跟 effectiveAccent，与刘海内其它强调色一致
+        tintColor ?? .effectiveAccent
     }
 }
 

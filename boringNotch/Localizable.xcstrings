@@ -111,6 +111,36 @@
         }
       }
     },
+    "%lld cells" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "%lld格",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "%lld 分钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "%lld pomodoros" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "%lld 个番茄",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "%lld%%" : {
       "localizations" : {
         "zh-Hans" : {
@@ -131,11 +161,71 @@
         }
       }
     },
+    "1 cell" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "1 格",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "1 hour" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "1 小时",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "2 cells" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "2 格",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "3" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "3",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "3 cells" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "3 格",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "3 hours" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "3 小时",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "4 cells (full row)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "4 格（独占一行）",
             "state" : "translated"
           }
         }
@@ -156,6 +246,26 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "7",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "15 min" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "15 分钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "30 min" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "30 分钟",
             "state" : "translated"
           }
         }
@@ -186,6 +296,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "移除",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "A gentle prompt to stand up and move after sitting too long." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐后提醒你起来活动一下。",
             "state" : "translated"
           }
         }
@@ -251,6 +371,16 @@
         }
       }
     },
+    "Add app…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "添加应用…",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Adjust the offset if the lyrics appear ahead of or behind the music. Positive values delay the lyrics." : {
       "localizations" : {
         "zh-Hans" : {
@@ -301,6 +431,16 @@
         }
       }
     },
+    "Always show full event titles" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "始终显示完整日程标题",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Always show tabs" : {
       "localizations" : {
         "zh-Hans" : {
@@ -336,6 +476,46 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "排版",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "At most 4 metrics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "最多同时显示 4 个指标",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Auto location" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "自动定位",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Auto-scroll to next event" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "自动滚动到下一个日程",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Auto-start breaks" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "自动开始休息",
             "state" : "translated"
           }
         }
@@ -411,6 +591,16 @@
         }
       }
     },
+    "Behavior" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "行为",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Behaviour" : {
       "localizations" : {
         "zh-Hans" : {
@@ -451,6 +641,36 @@
         }
       }
     },
+    "Calendar access denied. Enable it in System Settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "日历访问被拒绝。请在系统设置中开启。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Calendar access off" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "日历访问未开启",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Calendar list" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "日历列表",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Calendars" : {
       "localizations" : {
         "zh-Hans" : {
@@ -467,6 +687,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        }
+      }
+    },
+    "Canvas preview" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "画布预览",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Card order" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "卡片顺序",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Card style" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "卡片风格",
+            "state" : "translated"
           }
         }
       }
@@ -711,6 +961,26 @@
         }
       }
     },
+    "Couldn't launch the media adapter; music status is unavailable. Restart Islet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "媒体适配器启动失败，音乐状态不可用。请重启 Islet。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Couldn't load lyrics: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "歌词获取失败：%@",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Current temperature" : {
       "localizations" : {
         "zh-Hans" : {
@@ -895,6 +1165,16 @@
         }
       }
     },
+    "Drag a card onto another to swap; select a card to adjust its width below." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "拖动卡片到另一张上可交换位置；点选卡片后在下方调整宽度。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Drag a control onto a slot" : {
       "localizations" : {
         "zh-Hans" : {
@@ -921,6 +1201,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拖放文件到此处"
+          }
+        }
+      }
+    },
+    "Durations" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "时长",
+            "state" : "translated"
           }
         }
       }
@@ -1005,6 +1295,16 @@
         }
       }
     },
+    "Enable in Settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "去系统设置开启",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Enable quick launch" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1071,6 +1371,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扩大拖拽检测区域"
+          }
+        }
+      }
+    },
+    "Expanded width" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "展开宽度",
+            "state" : "translated"
           }
         }
       }
@@ -1176,6 +1486,26 @@
         }
       }
     },
+    "Forecast data is cached locally; the weather service is only contacted after the cache expires." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "预报数据本地缓存，仅在缓存过期后请求天气服务。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Forecast days" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "预报天数",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Full screen behavior" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1266,6 +1596,36 @@
         }
       }
     },
+    "Hide all-day events" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "隐藏全天日程",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Hide completed reminders" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "隐藏已完成的提醒",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Hide endpoints" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "收起接口地址",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Hide for all apps" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1292,6 +1652,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在屏幕录制时隐藏"
+          }
+        }
+      }
+    },
+    "Hide the notch when an app is fullscreen" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "前台应用全屏时隐藏小岛",
+            "state" : "translated"
           }
         }
       }
@@ -1346,6 +1716,16 @@
         }
       }
     },
+    "HUD replacement was turned off: the XPC helper is unavailable or accessibility permission was not granted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "HUD 替换已停用：XPC 助手不可用，或辅助功能权限未授予",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "HUD style" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1376,12 +1756,42 @@
         }
       }
     },
+    "If the default endpoint is unreachable, enter a mirror URL here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "默认接口无法访问时，可在此填入镜像地址。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Inline" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "内嵌"
+          }
+        }
+      }
+    },
+    "Island height = row height × rows + header; row height caps at 130 pt." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "岛身高度 = 行高 × 行数 + 头部，行高上限 130pt。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Island notifications" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "岛上通知",
+            "state" : "translated"
           }
         }
       }
@@ -1411,6 +1821,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "Islet 可以把提醒事项与日历日程一起展示，需要提醒事项访问权限才能显示提醒。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Islet includes a mirror feature that lets you quickly check your appearance using your camera, right from the notch. Camera access is required only to show this live preview. You can turn the mirror feature on or off at any time in the app." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "Islet 内置镜子功能，可以直接用摄像头在刘海里快速查看自己的状态。只有显示实时预览时才需要摄像头权限，你随时可以在应用内开启或关闭镜子。",
             "state" : "translated"
           }
         }
@@ -1446,6 +1866,16 @@
         }
       }
     },
+    "Items are stored locally on this Mac and never leave your device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "待办事项仅保存在本机，不会上传。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Karaoke" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1461,6 +1891,36 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "保持小岛展开",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Last updated" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "上次更新",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Launch at login" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "登录时启动",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Layout" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "排版",
             "state" : "translated"
           }
         }
@@ -1756,12 +2216,42 @@
         }
       }
     },
+    "Metrics sample every 2 seconds. Temperatures come from the SMC and may be unavailable on some models (shown as —)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "指标每 2 秒采样一次。温度读取自 SMC，部分机型可能不可用（显示 —）。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Mic %@" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "麦克风 %@"
+          }
+        }
+      }
+    },
+    "Move down" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "下移",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Move up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "上移",
+            "state" : "translated"
           }
         }
       }
@@ -1856,6 +2346,16 @@
         }
       }
     },
+    "Network speed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "网速",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Never hide" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1871,6 +2371,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "无操作",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "No apps yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "尚未添加应用",
             "state" : "translated"
           }
         }
@@ -1912,6 +2422,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂不"
+          }
+        }
+      }
+    },
+    "Not playing" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "未在播放",
+            "state" : "translated"
           }
         }
       }
@@ -1966,11 +2486,31 @@
         }
       }
     },
+    "Notifications are off; you won't get phase alerts while Islet is in the background" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "通知权限未开启，后台期间收不到阶段提醒",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Now Playing" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "当前播放",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "好的",
             "state" : "translated"
           }
         }
@@ -1996,6 +2536,26 @@
         }
       }
     },
+    "Open Calendar settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "打开日历设置",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Open in Calendar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在日历 App 中查看",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Open Notch" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2012,6 +2572,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "悬停时展开刘海"
+          }
+        }
+      }
+    },
+    "Open notification settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "打开通知设置",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Open Reminders settings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "打开提醒事项设置",
+            "state" : "translated"
           }
         }
       }
@@ -2046,12 +2626,32 @@
         }
       }
     },
+    "Open the weather app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "打开天气应用",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Option key behaviour" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Option 键行为"
+          }
+        }
+      }
+    },
+    "Panel size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "面板尺寸",
+            "state" : "translated"
           }
         }
       }
@@ -2082,6 +2682,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择颜色"
+          }
+        }
+      }
+    },
+    "Pick the metrics shown on the device card; at most 4 at a time." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "勾选在设备卡中显示的指标，最多同时显示 4 个。",
+            "state" : "translated"
           }
         }
       }
@@ -2132,6 +2742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已接通电源"
+          }
+        }
+      }
+    },
+    "Point this at a mirror if the default endpoint is unreachable." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "默认地址无法访问时，可以把它指向镜像站。",
+            "state" : "translated"
           }
         }
       }
@@ -2246,6 +2866,26 @@
         }
       }
     },
+    "QWeather API key" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "和风天气 API Key",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "QWeather failed (%@); using Open-Meteo instead" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "和风天气获取失败（%@），已回退 Open-Meteo",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Reads the system Now Playing session for Chinese music apps; lyrics are fetched automatically." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2271,6 +2911,26 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "刷新",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Refresh interval" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "刷新间隔",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Refresh now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "立即刷新",
             "state" : "translated"
           }
         }
@@ -2306,6 +2966,46 @@
         }
       }
     },
+    "Reminders access denied. Enable it in System Settings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "提醒事项访问被拒绝。请在系统设置中开启。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Reminders are delivered as local notifications; you can verify them in System Settings → Notifications → Islet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "提醒以本地通知发送，可在「系统设置 → 通知 → Islet」中查看。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Reminds you to move around after sitting for a while." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐一段时间后提醒你起身活动。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "移除",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Remove from shelf after dragging" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2332,6 +3032,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用自定义设计替换 macOS 原生的音量、显示器亮度和键盘背光 HUD。"
+          }
+        }
+      }
+    },
+    "Request access again" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "重新申请授权",
+            "state" : "translated"
           }
         }
       }
@@ -2417,6 +3127,16 @@
         }
       }
     },
+    "Row height" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "行高",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Running" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2438,6 +3158,16 @@
         }
       }
     },
+    "Sedentary reminder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐提醒",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Select the music source you want to use. You can change this later in the app settings." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2454,6 +3184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已选择"
+          }
+        }
+      }
+    },
+    "Selected: %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "选中：%@",
+            "state" : "translated"
           }
         }
       }
@@ -2508,6 +3248,16 @@
         }
       }
     },
+    "Show alerts on the notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "提醒在小岛上展开显示",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Show battery indicator" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2528,11 +3278,31 @@
         }
       }
     },
+    "Show calendar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "显示日历",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Show device info card in the dashboard" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "在看板中显示设备信息卡",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Show endpoints" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "展开接口地址",
             "state" : "translated"
           }
         }
@@ -2618,6 +3388,16 @@
         }
       }
     },
+    "Show pomodoro in the notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在刘海中显示番茄钟",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Show power status icons" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2654,6 +3434,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "播放变化时显示 Sneak Peek"
+          }
+        }
+      }
+    },
+    "Show weather in the notch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "在刘海中显示天气",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Show widget bar when collapsed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "收起态显示组件条",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Shows only with content (music, weather, pomodoro, network); falls back to the classic pill when idle." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "有内容（音乐播放、天气、番茄计时、网速）时才显示；空闲时回落经典小药丸。",
+            "state" : "translated"
           }
         }
       }
@@ -2768,6 +3578,26 @@
         }
       }
     },
+    "Stand up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "久坐起身",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Stand up and move" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "站起来活动",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Start" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2849,6 +3679,96 @@
         }
       }
     },
+    "Tap to open your music app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "点按打开音乐应用",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Text exceeds the 1 MB limit and was ignored" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "文本超过 1 MB，已忽略",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The bar only appears while it has content to show (playing music, weather data, a running pomodoro or pending to-dos); otherwise the notch keeps the classic pill look." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "组件条只在有内容时出现（播放音乐、天气数据、番茄钟计时中、有待办）；空闲时保持经典小药丸形态。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The expanded panel hugs its content; width is the cap with every card on and grows automatically if content needs more." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "展开面板紧贴内容；宽度是所有卡片都开启时的最大上限，内容最小宽度不足时会自动撑开。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The forecast is cached locally; the app only contacts the weather service when the cache expires." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "天气预报会缓存在本地，只有缓存过期时才会访问天气服务。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The media adapter exited unexpectedly; music status may be stale. Restart Islet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "媒体适配器意外退出，音乐状态可能已过期。请重启 Islet。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The media adapter is missing from the app bundle; music status is unavailable. Reinstall Islet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "媒体适配器不在 App 包内，音乐状态不可用。请重装 Islet。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The size applies when any efficiency module (weather, pomodoro, to-do) is enabled. Height needs 240 or more to fit the two-row card layout." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "尺寸在任一效率模块（天气、番茄钟、待办）开启后生效；高度需要 240 以上才能容纳两行卡片。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "The span decides how much of the panel a card takes (4 cells = full row)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "宽度格数决定卡片占面板的比例（4 格 = 独占一行）。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "The timer keeps running while Islet is in the background, and the countdown follows the system clock so it never drifts." : {
       "localizations" : {
         "zh-Hans" : {
@@ -2909,6 +3829,16 @@
         }
       }
     },
+    "To-do items are stored locally on this Mac and never leave your device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "待办事项仅保存在本机，不会上传。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2949,6 +3879,16 @@
         }
       }
     },
+    "Turn one off before enabling another." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "请先关闭一个指标，再开启新的。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Two-finger swipe up on notch to close, two-finger swipe down on notch to open when **Open notch on hover** option is disabled" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2979,12 +3919,52 @@
         }
       }
     },
+    "Use QWeather" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "使用和风天气",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Use the arrows to reorder cards; changes apply immediately." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "上下箭头调整卡片在面板中的排列顺序，即时生效。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Use your macOS system accent color" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用你的 macOS 系统强调色"
+          }
+        }
+      }
+    },
+    "Uses Open-Meteo by default (free, no API key). Add a QWeather key for more accurate data in China." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "默认使用 Open-Meteo（免费、无需 API Key）。国内可填和风天气 Key 获得更精准数据。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Uses Open-Meteo by default, which is free and needs no API key. Add a QWeather key for more accurate data in China." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "默认使用 Open-Meteo，完全免费且无需 API Key。填写和风天气 Key 可获得更精准的国内数据。",
+            "state" : "translated"
           }
         }
       }
@@ -3025,6 +4005,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 GitHub 上查看：pear-devs/pear-desktop"
+          }
+        }
+      }
+    },
+    "Visible metrics" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "显示内容",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Water" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "喝水",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Water reminder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "喝水提醒",
+            "state" : "translated"
           }
         }
       }
@@ -3079,11 +4089,31 @@
         }
       }
     },
+    "When idle (no music) a blinking face sits by the clock, replaced by album art while playing. Pomodoro and health reminders also surface as island notifications." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "空闲时（未播放音乐）在时钟旁显示眨眼表情，播放时替换为专辑封面。番茄钟与健康提醒触发时，也会在小岛上展开提示。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Widget bar" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "组件条",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "宽度",
             "state" : "translated"
           }
         }
@@ -3154,6 +4184,16 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "你的日历数据仅用于展示日程，绝不会被分享。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Your camera is never used without your consent, and nothing is recorded or stored." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "未经你的同意绝不会使用摄像头，也不会录制或保存任何画面。",
             "state" : "translated"
           }
         }

@@ -40,25 +40,25 @@ struct SettingsView: View {
                     Label("Efficiency panel", systemImage: "square.grid.2x2")
                 }
                 NavigationLink(value: "Layout") {
-                    Label("排版", systemImage: "rectangle.and.hand.point.up.left")
+                    Label("Layout", systemImage: "rectangle.and.hand.point.up.left")
                 }
                 NavigationLink(value: "Weather") {
-                    Label("天气", systemImage: "cloud.sun.fill")
+                    Label("Weather", systemImage: "cloud.sun.fill")
                 }
                 NavigationLink(value: "Pomodoro") {
-                    Label("番茄钟", systemImage: "timer")
+                    Label("Pomodoro", systemImage: "timer")
                 }
                 NavigationLink(value: "Device") {
-                    Label("设备", systemImage: "cpu")
+                    Label("Device", systemImage: "cpu")
                 }
                 NavigationLink(value: "Health") {
-                    Label("健康提醒", systemImage: "figure.walk")
+                    Label("Health reminders", systemImage: "figure.walk")
                 }
                 NavigationLink(value: "WidgetBar") {
-                    Label("组件条", systemImage: "rectangle.bottomthird.inset.filled")
+                    Label("Widget bar", systemImage: "rectangle.bottomthird.inset.filled")
                 }
                 NavigationLink(value: "QuickLaunch") {
-                    Label("快捷启动", systemImage: "square.grid.2x2.fill")
+                    Label("Quick launch", systemImage: "square.grid.2x2.fill")
                 }
         }
     }
@@ -207,7 +207,7 @@ struct GeneralSettings: View {
                     Text("Show menu bar icon")
                 }
                 .tint(.effectiveAccent)
-                LaunchAtLogin.Toggle("登录时启动")
+                LaunchAtLogin.Toggle("Launch at login")
                 Defaults.Toggle(key: .showOnAllDisplays) {
                     Text("Show on all displays")
                 }
@@ -461,6 +461,13 @@ struct HUD: View {
                     .disabled(!accessibilityAuthorized)
                 }
                 
+                if let reason = coordinator.hudDisabledReason {
+                    // 开关被自动复位的原因亮出来（此前静默弹回 off）
+                    Text(reason)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
                 if !accessibilityAuthorized {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Accessibility access is required to replace the system HUD.")
@@ -681,31 +688,31 @@ struct CalendarSettings: View {
     var body: some View {
         Form {
             Defaults.Toggle(key: .showCalendar) {
-                Text("显示日历")
+                Text("Show calendar")
             }
             .onChange(of: showCalendar) { _, _ in
                 // 日历卡占一整行，开关直接改变展开高度——通知窗口同步尺寸
                 NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
             }
             Defaults.Toggle(key: .hideCompletedReminders) {
-                Text("隐藏已完成的提醒")
+                Text("Hide completed reminders")
             }
             Defaults.Toggle(key: .hideAllDayEvents) {
-                Text("隐藏全天日程")
+                Text("Hide all-day events")
             }
             Defaults.Toggle(key: .autoScrollToNextEvent) {
-                Text("自动滚动到下一个日程")
+                Text("Auto-scroll to next event")
             }
             Defaults.Toggle(key: .showFullEventTitles) {
-                Text("始终显示完整日程标题")
+                Text("Always show full event titles")
             }
-            Section(header: Text("日历列表")) {
+            Section(header: Text("Calendar list")) {
                 if calendarManager.calendarAuthorizationStatus != .fullAccess {
-                    Text("日历访问被拒绝。请在系统设置中开启。")
+                    Text("Calendar access denied. Enable it in System Settings.")
                         .foregroundColor(.red)
                         .multilineTextAlignment(.center)
                         .padding()
-                    Button("打开日历设置") {
+                    Button("Open Calendar settings") {
                         if let settingsURL = URL(
                             string:
                                 "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
@@ -713,7 +720,7 @@ struct CalendarSettings: View {
                             NSWorkspace.shared.open(settingsURL)
                         }
                     }
-                    Button("重新申请授权") {
+                    Button("Request access again") {
                         Task { await calendarManager.checkCalendarAuthorization() }
                     }
                 } else {
@@ -738,13 +745,13 @@ struct CalendarSettings: View {
                     }
                 }
             }
-            Section(header: Text("提醒事项")) {
+            Section(header: Text("Reminders")) {
                 if calendarManager.reminderAuthorizationStatus != .fullAccess {
-                    Text("提醒事项访问被拒绝。请在系统设置中开启。")
+                    Text("Reminders access denied. Enable it in System Settings.")
                         .foregroundColor(.red)
                         .multilineTextAlignment(.center)
                         .padding()
-                    Button("打开提醒事项设置") {
+                    Button("Open Reminders settings") {
                         if let settingsURL = URL(
                             string:
                                 "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders"
@@ -752,7 +759,7 @@ struct CalendarSettings: View {
                             NSWorkspace.shared.open(settingsURL)
                         }
                     }
-                    Button("重新申请授权") {
+                    Button("Request access again") {
                         Task { await calendarManager.checkReminderAuthorization() }
                     }
                 } else {
@@ -1362,27 +1369,27 @@ struct EfficiencySettings: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("展开宽度") {
+                LabeledContent("Expanded width") {
                     Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
                         .onChange(of: expandedWidth) { _, _ in
                             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                         }
                 }
-                Picker("卡片风格", selection: $cardStyle) {
+                Picker("Card style", selection: $cardStyle) {
                     ForEach(CardStyle.allCases) { style in
                         Text(style.displayName).tag(style)
                     }
                 }
             } header: {
-                Text("面板尺寸")
+                Text("Panel size")
             } footer: {
-                Text("展开面板紧贴内容；宽度是所有卡片都开启时的最大上限，内容最小宽度不足时会自动撑开。")
+                Text("The expanded panel hugs its content; width is the cap with every card on and grows automatically if content needs more.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("效率面板")
+        .navigationTitle("Efficiency panel")
     }
 }
 
@@ -1394,7 +1401,7 @@ struct LauncherPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if store.apps.isEmpty {
-                Text("尚未添加应用")
+                Text("No apps yet")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -1414,7 +1421,7 @@ struct LauncherPicker: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
-                    .help("移除")
+                    .help("Remove")
                 }
             }
             Menu {
@@ -1424,7 +1431,7 @@ struct LauncherPicker: View {
                     }
                 }
             } label: {
-                Text("添加应用…")
+                Text("Add app…")
                     .font(.caption)
             }
         }
@@ -1459,7 +1466,7 @@ struct QuickLaunchSettings: View {
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("快捷启动")
+        .navigationTitle("Quick launch")
     }
 }
 
@@ -1479,8 +1486,9 @@ struct LayoutSettingsView: View {
     @State private var draggingCard: String?
 
     private let cardNames: [String: String] = [
-        "music": "音乐", "weather": "天气", "pomodoro": "番茄钟",
-        "device": "设备", "calendar": "日历",
+        "music": String(localized: "Music"), "weather": String(localized: "Weather"),
+        "pomodoro": String(localized: "Pomodoro"), "device": String(localized: "Device"),
+        "calendar": String(localized: "Calendar"),
     ]
 
     private var rows: [[String]] { dashboardGridRows() }
@@ -1525,7 +1533,7 @@ struct LayoutSettingsView: View {
             rowHeightSection
         }
         .formStyle(.grouped)
-        .navigationTitle("排版")
+        .navigationTitle("Layout")
     }
 
     /// 迷你画布：所见即所得
@@ -1549,9 +1557,9 @@ struct LayoutSettingsView: View {
             .onPreferenceChange(LayoutFrameKey.self) { dragFrames = $0 }
             .frame(maxWidth: .infinity, alignment: .center)
         } header: {
-            Text("画布预览")
+            Text("Canvas preview")
         } footer: {
-            Text("拖动卡片到另一张上可交换位置；点选卡片后在下方调整宽度。")
+            Text("Drag a card onto another to swap; select a card to adjust its width below.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -1578,7 +1586,7 @@ struct LayoutSettingsView: View {
                     )
             )
             .overlay(alignment: .trailing) {
-                Text("\(span)格")
+                Text("\(span) cells")
                     .font(.system(size: 7))
                     .foregroundStyle(.white.opacity(0.5))
                     .padding(3)
@@ -1611,14 +1619,14 @@ struct LayoutSettingsView: View {
     /// 选中卡片的宽度与位置调整。
     private func selectedSection(id: String, name: String) -> some View {
         Section {
-            Picker("宽度", selection: Binding(
+            Picker("Width", selection: Binding(
                 get: { dashboardSpan(for: id) },
                 set: { setSpan(id, $0) }
             )) {
-                Text("1 格").tag(1)
-                Text("2 格").tag(2)
-                Text("3 格").tag(3)
-                Text("4 格（独占一行）").tag(4)
+                Text("1 cell").tag(1)
+                Text("2 cells").tag(2)
+                Text("3 cells").tag(3)
+                Text("4 cells (full row)").tag(4)
             }
             .pickerStyle(.segmented)
 
@@ -1628,21 +1636,21 @@ struct LayoutSettingsView: View {
                         swap(id, with: flatCards[index - 1])
                     }
                 } label: {
-                    Label("上移", systemImage: "chevron.up")
+                    Label("Move up", systemImage: "chevron.up")
                 }
                 Button {
                     if let index = flatCards.firstIndex(of: id), index < flatCards.count - 1 {
                         swap(id, with: flatCards[index + 1])
                     }
                 } label: {
-                    Label("下移", systemImage: "chevron.down")
+                    Label("Move down", systemImage: "chevron.down")
                 }
             }
             .buttonStyle(.borderless)
         } header: {
-            Text("选中：\(name)")
+            Text("Selected: \(name)")
         } footer: {
-            Text("宽度格数决定卡片占面板的比例（4 格 = 独占一行）。")
+            Text("The span decides how much of the panel a card takes (4 cells = full row).")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -1651,7 +1659,7 @@ struct LayoutSettingsView: View {
     /// 行高（90~130，滑条边界即高度上限）。
     private var rowHeightSection: some View {
         Section {
-            LabeledContent("行高") {
+            LabeledContent("Row height") {
                 HStack {
                     Slider(value: $rowHeight, in: 90...130, step: 5)
                         .onChange(of: rowHeight) { _, _ in
@@ -1664,9 +1672,9 @@ struct LayoutSettingsView: View {
                 }
             }
         } header: {
-            Text("行高")
+            Text("Row height")
         } footer: {
-            Text("岛身高度 = 行高 × 行数 + 头部，行高上限 130pt。")
+            Text("Island height = row height × rows + header; row height caps at 130 pt.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -1690,52 +1698,52 @@ struct WidgetBarSettings: View {
         Form {
             Section {
                 Defaults.Toggle(key: .compactWidgetBar) {
-                    Text("收起态显示组件条")
+                    Text("Show widget bar when collapsed")
                 }
                 Defaults.Toggle(key: .hideInFullscreen) {
-                    Text("前台应用全屏时隐藏小岛")
+                    Text("Hide the notch when an app is fullscreen")
                 }
                 LabeledContent("Arrangement") {
                     HStack(spacing: 12) {
                         Defaults.Toggle(key: .widgetBarShowClock) {
-                            Text("时钟")
+                            Text("Clock")
                         }
                         Defaults.Toggle(key: .widgetBarShowMusic) {
-                            Text("音乐")
+                            Text("Music")
                         }
                         Defaults.Toggle(key: .widgetBarShowWeather) {
-                            Text("天气")
+                            Text("Weather")
                         }
                         Defaults.Toggle(key: .widgetBarShowPomodoro) {
-                            Text("番茄钟")
+                            Text("Pomodoro")
                         }
                         Defaults.Toggle(key: .widgetBarShowNetwork) {
-                            Text("网速")
+                            Text("Network speed")
                         }
                     }
                 }
             } header: {
                 Text("Widget bar")
             } footer: {
-                Text("有内容（音乐播放、天气、番茄计时、网速）时才显示；空闲时回落经典小药丸。")
+                Text("Shows only with content (music, weather, pomodoro, network); falls back to the classic pill when idle.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
                 Defaults.Toggle(key: .islandNotifications) {
-                    Text("提醒在小岛上展开显示")
+                    Text("Show alerts on the notch")
                 }
             } header: {
-                Text("岛上通知")
+                Text("Island notifications")
             } footer: {
-                Text("空闲时（未播放音乐）在时钟旁显示眨眼表情，播放时替换为专辑封面。番茄钟与健康提醒触发时，也会在小岛上展开提示。")
+                Text("When idle (no music) a blinking face sits by the clock, replaced by album art while playing. Pomodoro and health reminders also surface as island notifications.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .navigationTitle("组件条")
+        .navigationTitle("Widget bar")
     }
 }
 
@@ -1748,11 +1756,11 @@ struct DashboardOrderSettings: View {
     @Default(.showCalendar) private var showCalendar
 
     private let allCards: [(id: String, name: String, icon: String)] = [
-        ("music", "音乐", "music.note"),
-        ("weather", "天气", "cloud.sun.fill"),
-        ("pomodoro", "番茄钟", "timer"),
-        ("device", "设备", "cpu"),
-        ("calendar", "日历", "calendar"),
+        ("music", String(localized: "Music"), "music.note"),
+        ("weather", String(localized: "Weather"), "cloud.sun.fill"),
+        ("pomodoro", String(localized: "Pomodoro"), "timer"),
+        ("device", String(localized: "Device"), "cpu"),
+        ("calendar", String(localized: "Calendar"), "calendar"),
     ]
 
     private func isEnabled(_ id: String) -> Bool {
@@ -1812,9 +1820,9 @@ struct DashboardOrderSettings: View {
                 }
             }
         } header: {
-            Text("卡片顺序")
+            Text("Card order")
         } footer: {
-            Text("上下箭头调整卡片在面板中的排列顺序，即时生效。")
+            Text("Use the arrows to reorder cards; changes apply immediately.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

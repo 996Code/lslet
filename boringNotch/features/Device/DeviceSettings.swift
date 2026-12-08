@@ -19,9 +19,9 @@ struct DeviceSettings: View {
                     Text("Show device info card in the dashboard")
                 }
             } header: {
-                Text("设备")
+                Text("Device")
             } footer: {
-                Text("指标每 2 秒采样一次。温度读取自 SMC，部分机型可能不可用（显示 —）。")
+                Text("Metrics sample every 2 seconds. Temperatures come from the SMC and may be unavailable on some models (shown as —).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -48,16 +48,16 @@ struct DeviceMetricsPicker: View {
                 }
             }
         } header: {
-            Text("显示内容")
+            Text("Visible metrics")
         } footer: {
-            Text("勾选在设备卡中显示的指标，最多同时显示 4 个。")
+            Text("Pick the metrics shown on the device card; at most 4 at a time.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .alert("最多同时显示 4 个指标", isPresented: $showLimitAlert) {
-            Button("好的", role: .cancel) {}
+        .alert("At most 4 metrics", isPresented: $showLimitAlert) {
+            Button("OK", role: .cancel) {}
         } message: {
-            Text("请先关闭一个指标，再开启新的。")
+            Text("Turn one off before enabling another.")
         }
     }
 

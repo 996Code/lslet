@@ -35,7 +35,8 @@ struct MarqueeText: View {
     @State private var textSize: CGSize = .zero
     @State private var offset: CGFloat = 0
     
-    init(_ text: Binding<String>, font: Font = .body, nsFont: NSFont.TextStyle = .body, textColor: Color = .primary, backgroundColor: Color = .clear, minDuration: Double = 3.0, frameWidth: CGFloat = 200) {
+    /// minDuration：滚动开始前的停留秒数。全库统一 1s（歌词换行频繁，3s 等不起）
+    init(_ text: Binding<String>, font: Font = .body, nsFont: NSFont.TextStyle = .body, textColor: Color = .primary, backgroundColor: Color = .clear, minDuration: Double = 1.0, frameWidth: CGFloat = 200) {
         _text = text
         self.font = font
         self.nsFont = nsFont

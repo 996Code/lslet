@@ -28,13 +28,16 @@ struct MusicCardView: View {
     private var tint: Color {
         playerColorTinting
             ? Color(nsColor: musicManager.avgColor).ensureMinimumBrightness(factor: 0.35)
-            : .accentColor
+            : .effectiveAccent
     }
 
     var body: some View {
         // 按分配宽度自适应：极窄（1 格）只留封面 logo + 播放键，宽卡才展开全部
         GeometryReader { geo in
-            if geo.size.width < 190 {
+            if musicManager.isPlayerIdle {
+                // 空闲空态：无播放源时不再显示上游的假歌名彩蛋
+                idleCard(narrow: geo.size.width < 190)
+            } else if geo.size.width < 190 {
                 // 极窄：logo + 进度条 + 播放键，一行放下
                 VStack(spacing: 8) {
                     HStack(spacing: 10) {
@@ -51,6 +54,50 @@ struct MusicCardView: View {
                 fullCard
             }
         }
+    }
+
+    /// 空闲空态：音符占位封面 + 引导文案，整卡点按打开音乐 App
+    private func idleCard(narrow: Bool) -> some View {
+        Button {
+            musicManager.openMusicApp()
+        } label: {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(Color.white.opacity(0.08))
+                        .frame(width: 40, height: 40)
+                    Image(systemName: "music.note")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.35))
+                }
+                if !narrow {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let error = musicManager.activeControllerError {
+                            // 适配器启动失败/意外退出：把原因直接亮出来
+                            Text(error)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.orange)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                        } else {
+                            Text("Not playing")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.6))
+                                .lineLimit(1)
+                            Text("Tap to open your music app")
+                                .font(.system(size: 9))
+                                .foregroundStyle(.white.opacity(0.35))
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        }
+        .buttonStyle(.plain)
+        .help("Open the music app")
+        .accessibilityLabel("Not playing")
     }
 
     /// 完整横排迷你播放器：封面左、信息/歌词/进度/控制右
@@ -89,32 +136,36 @@ struct MusicCardView: View {
         }
     }
 
-    /// 专辑封面（40pt，点击跳转正在播放的音乐 App）
+    /// 专辑封面（40pt，点击跳转正在播放的音乐 App）。
+    /// 用 Button 而非 onTapGesture：手势不产生无障碍激活动作，VoiceOver 无法点开
     private var albumArt: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Image(nsImage: musicManager.albumArt)
-                .resizable()
-                .aspectRatio(1, contentMode: .fit)
-                .frame(width: 40, height: 40)
-                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
-                )
-            AppIcon(for: musicManager.bundleIdentifier ?? "com.apple.Music")
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 14, height: 14)
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                .offset(x: 3, y: 3)
-        }
-        .scaleEffect(musicManager.isPlaying ? 1 : 0.94)
-        .animation(.smooth(duration: 0.3), value: musicManager.isPlaying)
-        .contentShape(Rectangle())
-        .onTapGesture {
+        Button {
             musicManager.openMusicApp()
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                Image(nsImage: musicManager.albumArt)
+                    .resizable()
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                    )
+                AppIcon(for: musicManager.bundleIdentifier ?? "com.apple.Music")
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 14, height: 14)
+                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .offset(x: 3, y: 3)
+            }
+            .scaleEffect(musicManager.isPlaying ? 1 : 0.94)
+            .animation(.smooth(duration: 0.3), value: musicManager.isPlaying)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .help("Open the music app")
+        .accessibilityLabel("Open the music app")
     }
 
     /// 播放控制：跟随媒体设置里的槽位配置（musicControlSlots），

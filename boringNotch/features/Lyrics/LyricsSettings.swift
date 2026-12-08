@@ -125,7 +125,7 @@ struct LyricsSettings: View {
                             .textFieldStyle(.roundedBorder)
                     }
                 }
-                Button(showEndpoints ? "收起接口地址" : "展开接口地址") {
+                Button(showEndpoints ? "Hide endpoints" : "Show endpoints") {
                     withAnimation { showEndpoints.toggle() }
                 }
                 .buttonStyle(.borderless)

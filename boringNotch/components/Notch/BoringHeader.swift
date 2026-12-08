@@ -83,6 +83,8 @@ struct BoringHeader: View {
                                     }
                             }
                             .buttonStyle(PlainButtonStyle())
+                            .help("Settings")
+                            .accessibilityLabel("Settings")
                         }
                         if Defaults[.showBatteryIndicator] {
                             BoringBatteryView(

@@ -50,6 +50,7 @@ struct DynamicNotchApp: App {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 18, height: 18)
+                .accessibilityLabel(Text("Islet"))
         }
     }
 }
