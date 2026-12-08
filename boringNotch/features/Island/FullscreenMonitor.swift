@@ -83,17 +83,21 @@ final class FullscreenMonitor: ObservableObject {
     }
 
     /// 检测并更新状态（收起动作由持有 vm 的视图层响应）。
+    /// 窗口枚举移后台执行，状态回主线程发布（主线程每 2s 枚举会有 hitch 风险）。
     func check() {
-        let detected = Self.detectFullscreen()
-        if detected != fullscreenScreens {
-            Logger(subsystem: "com.islet.app", category: "debug").notice("fullscreen screens -> \(detected)")
-            fullscreenScreens = detected
+        Task.detached(priority: .utility) { [weak self] in
+            let detected = Self.detectFullscreen()
+            await MainActor.run { [weak self] in
+                guard let self, detected != self.fullscreenScreens else { return }
+                Logger(subsystem: "com.islet.app", category: "debug").notice("fullscreen screens -> \(detected)")
+                self.fullscreenScreens = detected
+            }
         }
     }
 
     /// 逐屏检测：该屏上是否有铺满整屏的其他进程零层窗口（= 全屏应用）。
     /// 只读窗口边界与 PID，不读窗口标题，无需屏幕录制权限。
-    private static func detectFullscreen() -> Set<String> {
+    nonisolated private static func detectFullscreen() -> Set<String> {
         guard let list = CGWindowListCopyWindowInfo(
             [.optionOnScreenOnly, .excludeDesktopElements],
             kCGNullWindowID

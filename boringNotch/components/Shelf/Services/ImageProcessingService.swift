@@ -52,12 +52,11 @@ final class ImageProcessingService {
     static let shared = ImageProcessingService()
     
     private init() {}
-    private let ciContext = CIContext(options: nil)
     
     // MARK: - Remove Background
     
     /// Removes the background from an image using Vision framework
-    func removeBackground(from url: URL) async throws -> URL? {
+    nonisolated func removeBackground(from url: URL) async throws -> URL? {
         guard let inputImage = NSImage(contentsOf: url) else {
             throw ImageProcessingError.invalidImage
         }
@@ -100,7 +99,7 @@ final class ImageProcessingService {
         return tempURL
     }
     
-    private func applyMask(_ mask: CVPixelBuffer, to image: CGImage) async throws -> CGImage {
+    nonisolated private func applyMask(_ mask: CVPixelBuffer, to image: CGImage) async throws -> CGImage {
         let ciImage = CIImage(cgImage: image)
         let maskImage = CIImage(cvPixelBuffer: mask)
         
@@ -124,7 +123,7 @@ final class ImageProcessingService {
     // MARK: - Convert Image
     
     /// Converts an image with specified options
-    func convertImage(from url: URL, options: ImageConversionOptions) async throws -> URL? {
+    nonisolated func convertImage(from url: URL, options: ImageConversionOptions) async throws -> URL? {
         guard var inputImage = NSImage(contentsOf: url) else {
             throw ImageProcessingError.invalidImage
         }
@@ -166,7 +165,7 @@ final class ImageProcessingService {
         return tempURL
     }
     
-    private func convertToFormat(_ image: NSImage, format: ImageConversionOptions.ImageFormat, quality: Double) throws -> Data? {
+    nonisolated private func convertToFormat(_ image: NSImage, format: ImageConversionOptions.ImageFormat, quality: Double) throws -> Data? {
         guard let tiffData = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: tiffData) else {
             return nil
@@ -202,7 +201,7 @@ final class ImageProcessingService {
         }
     }
     
-    private func scaleImage(_ image: NSImage, maxDimension: CGFloat) -> NSImage {
+    nonisolated private func scaleImage(_ image: NSImage, maxDimension: CGFloat) -> NSImage {
         guard maxDimension > 0 else { return image }
 
         guard let srcCG = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
@@ -241,7 +240,7 @@ final class ImageProcessingService {
     // MARK: - Create PDF
     
     /// Creates a PDF from multiple image URLs
-    func createPDF(from imageURLs: [URL], outputName: String? = nil) async throws -> URL? {
+    nonisolated func createPDF(from imageURLs: [URL], outputName: String? = nil) async throws -> URL? {
         guard !imageURLs.isEmpty else {
             throw ImageProcessingError.noImagesProvided
         }

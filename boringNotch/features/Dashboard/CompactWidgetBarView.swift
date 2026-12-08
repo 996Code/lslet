@@ -122,19 +122,7 @@ struct CompactWidgetBarView: View {
     // MARK: - 空闲表情块（会眨眼的极简脸；音乐 logo 的空闲替身）
 
     private var idleFaceBlock: some View {
-        TimelineView(.periodic(from: .now, by: 0.1)) { context in
-            let phase = context.date.timeIntervalSinceReferenceDate
-                .truncatingRemainder(dividingBy: 3.4)
-            let blinking = phase < 0.24
-            HStack(spacing: 5) {
-                Capsule()
-                    .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
-                    .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
-                Capsule()
-                    .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
-                    .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
-            }
-        }
+        BlinkingFaceView()
     }
 
     // MARK: - 时钟块（日期小字在上 + 时间大字在下）
@@ -227,5 +215,31 @@ struct CompactWidgetBarView: View {
         static let network: CGFloat = 44
         static let itemSpacing: CGFloat = 12
         static let hPadding: CGFloat = 12
+    }
+}
+
+/// 眨眼表情：3.4s 周期眨 0.24s。Task 驱动（约 0.6Hz 唤醒），
+/// 替代原 TimelineView 0.1s 常驻轮询（10Hz）。
+private struct BlinkingFaceView: View {
+    @State private var blinking = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Capsule()
+                .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
+                .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
+            Capsule()
+                .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
+                .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3.4))
+                guard !Task.isCancelled else { break }
+                withAnimation(.easeInOut(duration: 0.1)) { blinking = true }
+                try? await Task.sleep(for: .milliseconds(240))
+                withAnimation(.easeInOut(duration: 0.1)) { blinking = false }
+            }
+        }
     }
 }

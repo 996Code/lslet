@@ -195,7 +195,10 @@ final class PomodoroManager: ObservableObject {
                     self.handlePhaseComplete()
                     return
                 }
-                self.remaining = left
+                // 只在显示整秒变化时发布（1Hz）——200ms 每发会让整树 5Hz 重算
+                if Int(left.rounded()) != Int(self.remaining.rounded()) {
+                    self.remaining = left
+                }
             }
         }
     }

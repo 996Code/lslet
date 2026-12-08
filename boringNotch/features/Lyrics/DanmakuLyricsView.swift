@@ -19,7 +19,7 @@ struct DanmakuLyricsView: View {
     var compact: Bool = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.15)) { timeline in
+        TimelineView(.animation(minimumInterval: 0.4)) { timeline in
             let position = lyricsManager.adjustedPosition(for: currentPosition(at: timeline.date))
 
             danmaku(at: position)

@@ -40,8 +40,10 @@ class MusicManager: ObservableObject {
     @Published var avgColor: NSColor = .white
     @Published var bundleIdentifier: String? = nil
     @Published var songDuration: TimeInterval = 0
-    @Published var elapsedTime: TimeInterval = 0
-    @Published var timestampDate: Date = .init()
+    /// 播放进度字段不发布：视图经 TimelineView 按自身节奏插值轮询，
+    /// 播放中每次推送无条件发布会造成 ~1Hz 全树重算
+    var elapsedTime: TimeInterval = 0
+    var timestampDate: Date = .init()
     @Published var playbackRate: Double = 1
     @Published var isShuffled: Bool = false
     @Published var repeatMode: RepeatMode = .off

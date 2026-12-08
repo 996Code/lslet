@@ -158,6 +158,8 @@ final class DeviceManager: ObservableObject {
     func sample() {
         let base = snapshot
         let prevTicks = previousTicks
+        // SMC 连接在主线程创建一次，读取在后台进行（IOKit 读键不便宜）
+        let smc = ensureSMCConnection()
         Task.detached(priority: .utility) { [weak self] in
             var next = base
             let (cpu, ticks) = Self.sampleCPU(previousTicks: prevTicks)
@@ -165,17 +167,16 @@ final class DeviceManager: ObservableObject {
             Self.sampleMemory(into: &next)
             next.gpuUsage = Self.sampleGPU()
             Self.sampleDisk(into: &next)
+            Self.sampleTemperatures(into: &next, connection: smc)
             next.thermalState = ProcessInfo.processInfo.thermalState
             let finished = next
             let finishedTicks = ticks
             await MainActor.run { [weak self] in
                 guard let self else { return }
                 self.previousTicks = finishedTicks
-                var applied = finished
-                self.sampleTemperatures(into: &applied)
                 // 数值无实质变化时不发布，避免每 2 秒无谓的全局重绘
-                if !applied.almostEquals(self.snapshot) {
-                    self.snapshot = applied
+                if !finished.almostEquals(self.snapshot) {
+                    self.snapshot = finished
                 }
             }
         }
@@ -269,13 +270,17 @@ final class DeviceManager: ObservableObject {
         return min(max(utilization, 0), 100)
     }
 
-    /// 温度：SMC 常用键探测，取第一个有效读数（用实例 SMC 连接，主线程调用）。
-    private func sampleTemperatures(into next: inout DeviceSnapshot) {
+    /// 温度：SMC 常用键探测，取第一个有效读数（纯读，可后台）。
+    nonisolated private static func sampleTemperatures(
+        into next: inout DeviceSnapshot, connection: io_connect_t
+    ) {
         next.cpuTemp = firstValidTemperature(
-            keys: ["TC0P", "TC0D", "Tp01", "Tp05", "Tp09", "Tp0D", "pTRC"]
+            keys: ["TC0P", "TC0D", "Tp01", "Tp05", "Tp09", "Tp0D", "pTRC"],
+            connection: connection
         )
         next.gpuTemp = firstValidTemperature(
-            keys: ["Tg05", "Tg0D", "TG0D", "TG0P"]
+            keys: ["Tg05", "Tg0D", "TG0D", "TG0P"],
+            connection: connection
         )
     }
 
@@ -293,8 +298,9 @@ final class DeviceManager: ObservableObject {
     // MARK: - SMC
 
     /// 依次探测温度键，返回第一个落在合理区间（20~110℃）的读数。
-    private func firstValidTemperature(keys: [String]) -> Double? {
-        let connection = ensureSMCConnection()
+    nonisolated private static func firstValidTemperature(
+        keys: [String], connection: io_connect_t
+    ) -> Double? {
         guard connection != 0 else { return nil }
         for key in keys {
             if let value = smcTemperature(key: key, connection: connection),
@@ -319,7 +325,7 @@ final class DeviceManager: ObservableObject {
     }
 
     /// 读取一个 SMC 温度键（支持 sp78 / flt 两种编码）。
-    private func smcTemperature(key: String, connection: io_connect_t) -> Double? {
+    nonisolated private static func smcTemperature(key: String, connection: io_connect_t) -> Double? {
         guard key.count == 4 else { return nil }
         var input = SMCParamStruct()
         input.key = SMCParamStruct.packKey(key)
