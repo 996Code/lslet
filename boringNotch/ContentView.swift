@@ -178,7 +178,7 @@ struct ContentView: View {
                     }
                     .onChange(of: fullscreenMonitor.fullscreenScreens) { _, _ in
                         // 前台应用进入全屏时收起小岛（对标 Nook X；按本窗口所在屏判断）
-                        if Defaults[.hideInFullscreen], vm.notchState == .open,
+                        if vm.notchState == .open,
                            fullscreenMonitor.isFullscreen(on: vm.screenUUID) {
                             vm.close()
                         }
@@ -468,12 +468,9 @@ struct ContentView: View {
     /// 收起态组件条是否有内容（空闲时回落经典小药丸，对标"默认和以前一样"）。
     /// 时钟不作为触发条件——否则组件条会常驻，空闲形态就回不到小药丸了。
     private var widgetBarHasContent: Bool {
-        let music = Defaults[.widgetBarShowMusic]
-            && (musicManager.isPlaying || !musicManager.isPlayerIdle)
-        let weather = Defaults[.widgetBarShowWeather]
-            && Defaults[.enableWeather] && weatherManager.snapshot != nil
-        let pomodoro = Defaults[.widgetBarShowPomodoro]
-            && Defaults[.enablePomodoro] && pomodoroManager.isRunning
+        let music = musicManager.isPlaying || !musicManager.isPlayerIdle
+        let weather = Defaults[.enableWeather] && weatherManager.snapshot != nil
+        let pomodoro = Defaults[.enablePomodoro] && pomodoroManager.isRunning
         // 网速与时钟一样只作附加块——不触发组件条常驻，空闲回落经典小药丸
         return music || weather || pomodoro
     }

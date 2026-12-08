@@ -36,9 +36,6 @@ struct SettingsView: View {
                 NavigationLink(value: "Media") {
                     Label("Media", systemImage: "play.laptopcomputer")
                 }
-                NavigationLink(value: "Efficiency") {
-                    Label("Efficiency panel", systemImage: "square.grid.2x2")
-                }
                 NavigationLink(value: "Layout") {
                     Label("Layout", systemImage: "rectangle.and.hand.point.up.left")
                 }
@@ -109,8 +106,6 @@ struct SettingsView: View {
                     Appearance()
                 case "Media":
                     Media()
-                case "Efficiency":
-                    EfficiencySettings()
                 case "Layout":
                     LayoutSettingsView()
                 case "Weather":
@@ -1360,39 +1355,6 @@ func customBadge(text: LocalizedStringKey) -> some View {
     HUD()
 }
 
-/// 效率面板设置：面板宽度上限 + 卡片风格。
-/// 天气/番茄钟/设备/健康提醒/组件条已拆分为独立侧栏菜单。
-struct EfficiencySettings: View {
-    @Default(.expandedWidth) private var expandedWidth
-    @Default(.cardStyle) private var cardStyle
-
-    var body: some View {
-        Form {
-            Section {
-                LabeledContent("Expanded width") {
-                    Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
-                        .onChange(of: expandedWidth) { _, _ in
-                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                        }
-                }
-                Picker("Card style", selection: $cardStyle) {
-                    ForEach(CardStyle.allCases) { style in
-                        Text(style.displayName).tag(style)
-                    }
-                }
-            } header: {
-                Text("Panel size")
-            } footer: {
-                Text("The expanded panel hugs its content; width is the cap with every card on and grows automatically if content needs more.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .navigationTitle("Efficiency panel")
-    }
-}
-
 
 /// 快捷启动的应用选择器：列出本机 /Applications 下的应用，点击加入。
 struct LauncherPicker: View {
@@ -1471,8 +1433,10 @@ struct QuickLaunchSettings: View {
 }
 
 
-/// 排版编辑器：迷你画布拖拽换位 + 宽度格数 + 行高（独立菜单）。
+/// 排版设置（原「效率面板」页已并入）：面板尺寸 + 卡片顺序 + 画布 + 行高。
 struct LayoutSettingsView: View {
+    @Default(.expandedWidth) private var expandedWidth
+    @Default(.cardStyle) private var cardStyle
     @Default(.dashboardCardOrder) private var savedOrder
     @Default(.dashboardCardSpans) private var spans
     @Default(.dashboardRowHeight) private var rowHeight
@@ -1525,6 +1489,7 @@ struct LayoutSettingsView: View {
 
     var body: some View {
         Form {
+            panelSizeSection
             DashboardOrderSettings()
             canvasSection
             if let id = selectedCard, let name = cardNames[id] {
@@ -1534,6 +1499,29 @@ struct LayoutSettingsView: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Layout")
+    }
+
+    /// 面板尺寸（原「效率面板」页并入）：宽度上限 + 卡片风格
+    private var panelSizeSection: some View {
+        Section {
+            LabeledContent("Expanded width") {
+                Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
+                    .onChange(of: expandedWidth) { _, _ in
+                        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                    }
+            }
+            Picker("Card style", selection: $cardStyle) {
+                ForEach(CardStyle.allCases) { style in
+                    Text(style.displayName).tag(style)
+                }
+            }
+        } header: {
+            Text("Panel size")
+        } footer: {
+            Text("The expanded panel hugs its content; width is the cap with every card on and grows automatically if content needs more.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 
     /// 迷你画布：所见即所得
@@ -1689,10 +1677,9 @@ struct LayoutFrameKey: PreferenceKey {
     }
 }
 
-/// 组件条设置：收起态组件条开关 / 全屏隐藏 / 编排 / 岛上通知。
+/// 组件条设置：收起态组件条总开关 / 空闲表情 / 岛上通知。
+/// 编排不再逐块设开关——时钟/音乐/网速常驻，天气与番茄钟自动跟随各自模块开关。
 struct WidgetBarSettings: View {
-
-
 
     var body: some View {
         Form {
@@ -1700,44 +1687,25 @@ struct WidgetBarSettings: View {
                 Defaults.Toggle(key: .compactWidgetBar) {
                     Text("Show widget bar when collapsed")
                 }
-                Defaults.Toggle(key: .hideInFullscreen) {
-                    Text("Hide the notch when an app is fullscreen")
-                }
-                LabeledContent("Arrangement") {
-                    HStack(spacing: 12) {
-                        Defaults.Toggle(key: .widgetBarShowClock) {
-                            Text("Clock")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowMusic) {
-                            Text("Music")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowWeather) {
-                            Text("Weather")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowPomodoro) {
-                            Text("Pomodoro")
-                        }
-                        Defaults.Toggle(key: .widgetBarShowNetwork) {
-                            Text("Network speed")
-                        }
-                    }
-                }
             } header: {
                 Text("Widget bar")
             } footer: {
-                Text("Shows only with content (music, weather, pomodoro, network); falls back to the classic pill when idle.")
+                Text("Shows only with content (playing music, weather, a running pomodoro); the clock and network speed ride along, and weather and pomodoro follow their module switches. Falls back to the classic pill when idle. The notch always hides while an app is fullscreen.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
+                Defaults.Toggle(key: .widgetBarShowIdleFace) {
+                    Text("Show the blinking face when idle")
+                }
                 Defaults.Toggle(key: .islandNotifications) {
                     Text("Show alerts on the notch")
                 }
             } header: {
                 Text("Island notifications")
             } footer: {
-                Text("When idle (no music) a blinking face sits by the clock, replaced by album art while playing. Pomodoro and health reminders also surface as island notifications.")
+                Text("The blinking face sits in the music slot while no music is playing, replaced by album art when playing. Pomodoro and health reminders briefly expand on the island.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

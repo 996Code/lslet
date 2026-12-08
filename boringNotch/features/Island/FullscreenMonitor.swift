@@ -7,7 +7,6 @@
 //
 
 import AppKit
-import Defaults
 import os
 import Foundation
 
@@ -31,15 +30,10 @@ final class FullscreenMonitor: ObservableObject {
     /// 检测代数：旧结果晚到不得覆盖新状态
     private var detectGeneration = 0
     private var spaceObserver: (any NSObjectProtocol)?
-    private var observation: Defaults.Observation?
 
     private init() {
-        restartIfNeeded()
-        observation = Defaults.observe(.hideInFullscreen, options: []) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.restartIfNeeded()
-            }
-        }
+        // 全屏隐藏是固定行为（原开关已移除，默认即隐藏）
+        start()
         // 空间切换即时探测，避免等下一次轮询
         spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification,
@@ -54,15 +48,6 @@ final class FullscreenMonitor: ObservableObject {
     deinit {
         if let spaceObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver)
-        }
-    }
-
-    func restartIfNeeded() {
-        if Defaults[.hideInFullscreen] {
-            start()
-        } else {
-            stop()
-            fullscreenScreens = []
         }
     }
 

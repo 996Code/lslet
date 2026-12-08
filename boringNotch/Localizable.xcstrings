@@ -2766,6 +2766,16 @@
         }
       }
     },
+    "Pomodoro and health reminders briefly expand on the island." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "番茄钟与健康提醒触发时会在小岛上短暂展开提示。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Preferred display" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3438,6 +3448,16 @@
         }
       }
     },
+    "Show the blinking face when idle" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "空闲时显示眨眼表情",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "Show weather in the notch" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3463,6 +3483,26 @@
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "有内容（音乐播放、天气、番茄计时、网速）时才显示；空闲时回落经典小药丸。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Shows only with content (music, weather, pomodoro, network). The idle music slot shows a blinking face — turn the Music switch off to hide it." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "有内容（音乐播放、天气、番茄计时、网速）时才显示。空闲时音乐槽显示眨眼表情——关掉「音乐」开关即可隐藏。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
+    "Shows only with content (playing music, weather, a running pomodoro); the clock and network speed ride along, and weather and pomodoro follow their module switches. Falls back to the classic pill when idle. The notch always hides while an app is fullscreen." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "有内容（播放音乐、天气、番茄计时）时才显示；时钟与网速随行，天气和番茄钟自动跟随各自模块开关。空闲时回落经典小药丸。前台应用全屏时小岛固定隐藏。",
             "state" : "translated"
           }
         }
@@ -3709,6 +3749,16 @@
         }
       }
     },
+    "The blinking face sits in the music slot while no music is playing, replaced by album art when playing. Pomodoro and health reminders briefly expand on the island." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "未播放音乐时眨眼表情占据音乐槽位，播放时替换为专辑封面。番茄钟与健康提醒触发时会在小岛上短暂展开提示。",
+            "state" : "translated"
+          }
+        }
+      }
+    },
     "The expanded panel hugs its content; width is the cap with every card on and grows automatically if content needs more." : {
       "localizations" : {
         "zh-Hans" : {
@@ -3915,6 +3965,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已取消静音"
+          }
+        }
+      }
+    },
+    "Untitled list" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "value" : "未命名列表",
+            "state" : "translated"
           }
         }
       }

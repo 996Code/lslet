@@ -29,25 +29,10 @@ final class NetworkSpeedManager: ObservableObject {
     private var timer: Timer?
     private var lastBytes: (rx: Int64, tx: Int64)?
     private var lastDate: Date?
-    private var observation: Defaults.Observation?
 
     private init() {
-        restartIfNeeded()
-        observation = Defaults.observe(
-            keys: .widgetBarShowNetwork, .deviceCardMetrics,
-            options: []
-        ) { [weak self] in
-            MainActor.assumeIsolated {
-                self?.restartIfNeeded()
-            }
-        }
-    }
-
-    func restartIfNeeded() {
-        // 收起条网速块或设备卡勾选了网速，任一开启即采样
-        let needed = Defaults[.widgetBarShowNetwork]
-            || Defaults[.deviceCardMetrics].contains("network")
-        needed ? start() : stop()
+        // 组件条网速块常驻（编排开关已移除，默认展示），采样常开
+        start()
     }
 
     func start() {

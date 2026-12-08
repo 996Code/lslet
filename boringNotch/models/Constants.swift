@@ -159,15 +159,11 @@ extension Defaults.Keys {
     static let keepNotchExpanded = Key<Bool>("keepNotchExpanded", default: false)
     /// 是否在刘海头部显示锁定展开按钮
     static let showKeepNotchExpandedToggle = Key<Bool>("showKeepNotchExpandedToggle", default: true)
-    /// 收起态宽组件条（对标 Nook X 的标志性形态）。默认关闭——收起态保持
-    /// 上游原版行为，想要组件条的用户在 设置→外观→组件条 里打开。
+    /// 收起态宽组件条（对标 Nook X 的标志性形态）。默认开启。
+    /// 时钟/音乐/网速常驻，天气与番茄钟自动跟随各自模块开关——不再逐块设编排开关
     static let compactWidgetBar = Key<Bool>("compactWidgetBar", default: true)
-    /// 组件条排版：各组件的显示开关（时钟与音乐跟随系统状态，其余按此开关）
-    static let widgetBarShowClock = Key<Bool>("widgetBarShowClock", default: true)
-    static let widgetBarShowMusic = Key<Bool>("widgetBarShowMusic", default: true)
-    static let widgetBarShowWeather = Key<Bool>("widgetBarShowWeather", default: true)
-    static let widgetBarShowPomodoro = Key<Bool>("widgetBarShowPomodoro", default: true)
-    static let widgetBarShowNetwork = Key<Bool>("widgetBarShowNetwork", default: true)
+    /// 空闲表情：音乐槽的眨眼替身，有独立开关（此前无任何开关可关）
+    static let widgetBarShowIdleFace = Key<Bool>("widgetBarShowIdleFace", default: true)
 
     // MARK: 快捷启动（对标 Nook X 组件）
     static let enableQuickLaunch = Key<Bool>("enableQuickLaunch", default: false)
@@ -269,9 +265,7 @@ extension Defaults.Keys {
     static let dashboardRowHeight = Key<Double>("dashboardRowHeight", default: 110)
 
     // MARK: 岛行为
-    /// 前台应用全屏时自动隐藏小岛
-    static let hideInFullscreen = Key<Bool>("hideInFullscreen", default: true)
-    /// 健康提醒 / 番茄钟事件在岛上展开显示
+    /// 健康提醒 / 番茄钟事件在岛上展开显示（全屏隐藏已是固定行为，无需开关）
     static let islandNotifications = Key<Bool>("islandNotifications", default: true)
 
     // MARK: Pomodoro

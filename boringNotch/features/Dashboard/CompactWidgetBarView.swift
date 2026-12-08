@@ -22,11 +22,7 @@ struct CompactWidgetBarView: View {
 
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.widgetBarShowClock) private var showClock
-    @Default(.widgetBarShowMusic) private var showMusic
-    @Default(.widgetBarShowWeather) private var showWeather
-    @Default(.widgetBarShowPomodoro) private var showPomodoro
-    @Default(.widgetBarShowNetwork) private var showNetwork
+    @Default(.widgetBarShowIdleFace) private var showIdleFace
 
     /// 组件条高度（收起态与硬件刘海齐平，无感嵌入）
     var height: CGFloat
@@ -34,27 +30,30 @@ struct CompactWidgetBarView: View {
     var notchWidth: CGFloat
 
     private var musicActive: Bool {
-        showMusic && (musicManager.isPlaying || !musicManager.isPlayerIdle)
+        musicManager.isPlaying || !musicManager.isPlayerIdle
     }
     private var weatherOn: Bool {
+        // 天气块直接跟随「天气」模块开关（编排开关已移除）；
         // 加载中/失败也占位：此前失败即从右翼静默消失，用户无从分辨
-        showWeather && enableWeather
+        enableWeather
             && (weatherManager.snapshot != nil || weatherManager.isLoading || weatherManager.lastError != nil)
     }
     private var pomodoroOn: Bool {
-        showPomodoro && enablePomodoro && pomodoroManager.isRunning
+        enablePomodoro && pomodoroManager.isRunning
     }
-    private var networkOn: Bool { showNetwork }
+    private var networkOn: Bool { true }
 
     var body: some View {
-        let clockOn = showClock
+        // 时钟常驻（无开关）；音乐槽=封面（播放中）或空闲表情（表情开关开）
         let musicOn = musicActive
         let attentionOn = pomodoroManager.awaitingAttention
 
-        // 左右段宽度求和（含内边距与项间距）；表情槽恒定占 26pt（音乐的空闲替身）
+        // 左右段宽度求和（含内边距与项间距）；两者都不成立时音乐槽收起
+        let faceOn = showIdleFace
+        let musicSlotOn = musicOn || faceOn
         let leftSum = BarMetrics.hPadding
-            + (clockOn ? BarMetrics.clock + BarMetrics.itemSpacing : 0)
-            + BarMetrics.music
+            + BarMetrics.clock + BarMetrics.itemSpacing
+            + (musicSlotOn ? BarMetrics.music : 0)
         let weatherPart: CGFloat = weatherOn ? BarMetrics.weather : 0
         let pomodoroPart: CGFloat = pomodoroOn ? BarMetrics.pomodoro : 0
         let networkPart: CGFloat = networkOn ? BarMetrics.network : 0
@@ -69,10 +68,11 @@ struct CompactWidgetBarView: View {
             + attentionPart
 
         return HStack(spacing: 0) {
-            // 左段：日期时间 + 音乐logo/空闲表情（右缘贴刘海左沿，无缝）
+            // 左段：日期时间 + 音乐logo/空闲表情（右缘贴刘海左沿，无缝）。
+            // 表情=音乐槽的空闲替身，受「空闲表情」开关控制
             HStack(spacing: BarMetrics.itemSpacing) {
-                if clockOn { clockBlock }
-                if musicOn { musicBlock } else { idleFaceBlock }
+                clockBlock
+                if musicOn { musicBlock } else if faceOn { idleFaceBlock }
             }
             .padding(.leading, BarMetrics.hPadding)
             .frame(width: leftSum, alignment: .trailing)

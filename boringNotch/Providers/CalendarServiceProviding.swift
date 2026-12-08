@@ -122,10 +122,14 @@ class CalendarService: CalendarServiceProviding {
 
 extension CalendarModel {
     init(from calendar: EKCalendar) {
+        // EventKit 对未命名的提醒事项列表返回原始占位符 "___untitled___"
+        // （Apple 自家 App 渲染成本地化「未命名」）——透传上屏就成了"乱码"
+        let rawTitle = calendar.title
+        let untitled = rawTitle.isEmpty || rawTitle == "___untitled___"
         self.init(
             id: calendar.calendarIdentifier,
             account: calendar.accountTitle,
-            title: calendar.title,
+            title: untitled ? String(localized: "Untitled list") : rawTitle,
             color: calendar.color,
             isSubscribed: calendar.isSubscribed || calendar.isDelegate,
             isReminder: calendar.allowedEntityTypes.contains(.reminder)

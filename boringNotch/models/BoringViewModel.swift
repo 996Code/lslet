@@ -82,7 +82,7 @@ class BoringViewModel: NSObject, ObservableObject {
         let fullscreenStatusPublisher = detector.$fullscreenStatus
             .removeDuplicates()
 
-        // 前台应用全屏（FullscreenMonitor，hideInFullscreen 开关）：非刘海屏也要藏起收起药丸
+        // 前台应用全屏（FullscreenMonitor，固定行为）：非刘海屏也要藏起收起药丸
         let appFullscreenPublisher = FullscreenMonitor.shared.$fullscreenScreens
             .removeDuplicates()
 
@@ -90,8 +90,7 @@ class BoringViewModel: NSObject, ObservableObject {
         Publishers.CombineLatest4(screenPublisher, fullscreenStatusPublisher, enabledPublisher, appFullscreenPublisher)
             .map { screenUUID, fullscreenStatus, enabled, appFullscreenScreens in
                 let isFullscreen = fullscreenStatus[screenUUID] ?? false
-                let hideByAppFullscreen = Defaults[.hideInFullscreen]
-                    && appFullscreenScreens.contains(screenUUID)
+                let hideByAppFullscreen = appFullscreenScreens.contains(screenUUID)
                 return (enabled && isFullscreen) || hideByAppFullscreen
             }
             .removeDuplicates()
@@ -144,8 +143,8 @@ class BoringViewModel: NSObject, ObservableObject {
     }
 
     func open() {
-        // 前台应用全屏时小岛自动隐藏（对标 Nook X；按本窗口所在屏判断）
-        if Defaults[.hideInFullscreen], FullscreenMonitor.shared.isFullscreen(on: screenUUID) {
+        // 前台应用全屏时小岛自动隐藏（对标 Nook X；按本窗口所在屏判断，固定行为）
+        if FullscreenMonitor.shared.isFullscreen(on: screenUUID) {
             return
         }
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
