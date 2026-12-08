@@ -89,63 +89,95 @@ def main() -> int:
         ref_lines + "\n/* End PBXFileReference section */",
     )
 
-    # 3) 为每个子目录建立 PBXGroup；features 本身也是一个 group
-    group_ids: dict[str, str] = {}
+    # 3) 复用既有的 features group 与各子目录 group——
+    #    旧版每次运行都整棵新建 features 树再挂到主组，导致工程里
+    #    features group 增殖出 9 棵（同目录多份解析），已人工归并。
+    #    新逻辑：已有同名子组就把新文件追加进它的 children；子组或
+    #    features 树缺失时才创建对应的新 group。
+    features_match = re.search(r'^\t\t([0-9A-F]{24}) /\* features \*/ = \{', text, re.M)
+    features_id = features_match.group(1) if features_match else make_id("group-features", taken)
+
+    def file_line(name: str, file_id: str) -> str:
+        return f"\t\t\t\t{file_id} /* {name} */,\n"
+
     group_defs: list[str] = []
+    new_subgroup_refs: list[str] = []  # 需要挂进 features children 的新子组行
     for group_name in groups:
         if not group_name:
             continue
-        group_ids[group_name] = make_id(f"group-{group_name}", taken)
+        new_in_group = [
+            (name, file_id) for name, file_id, _ in new_files
+            if any(path.name == name for path in groups[group_name])
+        ]
+        if not new_in_group:
+            continue
 
-    for group_name, group_id in group_ids.items():
-        children = "\n".join(
-            f'\t\t\t\t{file_id} /* {path.name} */,'
-            for path in groups[group_name]
-            for name, file_id, _ in new_files
-            if name == path.name
+        # 找既有同名子组（children + path = <group_name> 的 PBXGroup）
+        pat = re.compile(
+            r'^\t\t([0-9A-F]{24}) /\* ' + re.escape(group_name) + r' \*/ = \{\n'
+            r'\t\t\tisa = PBXGroup;\n\t\t\tchildren = \(\n(.*?)\t\t\t\);\n'
+            r'\t\t\tpath = ' + re.escape(group_name) + r';',
+            re.S | re.M,
         )
-        group_defs.append(
-            f"""\t\t{group_id} /* {group_name} */ = {{
-\t\t\tisa = PBXGroup;
-\t\t\tchildren = (
-{children}
-\t\t\t);
-\t\t\tpath = {group_name};
-\t\t\tsourceTree = "<group>";
-\t\t}};"""
-        )
+        gm = pat.search(text)
+        if gm:
+            # 追加到既有子组的 children：插在捕获组 2（现有 children 内容）之后、
+            # "\t\t\t);" 闭合行之前——end(2) 正是插入点
+            closing = gm.end(2)
+            addition = "".join(file_line(name, fid) for name, fid in new_in_group)
+            text = text[:closing] + addition + text[closing:]
+        else:
+            group_id = make_id(f"group-{group_name}", taken)
+            children = "".join(file_line(name, fid) for name, fid in new_in_group)
+            group_defs.append(
+                f"\t\t{group_id} /* {group_name} */ = {{\n"
+                f"\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n"
+                f"{children}"
+                f"\t\t\t);\n\t\t\tpath = {group_name};\n\t\t\tsourceTree = \"<group>\";\n\t\t}};"
+            )
+            new_subgroup_refs.append(f"\t\t\t\t{group_id} /* {group_name} */,\n")
 
-    features_id = make_id("group-features", taken)
-    features_children = "\n".join(
-        f'\t\t\t\t{group_ids[name]} /* {name} */,' for name in group_ids
-    )
-    group_defs.append(
-        f"""\t\t{features_id} /* features */ = {{
-\t\t\tisa = PBXGroup;
-\t\t\tchildren = (
-{features_children}
-\t\t\t);
-\t\t\tpath = features;
-\t\t\tsourceTree = "<group>";
-\t\t}};"""
-    )
-
-    text = text.replace(
-        "/* End PBXGroup section */",
-        "\n".join(group_defs) + "\n/* End PBXGroup section */",
-    )
-
-    # 4) 把 features group 挂到主 group（boringNotch）下
-    anchor = "\t\t\t\t112FB72F2CCF12CC0015238C /* private */,\n"
-    if anchor in text:
+    if group_defs:
         text = text.replace(
-            anchor,
-            anchor + f"\t\t\t\t{features_id} /* features */,\n",
-            1,
+            "/* End PBXGroup section */",
+            "\n".join(group_defs) + "\n/* End PBXGroup section */",
         )
-    else:
-        print("::error::找不到主 group 的挂载点", file=sys.stderr)
-        return 1
+
+    # 4) 新子组挂到 features group 的 children；features 树本身缺失才整棵新建
+    if new_subgroup_refs:
+        if features_match:
+            fm = re.search(
+                r'^\t\t' + features_id + r' /\* features \*/ = \{\n'
+                r'\t\t\tisa = PBXGroup;\n\t\t\tchildren = \(\n',
+                text, re.M,
+            )
+            if fm is None:
+                print("::error::features group 结构异常", file=sys.stderr)
+                return 1
+            insertion = fm.end()
+            text = text[:insertion] + "".join(new_subgroup_refs) + text[insertion:]
+        else:
+            # features 树不存在（首次）：整棵新建并挂到主组
+            group_defs = [
+                f"\t\t{features_id} /* features */ = {{\n"
+                f"\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n"
+                + "".join(new_subgroup_refs)
+                + "\t\t\t);\n\t\t\tpath = features;\n\t\t\tsourceTree = \"<group>\";\n\t\t}};"
+            ]
+            text = text.replace(
+                "/* End PBXGroup section */",
+                "\n".join(group_defs) + "\n/* End PBXGroup section */",
+            )
+            anchor = "\t\t\t\t112FB72F2CCF12CC0015238C /* private */,\n"
+            if anchor in text:
+                text = text.replace(
+                    anchor,
+                    anchor + f"\t\t\t\t{features_id} /* features */,\n",
+                    1,
+                )
+            else:
+                print("::error::找不到主 group 的挂载点", file=sys.stderr)
+                return 1
 
     # 5) 加入 Sources 编译阶段（boringNotch 主 target 的 Sources 阶段）
     #    XPC helper 也有一个空的 Sources 阶段，需要按内容定位到主 target 的那个。
