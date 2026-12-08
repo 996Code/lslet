@@ -8,14 +8,7 @@
 import SwiftUI
 import Defaults
 
-private let availableDirectories = FileManager
-    .default
-    .urls(for: .documentDirectory, in: .userDomainMask)
-let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
 let bundleIdentifier = Bundle.main.bundleIdentifier!
-let appVersion = "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))"
-
-let temporaryDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
 let spacing: CGFloat = 16
 
 enum CalendarSelectionState: Codable, Defaults.Serializable {
@@ -175,7 +168,6 @@ extension Defaults.Keys {
     static let widgetBarShowWeather = Key<Bool>("widgetBarShowWeather", default: true)
     static let widgetBarShowPomodoro = Key<Bool>("widgetBarShowPomodoro", default: true)
     static let widgetBarShowNetwork = Key<Bool>("widgetBarShowNetwork", default: true)
-    static let widgetBarShowTodo = Key<Bool>("widgetBarShowTodo", default: true)
 
     // MARK: 快捷启动（对标 Nook X 组件）
     static let enableQuickLaunch = Key<Bool>("enableQuickLaunch", default: false)
@@ -186,14 +178,12 @@ extension Defaults.Keys {
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)
     
     // MARK: Appearance
-    static let showEmojis = Key<Bool>("showEmojis", default: false)
     //static let alwaysShowTabs = Key<Bool>("alwaysShowTabs", default: true)
     static let settingsIconInNotch = Key<Bool>("settingsIconInNotch", default: true)
     static let lightingEffect = Key<Bool>("lightingEffect", default: true)
     static let enableShadow = Key<Bool>("enableShadow", default: true)
     static let cornerRadiusScaling = Key<Bool>("cornerRadiusScaling", default: true)
 
-    static let tileShowLabels = Key<Bool>("tileShowLabels", default: false)
     static let showCalendar = Key<Bool>("showCalendar", default: false)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
     static let sliderColor = Key<SliderColorEnum>(
@@ -213,7 +203,6 @@ extension Defaults.Keys {
     static let enableSneakPeek = Key<Bool>("enableSneakPeek", default: false)
     static let sneakPeekStyles = Key<SneakPeekStyle>("sneakPeekStyles", default: .standard)
     static let waitInterval = Key<Double>("waitInterval", default: 3)
-    static let showShuffleAndRepeat = Key<Bool>("showShuffleAndRepeat", default: false)
     static let enableLyrics = Key<Bool>("enableLyrics", default: false)
     static let musicControlSlots = Key<[MusicControlButton]>(
         "musicControlSlots",
@@ -233,14 +222,6 @@ extension Defaults.Keys {
         default: "https://music.163.com/api/search/get/web"
     )
     /// 网易云音乐歌词接口地址（可换源）
-    static let lyricsQQSearchEndpoint = Key<String>(
-        "lyricsQQSearchEndpoint",
-        default: "https://u.y.qq.com/cgi-bin/musicu.fcg"
-    )
-    static let lyricsQQLyricEndpoint = Key<String>(
-        "lyricsQQLyricEndpoint",
-        default: "https://i.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg"
-    )
     static let lyricsNetEaseLyricEndpoint = Key<String>(
         "lyricsNetEaseLyricEndpoint",
         default: "https://music.163.com/api/song/lyric"
@@ -254,7 +235,6 @@ extension Defaults.Keys {
     static let lyricsUseAppleMusic = Key<Bool>("lyricsUseAppleMusic", default: true)
     static let lyricsUseLocalFiles = Key<Bool>("lyricsUseLocalFiles", default: true)
     static let lyricsUseLRCLib = Key<Bool>("lyricsUseLRCLib", default: true)
-    static let lyricsUseQQ = Key<Bool>("lyricsUseQQ", default: true)
     /// 刘海内歌词显示模式
     static let lyricsDisplayMode = Key<LyricsDisplayMode>(
         "lyricsDisplayMode",
@@ -302,6 +282,7 @@ extension Defaults.Keys {
     static let pomodoroLongBreakInterval = Key<Int>("pomodoroLongBreakInterval", default: 4)
     static let pomodoroAutoStartBreaks = Key<Bool>("pomodoroAutoStartBreaks", default: true)
     static let pomodoroCompletedToday = Key<Int>("pomodoroCompletedToday", default: 0)
+    static let pomodoroCountDate = Key<String>("pomodoroCountDate", default: "")
     static let pomodoroStreak = Key<Int>("pomodoroStreak", default: 0)
 
     // MARK: Todo
@@ -317,13 +298,7 @@ extension Defaults.Keys {
     static let showBatteryIndicator = Key<Bool>("showBatteryIndicator", default: true)
     static let showBatteryPercentage = Key<Bool>("showBatteryPercentage", default: true)
     static let showPowerStatusIcons = Key<Bool>("showPowerStatusIcons", default: true)
-    
-    // MARK: Downloads
-    static let enableDownloadListener = Key<Bool>("enableDownloadListener", default: true)
-    static let enableSafariDownloads = Key<Bool>("enableSafariDownloads", default: true)
-    static let selectedDownloadIndicatorStyle = Key<DownloadIndicatorStyle>("selectedDownloadIndicatorStyle", default: DownloadIndicatorStyle.progress)
-    static let selectedDownloadIconStyle = Key<DownloadIconStyle>("selectedDownloadIconStyle", default: DownloadIconStyle.onlyAppIcon)
-    
+
     // MARK: HUD
     static let hudReplacement = Key<Bool>("hudReplacement", default: false)
     static let inlineHUD = Key<Bool>("inlineHUD", default: false)
@@ -339,7 +314,6 @@ extension Defaults.Keys {
     // MARK: Shelf
     static let boringShelf = Key<Bool>("boringShelf", default: true)
     static let openShelfByDefault = Key<Bool>("openShelfByDefault", default: true)
-    static let shelfTapToOpen = Key<Bool>("shelfTapToOpen", default: true)
     static let quickShareProvider = Key<String>("quickShareProvider", default: QuickShareProvider.defaultProvider.id)
     static let copyOnDrag = Key<Bool>("copyOnDrag", default: false)
     static let autoRemoveShelfItems = Key<Bool>("autoRemoveShelfItems", default: false)

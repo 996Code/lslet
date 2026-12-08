@@ -139,7 +139,7 @@ final class PomodoroManager: ObservableObject {
         remaining = 0
     }
 
-    /// 跳到下一个阶段。
+    /// 跳过当前阶段：专注未完成——不计入今日完成、不推进长休息节奏。
     func skip() {
         advance()
     }
@@ -159,24 +159,11 @@ final class PomodoroManager: ObservableObject {
         scheduleNotification(for: newPhase, after: remaining)
     }
 
-    /// 阶段结束后的流转。
+    /// 跳过路径（仅 skip() 调用）：专注不完整不计数，直接进入短休息。
     private func advance() {
         switch phase {
         case .working:
-            streak += 1
-            completedToday += 1
-            saveTodayCount()
-            let interval = max(1, longBreakInterval)
-            let next: Phase = streak % interval == 0 ? .longBreak : .shortBreak
-            if autoStartBreaks {
-                transition(to: next, minutes: next == .longBreak ? longBreakMinutes : shortBreakMinutes)
-            } else {
-                phase = .idle
-                phaseEndDate = nil
-                remaining = 0
-                stopTicker()
-                awaitingAttention = true
-            }
+            transition(to: .shortBreak, minutes: shortBreakMinutes)
         case .shortBreak, .longBreak:
             if autoStartBreaks {
                 transition(to: .working, minutes: workDuration)
@@ -234,11 +221,13 @@ final class PomodoroManager: ObservableObject {
         }
 
         if finishedPhase == .working {
-            let interval = max(1, longBreakInterval)
-            let next: Phase = streak + 1 >= interval ? .longBreak : .shortBreak
             streak += 1
+            rollOverIfNeeded()
             completedToday += 1
             saveTodayCount()
+            // 长休息判定：连续番茄数自增后按间隔取模（跳过不计数，不参与判定）
+            let interval = max(1, longBreakInterval)
+            let next: Phase = streak % interval == 0 ? .longBreak : .shortBreak
             if autoStartBreaks {
                 transition(to: next, minutes: next == .longBreak ? longBreakMinutes : shortBreakMinutes)
             } else {
@@ -326,24 +315,38 @@ final class PomodoroManager: ObservableObject {
 
     // MARK: - 统计
 
-    private var todayCountKey: String {
-        "pomodoroCompletedToday-\(Self.dayKey(Date()))"
-    }
-
-    private static func dayKey(_ date: Date) -> String {
+    /// 今日所属日期（yyyy-MM-dd）；跨天时清零今日计数。
+    private var todayKey: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: date)
+        return formatter.string(from: Date())
     }
 
     private func loadTodayCount() {
-        completedToday = Defaults[.pomodoroCompletedToday]
+        // 连续番茄数跨天保留（决定长休息节奏，不属于"今日"统计）
         streak = Defaults[.pomodoroStreak]
+        // 存储的日期不是今天（隔夜/跨天）→ 今日计数清零
+        if Defaults[.pomodoroCountDate] != todayKey {
+            completedToday = 0
+            Defaults[.pomodoroCompletedToday] = 0
+            Defaults[.pomodoroCountDate] = todayKey
+            return
+        }
+        completedToday = Defaults[.pomodoroCompletedToday]
     }
 
     private func saveTodayCount() {
         Defaults[.pomodoroCompletedToday] = completedToday
+        Defaults[.pomodoroCountDate] = todayKey
         Defaults[.pomodoroStreak] = streak
+    }
+
+    /// 应用持续运行跨过午夜时，先清零昨日计数。
+    private func rollOverIfNeeded() {
+        if todayKey != Defaults[.pomodoroCountDate] {
+            completedToday = 0
+            Defaults[.pomodoroCountDate] = todayKey
+        }
     }
 
     /// 重置今日统计（设置页手动触发）。
