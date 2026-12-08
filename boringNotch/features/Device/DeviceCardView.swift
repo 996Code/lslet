@@ -28,6 +28,11 @@ struct DevicePanelView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        // 生命周期门控：设备卡只在展开看板可见——不可见时（收起态/其它标签）
+        // 停采样，省掉每 2s 的 host_processor/IORegistry/SMC 调用。
+        // 总闸（模块开关）在 manager 的 restartIfNeeded；start 幂等可重入
+        .onAppear { DeviceManager.shared.start() }
+        .onDisappear { DeviceManager.shared.stop() }
     }
 
     // MARK: - 指标行

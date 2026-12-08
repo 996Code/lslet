@@ -64,11 +64,6 @@ final class FullscreenMonitor: ObservableObject {
         timer = t
     }
 
-    func stop() {
-        timer?.invalidate()
-        timer = nil
-    }
-
     /// 检测并更新状态（收起动作由持有 vm 的视图层响应）。
     /// 窗口枚举移后台执行，状态回主线程发布（主线程每 2s 枚举会有 hitch 风险）。
     func check() {

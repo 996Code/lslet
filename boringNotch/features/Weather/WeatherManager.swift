@@ -40,12 +40,30 @@ final class WeatherManager: NSObject, ObservableObject {
     /// 失败重试（代理抖动等瞬时错误后自动恢复）
     private var retryTimer: Timer?
 
+    private var weatherEnabledObservation: Defaults.Observation?
+
     private override init() {
         super.init()
         cityName = Defaults[.weatherCity]
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
-        startAutoRefresh()
+        // 模块开关门控：关天气时不挂 300s 定时器、不做启动定位+请求
+        if Defaults[.enableWeather] {
+            startAutoRefresh()
+        }
+        weatherEnabledObservation = Defaults.observe(.enableWeather, options: []) { [weak self] change in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if change.newValue {
+                    self.startAutoRefresh()
+                    Task { await self.refresh() }
+                } else {
+                    self.autoRefreshTimer?.invalidate()
+                    self.autoRefreshTimer = nil
+                    self.cancelRetry()
+                }
+            }
+        }
     }
 
     // MARK: - 配置

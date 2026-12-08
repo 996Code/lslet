@@ -18,7 +18,9 @@ struct LyricsView: View {
     var width: CGFloat
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.1)) { timeline in
+        // 逐字卡拉OK需要 10Hz 平滑；行级模式（单行/滚动）0.25s 足够——
+        // 换行粒度是「行」，10Hz 纯浪费
+        TimelineView(.animation(minimumInterval: displayMode == .karaoke ? 0.1 : 0.25)) { timeline in
             let position = lyricsManager.adjustedPosition(for: currentPosition(at: timeline.date))
 
             switch displayMode {

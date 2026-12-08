@@ -500,7 +500,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             PomodoroManager.shared.checkNotificationAuthorizationOnLaunch()
             HealthReminderManager.shared.checkNotificationAuthorizationOnLaunch()
-            await WeatherManager.shared.refresh()
+            // 关掉天气模块的用户不做启动定位+请求（开/关切换由 manager 内观察补齐）
+            if Defaults[.enableWeather] {
+                await WeatherManager.shared.refresh()
+            }
         }
 
         if coordinator.firstLaunch {

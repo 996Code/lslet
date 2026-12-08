@@ -567,7 +567,6 @@ NEW_KEYS = {
     "QWeather failed (%@); using Open-Meteo instead": "和风天气获取失败（%@），已回退 Open-Meteo",
     "Last updated": "上次更新",
     "HUD replacement was turned off: the XPC helper is unavailable or accessibility permission was not granted": "HUD 替换已停用：XPC 助手不可用，或辅助功能权限未授予",
-    "Shows only with content (music, weather, pomodoro, network). The idle music slot shows a blinking face — turn the Music switch off to hide it.": "有内容（音乐播放、天气、番茄计时、网速）时才显示。空闲时音乐槽显示眨眼表情——关掉「音乐」开关即可隐藏。",
     "Pomodoro and health reminders briefly expand on the island.": "番茄钟与健康提醒触发时会在小岛上短暂展开提示。",
     "Show the blinking face when idle": "空闲时显示眨眼表情",
     "The blinking face sits in the music slot while no music is playing, replaced by album art when playing. Pomodoro and health reminders briefly expand on the island.": "未播放音乐时眨眼表情占据音乐槽位，播放时替换为专辑封面。番茄钟与健康提醒触发时会在小岛上短暂展开提示。",

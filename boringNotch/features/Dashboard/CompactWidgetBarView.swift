@@ -139,16 +139,20 @@ struct CompactWidgetBarView: View {
     // MARK: - 时钟块（日期小字在上 + 时间大字在下）
 
     private var clockBlock: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(Date().formatted(.dateTime.month().day().weekday()))
-                .font(.system(size: 8))
-                // 8pt 小字在 black.opacity(0.92) 上，gray(≈白0.5) 对比度不足
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1)
-            Text(Date().formatted(.dateTime.hour().minute()))
-                .font(.system(size: 15, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white)
-                .lineLimit(1)
+        // 自走时（1s 周期）：此前时钟靠网速 @Published 每 2s 的发布驱动重绘，
+        // 网速采样挂门控后若停采，时钟会冻结在最后一绘的分钟
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            VStack(alignment: .leading, spacing: 0) {
+                Text(context.date.formatted(.dateTime.month().day().weekday()))
+                    .font(.system(size: 8))
+                    // 8pt 小字在 black.opacity(0.92) 上，gray(≈白0.5) 对比度不足
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                Text(context.date.formatted(.dateTime.hour().minute()))
+                    .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
         }
     }
 

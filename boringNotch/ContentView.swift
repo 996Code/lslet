@@ -289,6 +289,13 @@ struct ContentView: View {
         .background(dragDetector)
         .preferredColorScheme(.dark)
         .environmentObject(vm)
+        // 组件条可见性推送网速管理器：条不渲染（空闲回落药丸/总开关关）即停采样
+        .onChange(of: widgetBarActive) { _, active in
+            NetworkSpeedManager.shared.setBarVisible(active)
+        }
+        .onAppear {
+            NetworkSpeedManager.shared.setBarVisible(widgetBarActive)
+        }
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 

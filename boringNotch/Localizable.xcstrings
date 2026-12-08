@@ -3488,16 +3488,6 @@
         }
       }
     },
-    "Shows only with content (music, weather, pomodoro, network). The idle music slot shows a blinking face — turn the Music switch off to hide it." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "value" : "有内容（音乐播放、天气、番茄计时、网速）时才显示。空闲时音乐槽显示眨眼表情——关掉「音乐」开关即可隐藏。",
-            "state" : "translated"
-          }
-        }
-      }
-    },
     "Shows only with content (playing music, weather, a running pomodoro); the clock and network speed ride along, and weather and pomodoro follow their module switches. Falls back to the classic pill when idle. The notch always hides while an app is fullscreen." : {
       "localizations" : {
         "zh-Hans" : {
