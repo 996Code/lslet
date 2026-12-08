@@ -43,23 +43,16 @@ struct CompactWidgetBarView: View {
         showPomodoro && enablePomodoro && pomodoroManager.isRunning
     }
     private var networkOn: Bool { showNetwork }
-    private var attentionOn: Bool { pomodoroManager.awaitingAttention }
-    private var hasLeftCluster: Bool {
-        musicActive || showClock
-    }
-    private var hasRightCluster: Bool {
-        weatherOn || pomodoroOn || networkOn || attentionOn
-    }
 
     var body: some View {
         let clockOn = showClock
         let musicOn = musicActive
-        let attentionOn = attentionOnFlag
+        let attentionOn = pomodoroManager.awaitingAttention
 
-        // 左右段宽度求和（含内边距与项间距）；表情/专辑logo 槽位恒定 26pt
+        // 左右段宽度求和（含内边距与项间距）；表情槽恒定占 26pt（音乐的空闲替身）
         let leftSum = BarMetrics.hPadding
-            + (clockOn ? BarMetrics.clock : 0)
-            + ((clockOn || musicOn) ? BarMetrics.itemSpacing + BarMetrics.music : 0)
+            + (clockOn ? BarMetrics.clock + BarMetrics.itemSpacing : 0)
+            + BarMetrics.music
         let weatherPart: CGFloat = weatherOn ? BarMetrics.weather : 0
         let pomodoroPart: CGFloat = pomodoroOn ? BarMetrics.pomodoro : 0
         let networkPart: CGFloat = networkOn ? BarMetrics.network : 0
@@ -110,8 +103,6 @@ struct CompactWidgetBarView: View {
         .offset(x: (rightSum - leftSum) / 2)
     }
 
-    private var attentionOnFlag: Bool { pomodoroManager.awaitingAttention }
-
     private var backgroundpill: some View {
         // 与展开态同款形状：顶部沿屏幕边以内凹肩线过渡，底部圆角收尾
         NotchShape(topCornerRadius: 6, bottomCornerRadius: 10)
@@ -128,31 +119,25 @@ struct CompactWidgetBarView: View {
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 
-    // MARK: - 空闲角色块（KuroCat 帧动画：待机/眨眼/开心/害羞）
+    // MARK: - 空闲表情块（会眨眼的极简脸；音乐 logo 的空闲替身）
 
     private var idleFaceBlock: some View {
         TimelineView(.periodic(from: .now, by: 0.1)) { context in
-            Image(kuroFrameName(context.date))
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 42, height: 52)
+            let phase = context.date.timeIntervalSinceReferenceDate
+                .truncatingRemainder(dividingBy: 3.4)
+            let blinking = phase < 0.24
+            HStack(spacing: 5) {
+                Capsule()
+                    .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
+                    .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
+                Capsule()
+                    .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
+                    .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
+            }
         }
     }
 
-    /// 帧循环节奏：待机 2.8s → 眨眼 0.3s → 待机 1.2s → 开心 1.2s → 待机 1.5s → 害羞 1.2s → 循环
-    private func kuroFrameName(_ date: Date) -> String {
-        let phase = date.timeIntervalSinceReferenceDate
-            .truncatingRemainder(dividingBy: 8.2)
-        if phase < 2.8 { return "kuro-idle" }
-        if phase < 3.1 { return "kuro-blink" }
-        if phase < 4.3 { return "kuro-idle" }
-        if phase < 5.5 { return "kuro-happy" }
-        if phase < 7.0 { return "kuro-idle" }
-        if phase < 8.2 { return "kuro-shy" }
-        return "kuro-idle"
-    }
-
-    // MARK: - 时钟块    // MARK: - 时钟块（日期小字在上 + 时间大字在下）
+    // MARK: - 时钟块（日期小字在上 + 时间大字在下）
 
     private var clockBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
