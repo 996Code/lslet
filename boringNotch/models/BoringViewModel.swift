@@ -83,14 +83,15 @@ class BoringViewModel: NSObject, ObservableObject {
             .removeDuplicates()
 
         // 前台应用全屏（FullscreenMonitor，hideInFullscreen 开关）：非刘海屏也要藏起收起药丸
-        let appFullscreenPublisher = FullscreenMonitor.shared.$isFullscreenAppActive
+        let appFullscreenPublisher = FullscreenMonitor.shared.$fullscreenScreens
             .removeDuplicates()
 
         // Combine all: screen UUID, fullscreen status, enabled setting, app fullscreen
         Publishers.CombineLatest4(screenPublisher, fullscreenStatusPublisher, enabledPublisher, appFullscreenPublisher)
-            .map { screenUUID, fullscreenStatus, enabled, appFullscreen in
+            .map { screenUUID, fullscreenStatus, enabled, appFullscreenScreens in
                 let isFullscreen = fullscreenStatus[screenUUID] ?? false
-                let hideByAppFullscreen = Defaults[.hideInFullscreen] && appFullscreen
+                let hideByAppFullscreen = Defaults[.hideInFullscreen]
+                    && appFullscreenScreens.contains(screenUUID)
                 return (enabled && isFullscreen) || hideByAppFullscreen
             }
             .removeDuplicates()
@@ -143,9 +144,8 @@ class BoringViewModel: NSObject, ObservableObject {
     }
 
     func open() {
-        // 前台应用全屏时小岛自动隐藏（对标 Nook X）
-        Logger(subsystem: "com.islet.app", category: "debug").notice("open() gate: hideInFullscreen=\(Defaults[.hideInFullscreen]) fsActive=\(FullscreenMonitor.shared.isFullscreenAppActive)")
-        if Defaults[.hideInFullscreen], FullscreenMonitor.shared.isFullscreenAppActive {
+        // 前台应用全屏时小岛自动隐藏（对标 Nook X；按本窗口所在屏判断）
+        if Defaults[.hideInFullscreen], FullscreenMonitor.shared.isFullscreen(on: screenUUID) {
             return
         }
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
@@ -189,6 +189,22 @@ class BoringViewModel: NSObject, ObservableObject {
         if wasLauncher {
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }
+    }
+
+    /// 无视图钉强制收起（引导结束等程序性兜底场景专用；用户交互仍走 close()）。
+    func forceClose() {
+        let pinned = Defaults[.keepNotchExpanded]
+        if pinned { Defaults[.keepNotchExpanded] = false }
+        close()
+        if pinned { Defaults[.keepNotchExpanded] = true }
+    }
+
+    /// 仅刷新收起尺寸（屏幕/刘海高度变化时）。
+    /// 不带 close() 清 sneakPeek HUD 的副作用——位置刷新路径用它。
+    func refreshClosedSize() {
+        guard notchState == .closed else { return }
+        notchSize = getClosedNotchSize(screenUUID: screenUUID)
+        closedNotchSize = notchSize
     }
 
     func closeHello() {

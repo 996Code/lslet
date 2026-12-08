@@ -16,8 +16,16 @@ final class FullscreenMonitor: ObservableObject {
 
     static let shared = FullscreenMonitor()
 
-    /// 当前是否有应用处于全屏。
-    @Published private(set) var isFullscreenAppActive = false
+    /// 有前台全屏应用的屏幕 UUID 集合（多显示器下每屏独立判断）。
+    @Published private(set) var fullscreenScreens: Set<String> = []
+
+    /// 某屏上是否有全屏应用（UUID 为空时按"任意屏"判断）。
+    func isFullscreen(on screenUUID: String?) -> Bool {
+        if let screenUUID {
+            return fullscreenScreens.contains(screenUUID)
+        }
+        return !fullscreenScreens.isEmpty
+    }
 
     private var timer: Timer?
     private var spaceObserver: (any NSObjectProtocol)?
@@ -52,18 +60,21 @@ final class FullscreenMonitor: ObservableObject {
             start()
         } else {
             stop()
-            isFullscreenAppActive = false
+            fullscreenScreens = []
         }
     }
 
     func start() {
         guard timer == nil else { return }
         check()
-        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        // .common：菜单跟踪/拖拽期间轮询不暂停
+        let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.check()
             }
         }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     func stop() {
@@ -74,40 +85,54 @@ final class FullscreenMonitor: ObservableObject {
     /// 检测并更新状态（收起动作由持有 vm 的视图层响应）。
     func check() {
         let detected = Self.detectFullscreen()
-        if detected != isFullscreenAppActive {
-            Logger(subsystem: "com.islet.app", category: "debug").notice("fullscreen state -> \(detected)")
-            isFullscreenAppActive = detected
+        if detected != fullscreenScreens {
+            Logger(subsystem: "com.islet.app", category: "debug").notice("fullscreen screens -> \(detected)")
+            fullscreenScreens = detected
         }
     }
 
-    /// 屏幕上是否有铺满屏幕的其他进程零层窗口（= 全屏应用）。
+    /// 逐屏检测：该屏上是否有铺满整屏的其他进程零层窗口（= 全屏应用）。
     /// 只读窗口边界与 PID，不读窗口标题，无需屏幕录制权限。
-    private static func detectFullscreen() -> Bool {
-        guard let screen = NSScreen.main else { return false }
-        let frame = screen.frame
+    private static func detectFullscreen() -> Set<String> {
         guard let list = CGWindowListCopyWindowInfo(
             [.optionOnScreenOnly, .excludeDesktopElements],
             kCGNullWindowID
         ) as? [[String: Any]] else {
-            return false
+            return []
         }
+
+        // 收集其他进程的零层窗口边界
+        var foreignBounds: [CGRect] = []
         for info in list {
             guard let layer = info[kCGWindowLayer as String] as? Int, layer == 0,
+                  let pid = info[kCGWindowOwnerPID as String] as? Int32,
+                  pid != ProcessInfo.processInfo.processIdentifier,
                   let boundsDict = info[kCGWindowBounds as String] as? [String: CGFloat] else {
                 continue
             }
-            let bounds = CGRect(
+            foreignBounds.append(CGRect(
                 x: boundsDict["X"] ?? 0,
                 y: boundsDict["Y"] ?? 0,
                 width: boundsDict["Width"] ?? 0,
                 height: boundsDict["Height"] ?? 0
-            )
-            if abs(bounds.width - frame.width) < 8, abs(bounds.height - frame.height) < 8,
-               let pid = info[kCGWindowOwnerPID as String] as? Int32,
-               pid != ProcessInfo.processInfo.processIdentifier {
-                return true
+            ))
+        }
+
+        var result: Set<String> = []
+        for screen in NSScreen.screens {
+            guard let uuid = screen.displayUUID else { continue }
+            let frame = screen.frame
+            for bounds in foreignBounds {
+                // 尺寸与中心都对上才认定铺满该屏（同尺寸双屏不能只看宽高）
+                if abs(bounds.width - frame.width) < 8,
+                   abs(bounds.height - frame.height) < 8,
+                   abs(bounds.midX - frame.midX) < 8,
+                   abs(bounds.midY - frame.midY) < 8 {
+                    result.insert(uuid)
+                    break
+                }
             }
         }
-        return false
+        return result
     }
 }

@@ -176,9 +176,10 @@ struct ContentView: View {
                             }
                         }
                     }
-                    .onChange(of: fullscreenMonitor.isFullscreenAppActive) { _, isFullscreen in
-                        // 前台应用进入全屏时收起小岛（对标 Nook X）
-                        if isFullscreen, Defaults[.hideInFullscreen], vm.notchState == .open {
+                    .onChange(of: fullscreenMonitor.fullscreenScreens) { _, _ in
+                        // 前台应用进入全屏时收起小岛（对标 Nook X；按本窗口所在屏判断）
+                        if Defaults[.hideInFullscreen], vm.notchState == .open,
+                           fullscreenMonitor.isFullscreen(on: vm.screenUUID) {
                             vm.close()
                         }
                     }
@@ -593,6 +594,11 @@ struct ContentView: View {
     }
 
     private func doOpen() {
+        // 岛上横幅（番茄钟/健康提醒）只画在收起态：展开时主动撤掉，
+        // 避免横幅被展开中途截断、定时器还在跑
+        if coordinator.expandingView.show {
+            coordinator.expandingView.show = false
+        }
         withAnimation(animationSpring) {
             vm.open()
         }
@@ -615,17 +621,19 @@ struct ContentView: View {
             
             guard vm.notchState == .closed,
                   !coordinator.sneakPeek.show,
+                  !coordinator.expandingView.show,
                   Defaults[.openNotchOnHover] else { return }
-            
+
             hoverTask = Task {
                 try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))
                 guard !Task.isCancelled else { return }
-                
+
                 await MainActor.run {
                     guard self.vm.notchState == .closed,
                           self.isHovering,
-                          !self.coordinator.sneakPeek.show else { return }
-                    
+                          !self.coordinator.sneakPeek.show,
+                          !self.coordinator.expandingView.show else { return }
+
                     self.doOpen()
                 }
             }

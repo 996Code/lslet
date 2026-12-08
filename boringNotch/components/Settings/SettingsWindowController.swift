@@ -39,7 +39,11 @@ class SettingsWindowController: NSWindowController {
     
     private func setupWindow() {
         guard let window = window else { return }
-        
+
+        // 初次创建时居中一次；之后重开保持用户拖动后的位置
+        if window.frame.origin == .zero {
+            window.center()
+        }
         window.title = String(localized: "Islet Settings")
         window.titlebarAppearsTransparent = false
         window.titleVisibility = .visible
@@ -78,10 +82,9 @@ class SettingsWindowController: NSWindowController {
             return
         }
         
-        // Show the window with proper ordering
+        // Show the window with proper ordering（窗口保持用户上次拖动的位置，不重置居中）
         window?.orderFrontRegardless()
         window?.makeKeyAndOrderFront(nil)
-        window?.center()
         
         // Activate the app and ensure window gets focus
         NSApp.activate(ignoringOtherApps: true)

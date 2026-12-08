@@ -116,6 +116,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if !Defaults[.showOnLockScreen] {
             adjustWindowPosition(changeAlpha: true)
         } else {
+            // 锁屏期间显示器可能变动（未触发参数通知），解锁时重算窗口位置
+            adjustWindowPosition(changeAlpha: false)
             disableSkyLightOnAllWindows()
         }
     }
@@ -459,7 +461,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         do {
                             try await Task.sleep(for: .seconds(3))
                             await MainActor.run {
-                                viewModel?.close()
+                                // 鼠标仍悬停时别抢收（hover-out 自有收起逻辑）
+                                guard let viewModel, viewModel.notchState == .open,
+                                      !viewModel.isMouseHovering() else { return }
+                                viewModel.close()
                             }
                         } catch { }
                     }
@@ -588,9 +593,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 if let window = windows[uuid], let viewModel = viewModels[uuid] {
                     positionWindow(window, on: screen, changeAlpha: changeAlpha)
 
-                    if viewModel.notchState == .closed {
-                        viewModel.close()
-                    }
+                    // 只刷新收起尺寸：close() 会顺手清掉 sneakPeek HUD
+                    viewModel.refreshClosedSize()
                 }
             }
         } else {
@@ -624,9 +628,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             if let window = window {
                 positionWindow(window, on: selectedScreen, changeAlpha: changeAlpha)
 
-                if vm.notchState == .closed {
-                    vm.close()
-                }
+                // 只刷新收起尺寸：close() 会顺手清掉 sneakPeek HUD
+                vm.refreshClosedSize()
             }
         }
     }
@@ -655,9 +658,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         NSApp.setActivationPolicy(.accessory)
                         NSApp.deactivate()
                         // 引导期间刘海可能被点开且无法自动收起（handleHover 在 firstLaunch 时被忽略），
-                        // 这里兜底收拢
+                        // 这里兜底收拢（无视图钉，程序性兜底）
                         Task { @MainActor in
-                            self.vm.close()
+                            self.vm.forceClose()
                         }
                     },
                     onOpenSettings: {
