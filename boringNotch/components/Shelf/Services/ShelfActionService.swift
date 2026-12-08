@@ -19,6 +19,10 @@ enum ShelfActionService {
                 NSWorkspace.shared.open(url)
             }
         case .link(let url):
+            // 限定 http/https：非沙箱本 app 不做其它 scheme 的 confused deputy
+            guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else {
+                return
+            }
             NSWorkspace.shared.open(url)
         case .text(let string):
             NSPasteboard.general.clearContents()

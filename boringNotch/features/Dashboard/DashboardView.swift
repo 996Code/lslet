@@ -128,8 +128,10 @@ struct DashboardCalendarCardView: View {
                             }
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                // 点击跳转日历/提醒事项 App 对应条目
-                                if let url = event.url {
+                                // 点击跳转日历/提醒事项 App 对应条目。
+                                // 不直开 event.url（EKEvent 的 URL 字段可被 .ics
+                                // 邀请携带任意 scheme），用安全构造的 ical 深链
+                                if let url = event.calendarAppURL() {
                                     NSWorkspace.shared.open(url)
                                 }
                             }

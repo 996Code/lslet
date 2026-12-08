@@ -63,13 +63,14 @@ class TemporaryFileStorageService {
         
         switch type {
         case .data(let data, let suggestedName):
-            let filename = suggestedName ?? ".dat"
+            // suggestedName 来自拖拽源 App，完全可控——只取末段文件名防 ../ 穿越
+            let filename = (suggestedName as NSString?)?.lastPathComponent ?? ".dat"
             let dirURL = tempDir.appendingPathComponent(uuid, isDirectory: true)
             let fileURL = dirURL.appendingPathComponent(filename)
-            
+
             do {
                 try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
-                try data.write(to: fileURL)
+                try data.write(to: fileURL, options: .atomic)
                 return fileURL
             } catch {
                 print("Error: \(error)")
@@ -165,7 +166,8 @@ class TemporaryFileStorageService {
                 let archiveURL = workingDir.appendingPathComponent(archiveName)
                 // Run zip from the parent directory so the folder is stored as top-level entry
                 let parent = src.deletingLastPathComponent()
-                let args = ["-r", "-q", archiveURL.path, baseName]
+                // ./ 前缀防文件名以 - 开头被 zip 当选项解析
+                let args = ["-r", "-q", archiveURL.path, "./\(baseName)"]
                 let ok = runZip(arguments: args, currentDirectory: parent)
                 if ok {
                     return archiveURL
@@ -178,7 +180,7 @@ class TemporaryFileStorageService {
                 let archiveURL = workingDir.appendingPathComponent(archiveName)
                 let parent = src.deletingLastPathComponent()
                 // -j to junk paths and store only the file
-                let args = ["-j", "-q", archiveURL.path, baseName]
+                let args = ["-j", "-q", archiveURL.path, "./\(baseName)"]
                 let ok = runZip(arguments: args, currentDirectory: parent)
                 if ok {
                     return archiveURL
@@ -230,15 +232,11 @@ class TemporaryFileStorageService {
     
     
     private func createWeblocContent(for url: URL) -> String {
-        return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>URL</key>
-            <string>\(url.absoluteString)</string>
-        </dict>
-        </plist>
-        """
+        // 经 PropertyListSerialization 序列化：字符串插值遇到 &/引号会产生非法 plist
+        let dict = ["URL": url.absoluteString] as NSDictionary
+        guard let data = try? PropertyListSerialization.data(
+            fromPropertyList: dict, format: .xml, options: 0
+        ) else { return "" }
+        return String(data: data, encoding: .utf8) ?? ""
     }
 }

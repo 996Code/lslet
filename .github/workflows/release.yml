@@ -121,8 +121,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "${SPARKLE_PRIVATE_KEY:-}" ]]; then
-            echo "::warning::SPARKLE_PRIVATE_KEY 未配置，跳过 appcast 生成（自动更新不可用）"
-            exit 0
+            echo "::error::SPARKLE_PRIVATE_KEY 未配置——appcast 将保持空 channel，自动更新静默不可用。请在仓库 Secrets 配置后重跑。"
+            exit 1
           fi
 
           # 取出与工程中 pin 的 Sparkle 版本一致的 generate_appcast

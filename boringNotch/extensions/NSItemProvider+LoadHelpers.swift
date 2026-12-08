@@ -185,11 +185,13 @@ extension NSItemProvider {
                     return
                 }
 
+                // 超大文本（如剪贴板 100MB）会经主线程 JSON 编码+落盘卡死数秒
+                let maxTextBytes = 1_048_576  // 1MB
                 if let string = item as? String {
-                    cont.resume(returning: string)
+                    cont.resume(returning: string.utf8.count <= maxTextBytes ? string : nil)
                 } else if let data = item as? Data,
                           let string = String(data: data, encoding: .utf8) {
-                    cont.resume(returning: string)
+                    cont.resume(returning: data.count <= maxTextBytes ? string : nil)
                 } else {
                     cont.resume(returning: nil)
                 }
