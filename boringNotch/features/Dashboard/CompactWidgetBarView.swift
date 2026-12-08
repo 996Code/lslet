@@ -224,13 +224,11 @@ private struct BlinkingFaceView: View {
     @State private var blinking = false
 
     var body: some View {
+        // 布局帧恒定（6×8），眨眼只做视觉变换：宽度参与布局的话，
+        // 左段右对齐会把时钟向左顶 2pt，眨一次错位一次
         HStack(spacing: 5) {
-            Capsule()
-                .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
-                .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
-            Capsule()
-                .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
-                .frame(width: blinking ? 7 : 6, height: blinking ? 1.5 : 8)
+            eye
+            eye
         }
         .task {
             while !Task.isCancelled {
@@ -241,5 +239,13 @@ private struct BlinkingFaceView: View {
                 withAnimation(.easeInOut(duration: 0.1)) { blinking = false }
             }
         }
+    }
+
+    /// 单只眼睛：固定 6×8 布局帧，眨眼用 scaleEffect 纵向压缩（不参与布局）。
+    private var eye: some View {
+        Capsule()
+            .fill(Color.white.opacity(blinking ? 0.5 : 0.85))
+            .frame(width: 6, height: 8)
+            .scaleEffect(y: blinking ? 0.2 : 1, anchor: .center)
     }
 }
