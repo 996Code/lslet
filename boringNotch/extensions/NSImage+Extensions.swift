@@ -28,7 +28,15 @@ extension NSImage {
             let width = cgImage.width
             let height = cgImage.height
             let totalPixels = width * height
-            
+
+            // 0 尺寸图：除以 totalPixels 会得 NaN 进 NSColor（色彩失真）
+            guard totalPixels > 0 else {
+                DispatchQueue.main.async {
+                    completion(nil)
+                }
+                return
+            }
+
             guard let context = CGContext(data: nil,
                                           width: width,
                                           height: height,

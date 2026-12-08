@@ -337,13 +337,12 @@ extension Defaults.Keys {
     // Show or hide the title bar
     static let hideTitleBar = Key<Bool>("hideTitleBar", default: true)
     
-    // Helper to determine the default media controller based on NowPlaying deprecation status
+    // Helper to determine the default media controller
+    // 键默认值在静态注册时求值，此时 MediaRemote 弃用检测（异步）必然尚未
+    // 完成——isNowPlayingDeprecated 恒为 false，等价于直接返回 .nowPlaying；
+    // 检测完成后 setActiveControllerBasedOnPreference 会纠正实际控制器
     static var defaultMediaController: MediaControllerType {
-        if MusicManager.shared.isNowPlayingDeprecated {
-            return .appleMusic
-        } else {
-            return .nowPlaying
-        }
+        .nowPlaying
     }
 
     static let didClearLegacyURLCacheV1 = Key<Bool>("didClearLegacyURLCache_v1", default: false)

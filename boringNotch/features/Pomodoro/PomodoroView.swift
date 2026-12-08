@@ -63,7 +63,7 @@ struct PomodoroPanelView: View {
 
                 Spacer(minLength: 0)
 
-                Text("今天")
+                Text("Today")
                     .font(.system(size: 8))
                     .foregroundStyle(.gray)
                 Text("\(pomodoroManager.completedToday)")
@@ -154,13 +154,13 @@ struct PomodoroPanelView: View {
                     }
                 } else {
                     // 开始类型可选：专注 / 短休息 / 长休息
-                    Button("专注") {
+                    Button("Focus") {
                         pomodoroManager.startWorking()
                     }
-                    Button("短休息") {
+                    Button("Short break") {
                         pomodoroManager.startShortBreak()
                     }
-                    Button("长休息") {
+                    Button("Long break") {
                         pomodoroManager.startLongBreak()
                     }
                     Button("Reset") {

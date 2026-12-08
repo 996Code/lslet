@@ -9,6 +9,7 @@ import AppKit
 import Combine
 import Foundation
 
+@MainActor
 final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     func updatePlaybackInfo() async {
         await fetchFavoriteStateIfSupported()
@@ -101,16 +102,19 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
 
     deinit {
         streamTask?.cancel()
-        
+
         if let pipeHandler = self.pipeHandler {
             Task { await pipeHandler.close()
             }
         }
-        
+
         if let process = self.process {
             if process.isRunning {
                 process.terminate()
-                process.waitUntilExit()
+                // deinit 常发生在主线程（切控制器），同步 waitUntilExit 会卡顿
+                DispatchQueue.global(qos: .utility).async {
+                    process.waitUntilExit()
+                }
             }
         }
 

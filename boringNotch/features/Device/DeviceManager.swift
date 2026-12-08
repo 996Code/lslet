@@ -137,11 +137,14 @@ final class DeviceManager: ObservableObject {
     func start() {
         guard timer == nil else { return }
         sample()
-        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+        // .common：菜单跟踪/拖拽期间计时器不暂停
+        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.sample()
             }
         }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     func stop() {
@@ -151,22 +154,37 @@ final class DeviceManager: ObservableObject {
 
     // MARK: - 采样
 
+    /// IOKit/statfs 采样移后台执行，快照回主线程发布（避免主线程微卡顿）。
     func sample() {
-        var next = snapshot
-        next.cpuUsage = sampleCPU()
-        sampleMemory(into: &next)
-        next.gpuUsage = sampleGPU()
-        sampleTemperatures(into: &next)
-        sampleDisk(into: &next)
-        next.thermalState = ProcessInfo.processInfo.thermalState
-        // 数值无实质变化时不发布，避免每 2 秒无谓的全局重绘
-        if !next.almostEquals(snapshot) {
-            snapshot = next
+        let base = snapshot
+        let prevTicks = previousTicks
+        Task.detached(priority: .utility) { [weak self] in
+            var next = base
+            let (cpu, ticks) = Self.sampleCPU(previousTicks: prevTicks)
+            next.cpuUsage = cpu
+            Self.sampleMemory(into: &next)
+            next.gpuUsage = Self.sampleGPU()
+            Self.sampleDisk(into: &next)
+            next.thermalState = ProcessInfo.processInfo.thermalState
+            let finished = next
+            let finishedTicks = ticks
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.previousTicks = finishedTicks
+                var applied = finished
+                self.sampleTemperatures(into: &applied)
+                // 数值无实质变化时不发布，避免每 2 秒无谓的全局重绘
+                if !applied.almostEquals(self.snapshot) {
+                    self.snapshot = applied
+                }
+            }
         }
     }
 
-    /// CPU 总占用：PROCESSOR_CPU_LOAD_INFO 相邻两轮差值。
-    private func sampleCPU() -> Double {
+    /// CPU 总占用：PROCESSOR_CPU_LOAD_INFO 相邻两轮差值（纯计算，可后台）。
+    nonisolated private static func sampleCPU(
+        previousTicks: [(used: Double, total: Double)]
+    ) -> (Double, [(used: Double, total: Double)]) {
         var processorCount: mach_msg_type_number_t = 0
         var cpuInfo: processor_info_array_t? = nil
         var cpuInfoCount: mach_msg_type_number_t = 0
@@ -177,8 +195,7 @@ final class DeviceManager: ObservableObject {
         )
         defer { mach_port_deallocate(mach_task_self_, host) }
         guard kr == KERN_SUCCESS, let info = cpuInfo else {
-            previousTicks = []
-            return 0
+            return (0, [])
         }
         defer {
             let size = vm_size_t(cpuInfoCount) * vm_size_t(MemoryLayout<integer_t>.stride)
@@ -200,13 +217,12 @@ final class DeviceManager: ObservableObject {
                 totalDelta += max(total - previousTicks[core].total, 0)
             }
         }
-        previousTicks = ticks
-        guard totalDelta > 0 else { return 0 }
-        return min(usedDelta / totalDelta * 100, 100)
+        guard totalDelta > 0 else { return (0, ticks) }
+        return (min(usedDelta / totalDelta * 100, 100), ticks)
     }
 
     /// 内存占用 = 活跃 + 联动 + 压缩（与活动监视器的「已使用」口径一致）。
-    private func sampleMemory(into next: inout DeviceSnapshot) {
+    nonisolated private static func sampleMemory(into next: inout DeviceSnapshot) {
         var stats = vm_statistics64_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64_data_t>.size / MemoryLayout<integer_t>.size)
         let host = mach_host_self()
@@ -223,7 +239,7 @@ final class DeviceManager: ObservableObject {
     }
 
     /// GPU 占用：IOAccelerator 注册表的 PerformanceStatistics["Device Utilization %"]。
-    private func sampleGPU() -> Double? {
+    nonisolated private static func sampleGPU() -> Double? {
         var iterator: io_iterator_t = 0
         let matching = IOServiceMatching("IOAccelerator")
         guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else {
@@ -253,7 +269,7 @@ final class DeviceManager: ObservableObject {
         return min(max(utilization, 0), 100)
     }
 
-    /// 温度：SMC 常用键探测，取第一个有效读数。
+    /// 温度：SMC 常用键探测，取第一个有效读数（用实例 SMC 连接，主线程调用）。
     private func sampleTemperatures(into next: inout DeviceSnapshot) {
         next.cpuTemp = firstValidTemperature(
             keys: ["TC0P", "TC0D", "Tp01", "Tp05", "Tp09", "Tp0D", "pTRC"]
@@ -263,8 +279,8 @@ final class DeviceManager: ObservableObject {
         )
     }
 
-    /// 磁盘：根卷占用。
-    private func sampleDisk(into next: inout DeviceSnapshot) {
+    /// 磁盘：根卷占用（纯计算，可后台）。
+    nonisolated private static func sampleDisk(into next: inout DeviceSnapshot) {
         var stat = statfs()
         guard statfs("/", &stat) == 0 else { return }
         let blockSize = Double(stat.f_bsize)

@@ -194,7 +194,7 @@ final class ImageProcessingService {
             }
             let ciImage = CIImage(cgImage: cgImage)
             let context = CIContext()
-            let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
+            let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
             let options: [CIImageRepresentationOption: Any] = [
                 CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String): quality
             ]
@@ -227,7 +227,7 @@ final class ImageProcessingService {
         }
 
         // Preserve the source color space for exact color matching
-        let colorSpace = srcCG.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+        let colorSpace = srcCG.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
         let ciContext = CIContext(options: [.workingColorSpace: colorSpace])
 
         // Render using the CIContext with matching color space

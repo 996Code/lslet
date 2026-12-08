@@ -192,7 +192,8 @@ final class HealthReminderManager: ObservableObject {
         interval: TimeInterval
     ) {
         guard Defaults[.islandNotifications] else { return }
-        let timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+        // .common：菜单跟踪/拖拽期间计时器不暂停（横幅节奏不受交互打断）
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.showIslandBanner(
                     identifier: identifier,
@@ -202,6 +203,7 @@ final class HealthReminderManager: ObservableObject {
                 )
             }
         }
+        RunLoop.main.add(timer, forMode: .common)
         bannerTimers.append(timer)
     }
 

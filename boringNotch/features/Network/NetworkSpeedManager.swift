@@ -54,11 +54,14 @@ final class NetworkSpeedManager: ObservableObject {
         guard timer == nil else { return }
         if localIP.isEmpty { localIP = Self.primaryIPv4() ?? "" }
         sample()
-        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
+        // .common：菜单跟踪/拖拽期间网速采样不暂停（差分用真实 elapsed，跳拍不产生错值）
+        let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.sample()
             }
         }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     func stop() {

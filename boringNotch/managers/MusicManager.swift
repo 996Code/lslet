@@ -12,8 +12,9 @@ import SwiftUI
 let defaultImage: NSImage = .init(
     systemSymbolName: "heart.fill",
     accessibilityDescription: "Album Art"
-)!
+) ?? NSImage()
 
+@MainActor
 class MusicManager: ObservableObject {
     // MARK: - Properties
     static let shared = MusicManager()
@@ -96,9 +97,15 @@ class MusicManager: ObservableObject {
     }
 
     deinit {
-        destroy()
+        // deinit 无法调用主 actor 隔离方法（存储属性直接访问是允许的）
+        debounceIdleTask?.cancel()
+        cancellables.removeAll()
+        controllerCancellables.removeAll()
+        flipWorkItem?.cancel()
+        transitionWorkItem?.cancel()
+        activeController = nil
     }
-    
+
     public func destroy() {
         debounceIdleTask?.cancel()
         cancellables.removeAll()

@@ -10,6 +10,7 @@ import ApplicationServices
 import Defaults
 import AVFoundation
 
+// 14 = NX_SYSDEFINED（系统定义事件，macOS 无对应枚举名）——稳定平台常量
 private let kSystemDefinedEventType = CGEventType(rawValue: 14)!
 
 final class MediaKeyInterceptor {

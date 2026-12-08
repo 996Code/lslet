@@ -55,7 +55,7 @@ struct BatteryView: View {
                 .fill(batteryColor)
                 .frame(
                     width: CGFloat(((CGFloat(CFloat(levelBattery)) / 100) * (batteryWidth - 6))),
-                    height: (batteryWidth - 2.75) - 18
+                    height: max(batteryWidth - 2.75 - 18, 0)
                 )
                 .padding(.leading, 2)
 

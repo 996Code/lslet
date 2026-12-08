@@ -15,7 +15,7 @@ class BatteryActivityManager {
     var onTimeToFullChargeChange: ((Int) -> Void)?
 
     private var batterySource: CFRunLoopSource?
-    private var observers: [(BatteryEvent) -> Void] = []
+    private var observers: [UUID: (BatteryEvent) -> Void] = [:]
     private var previousBatteryInfo: BatteryInfo?
     private var notificationQueue: [BatteryEvent] = []
     private var isProcessingNotifications = false
@@ -280,17 +280,16 @@ class BatteryActivityManager {
     
     /// Adds an observer to listen to battery changes
     /// - Parameter observer: The observer closure to be called on battery events
-    /// - Returns: The ID of the observer for later removal
-    func addObserver(_ observer: @escaping (BatteryEvent) -> Void) -> Int {
-        observers.append(observer)
-        return observers.count - 1
+    /// - Returns: 移除句柄（UUID 键字典存取，数组下标会因删除而错位）
+    func addObserver(_ observer: @escaping (BatteryEvent) -> Void) -> UUID {
+        let id = UUID()
+        observers[id] = observer
+        return id
     }
 
-    /// Removes an observer by its ID
-    /// - Parameter id: The ID of the observer to be removed
-    func removeObserver(byId id: Int) {
-        guard id >= 0 && id < observers.count else { return }
-        observers.remove(at: id)
+    /// Removes an observer by its handle
+    func removeObserver(byId id: UUID) {
+        observers.removeValue(forKey: id)
     }
     
     /// Notifies all observers of a battery event
@@ -298,7 +297,7 @@ class BatteryActivityManager {
     private func notifyObservers(event: BatteryEvent) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            for observer in self.observers {
+            for observer in self.observers.values {
                 observer(event)
             }
         }

@@ -177,9 +177,16 @@ struct CompactWidgetBarView: View {
 
     private var pomodoroBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(pomodoroManager.phase == .working ? "专注中" : "休息中")
-                .font(.system(size: 8, weight: .medium))
-                .foregroundStyle(pomodoroManager.phase == .working ? .orange : .green)
+            // 走 LocalizedStringKey 进目录（三元 String 字面量会退化为不查表）
+            if pomodoroManager.phase == .working {
+                Text("Focusing")
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.orange)
+            } else {
+                Text("On break")
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.green)
+            }
             Text(pomodoroManager.remaining.formattedTimer)
                 .font(.system(size: 15, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)

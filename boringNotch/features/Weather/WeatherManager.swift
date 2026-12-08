@@ -30,6 +30,8 @@ final class WeatherManager: NSObject, ObservableObject {
     }
 
     private var fetchTask: Task<Void, Never>?
+    /// 递增请求代数：被顶替的旧任务不得复位新任务的 isLoading。
+    private var fetchGeneration = 0
     private let locationManager = CLLocationManager()
     private var locationContinuation: CheckedContinuation<CLLocation?, Never>?
     private var cachedLocation: CLLocation?
@@ -79,11 +81,18 @@ final class WeatherManager: NSObject, ObservableObject {
         }
 
         fetchTask?.cancel()
+        // 请求代数：被顶替的旧任务的 defer 不得复位新任务的 isLoading
+        fetchGeneration += 1
+        let generation = fetchGeneration
         fetchTask = Task { [weak self] in
             guard let self else { return }
             self.isLoading = true
             self.lastError = nil
-            defer { self.isLoading = false }
+            defer {
+                if self.fetchGeneration == generation {
+                    self.isLoading = false
+                }
+            }
 
             do {
                 let snapshot = try await self.loadSnapshot()
@@ -195,6 +204,10 @@ final class WeatherManager: NSObject, ObservableObject {
 
     // MARK: - 定位
 
+    /// 在途的定位任务：并发调用共用一次请求，
+    /// 避免两个 continuation 抢占同一槽位（旧 continuation 永不 resume 会挂死/trap）。
+    private var locationTask: Task<CLLocation?, Never>?
+
     /// 请求一次定位（10 分钟内复用缓存）。
     func currentLocation() async throws -> CLLocation? {
         // ===== 授权 =====
@@ -221,7 +234,22 @@ final class WeatherManager: NSObject, ObservableObject {
            Date().timeIntervalSince(cached.timestamp) < 600 {
             return cached
         }
-        return await withCheckedContinuation { continuation in
+        if let inFlight = locationTask {
+            return await inFlight.value
+        }
+        let task = Task { [weak self] () -> CLLocation? in
+            guard let self else { return nil }
+            return await self.performSingleLocationRequest()
+        }
+        locationTask = task
+        let result = await task.value
+        locationTask = nil
+        return result
+    }
+
+    /// 单次定位请求（保证同时只有一个 continuation 在槽位上）。
+    private func performSingleLocationRequest() async -> CLLocation? {
+        await withCheckedContinuation { continuation in
             locationContinuation = continuation
             locationManager.startUpdatingLocation()
             locationManager.requestLocation()

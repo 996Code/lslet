@@ -9,6 +9,9 @@ import Foundation
 import AppKit
 import Combine
 
+/// 控制器全部钉在主 actor：@Published 状态只允许主线程读写，
+/// 系统回调（MediaRemote 流/DistributedNotification/WebSocket）经 await 自动回主。
+@MainActor
 protocol MediaControllerProtocol: ObservableObject {
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> { get }
     var supportsVolumeControl: Bool { get }
