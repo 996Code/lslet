@@ -31,6 +31,8 @@ jobs:
     env:
       VERSION: ${{ github.event.inputs.version || github.ref_name }}
       IS_PRERELEASE: ${{ contains(github.ref_name, '-') && 'true' || 'false' }}
+      # 给 appcast/Summary 判断用：没有签名密钥就跳过自动更新产物，不影响发布
+      SPARKLE_KEY_SET: ${{ secrets.SPARKLE_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,17 +116,13 @@ jobs:
           fi
 
       - name: Generate signed appcast
+        if: env.SPARKLE_KEY_SET == 'true'
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v${{ env.VERSION }}
         run: |
           set -euo pipefail
-          if [[ -z "${SPARKLE_PRIVATE_KEY:-}" ]]; then
-            echo "::error::SPARKLE_PRIVATE_KEY 未配置——appcast 将保持空 channel，自动更新静默不可用。请在仓库 Secrets 配置后重跑。"
-            exit 1
-          fi
-
           # 取出与工程中 pin 的 Sparkle 版本一致的 generate_appcast
           SPARKLE_VERSION=$(python3 - "$PROJECT_NAME.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved" <<'PY'
           import json, sys
@@ -174,5 +172,9 @@ jobs:
           {
             echo "✅ Islet ${TAG} 发布完成"
             echo "📦 DMG: ${APP_NAME}.dmg"
-            echo "🔄 自动更新 appcast 已更新"
+            if [[ "$SPARKLE_KEY_SET" == "true" ]]; then
+              echo "🔄 自动更新 appcast 已更新"
+            else
+              echo "⚠️ 未配置 SPARKLE_PRIVATE_KEY，跳过 appcast——用户手动下载 DMG，应用内自动更新暂不可用"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
