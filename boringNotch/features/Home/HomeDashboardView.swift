@@ -37,8 +37,6 @@ struct HomeDashboardView: View {
     @Default(.notificationAppWhitelist) private var whitelist
     @ObservedObject private var hub = NotificationHub.shared
     @State private var axAuthorized = false
-    /// 调试/发现用：最近一次读到的带角标 App（白名单挑选用）
-    @State private var discovered: [DockBadge] = []
 
     // 原先「排版」页的设置，并入本页
     @Default(.cardStyle) private var cardStyle
@@ -69,13 +67,17 @@ struct HomeDashboardView: View {
             DeviceManager.shared.setConsumer("settingsPreview", active: true)
             NetworkSpeedManager.shared.setConsumer("settingsPreview", active: true)
             NotificationHub.shared.setConsumer("settings-preview", active: true)
-            Task {
-                axAuthorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
-                discovered = await XPCHelperClient.shared.dockBadges()
-            }
+            // 权限状态查主进程（DockBadgeReader）——角标读取就在主进程；
+            // 之前查的是 XPC helper 的授权（独立 TCC 身份），用户勾了主 App
+            // 它还是 false，出现「角标正常显示却提示需要授权」的错位
+            axAuthorized = DockBadgeReader.isTrusted
         }
-        .onReceive(NotificationCenter.default.publisher(for: .accessibilityAuthorizationChanged)) { note in
-            axAuthorized = (note.userInfo?["granted"] as? Bool) ?? DockBadgeReader.isTrusted
+        .onReceive(NotificationCenter.default.publisher(for: .accessibilityAuthorizationChanged)) { _ in
+            axAuthorized = DockBadgeReader.isTrusted
+        }
+        // 从系统设置授权完切回来时自动复查，权限行即时消失
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            axAuthorized = DockBadgeReader.isTrusted
         }
         .onDisappear {
             DeviceManager.shared.setConsumer("settingsPreview", active: false)

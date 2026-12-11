@@ -44,15 +44,18 @@ final class NotificationHub: ObservableObject {
     var total: Int { items.reduce(0) { $0 + $1.count } }
     var hasUnread: Bool { total > 0 }
 
-    /// 轮询间隔（Dock 角标变化没有可靠的通知，只能短周期读）
+    /// 轮询节奏：空闲 3s 一采；检测到用户切换/打开 App（正在清消息）时
+    /// 加速到 1s 一采，持续 8s——清完消息数字几乎立即跟上，空闲功耗不变。
+    /// Dock 角标变化没有可靠的通知，只能短周期读。
     private let pollInterval: TimeInterval = 3
+    private let boostInterval: TimeInterval = 1
+    private let boostDuration: TimeInterval = 8
     private var timer: Timer?
     private var consumers: Set<String> = []
     private var polling = false
-    /// 防抖：某轮 AX 读空/读错造成的瞬时抖动，要连续两轮一致才采纳——
-    /// 否则 3s 一轮的抖动会变成岛上消息位置不停互换
-    private var pending: [DockBadge]?
-    private var pendingHits = 0
+    private var lastPollAt: TimeInterval = 0
+    private var boostUntil: TimeInterval = 0
+    private var activationObserver: NSObjectProtocol?
 
     private init() {}
 
@@ -67,24 +70,60 @@ final class NotificationHub: ObservableObject {
     private func restartIfNeeded() {
         let wanted = !consumers.isEmpty && Defaults[.notificationsOnIsland]
         if wanted, timer == nil {
-            poll()
-            let t = Timer(timeInterval: pollInterval, repeats: true) { [weak self] _ in
+            poll(force: true)
+            // 1s 基准节拍；poll 内部按「空闲 ≥3s / 加速 ≥1s」自我门控
+            let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
                 Task { @MainActor in self?.poll() }
             }
             RunLoop.main.add(t, forMode: .common)
             timer = t
+            startActivationWatch()
         } else if !wanted {
             timer?.invalidate()
             timer = nil
+            stopActivationWatch()
             if !items.isEmpty { items = [] }
             if !candidates.isEmpty { candidates = [] }
         }
     }
 
+    /// 用户切换/打开 App = 很可能马上清消息 → 立即采样 + 进入 8s 加速窗。
+    /// 也覆盖从岛上点击图标启动 App 的场景（openApp 里会再触发一次）。
+    private func startActivationWatch() {
+        guard activationObserver == nil else { return }
+        let center = NSWorkspace.shared.notificationCenter
+        activationObserver = center.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.boost() }
+        }
+    }
+
+    private func stopActivationWatch() {
+        if let observer = activationObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            activationObserver = nil
+        }
+    }
+
+    /// 进入加速窗并立即采样（绕过最小间隔，最多每 0.5s 一次防事件风暴）。
+    func boost() {
+        boostUntil = Date().timeIntervalSinceReferenceDate + boostDuration
+        let now = Date().timeIntervalSinceReferenceDate
+        guard now - lastPollAt >= 0.5 else { return }
+        poll(force: true)
+    }
+
     // MARK: 采样
 
-    private func poll() {
+    /// 1s 基准节拍进来后按节奏门控：空闲 ≥3s、加速窗内 ≥1s；
+    /// force 绕过门控（启动首轮 / boost 触发）。
+    private func poll(force: Bool = false) {
         guard !polling else { return }
+        let now = Date().timeIntervalSinceReferenceDate
+        let minGap = (now < boostUntil ? boostInterval : pollInterval) - 0.05
+        if !force, now - lastPollAt < minGap { return }
+        lastPollAt = now
         polling = true
         // AX 逐 App 查询是同步 IPC，几十个 App 扫一遍要上百毫秒——
         // 必须放后台线程，占主线程会把日历加载/全部 UI 卡死
@@ -95,16 +134,21 @@ final class NotificationHub: ObservableObject {
 
             await MainActor.run {
                 self.polling = false
-                let sorted = self.applyWhitelist(badges).sorted { $0.count != $1.count
-                    ? $0.count > $1.count
-                    : $0.bundleID < $1.bundleID }
                 // 名称归一：两路来源给的 name 可能不一致（本地化名/英文名），
-                // 谁的 count 大谁上位时 name 会跟着抖——统一改用文件系统显示名
-                let filtered = sorted.map { badge in
-                    let stable = self.displayName(for: badge.bundleID)
-                    let name = (badge.bundleID.isEmpty || stable.isEmpty) ? badge.name : stable
-                    return DockBadge(bundleID: badge.bundleID, name: name, count: badge.count)
-                }
+                // 谁的 count 大谁上位时 name 会跟着抖——统一改用文件系统显示名。
+                // 排序在归一之后做：未读数降序，平级按显示名 ICU 序（中文按拼音）
+                let filtered = self.applyWhitelist(badges)
+                    .map { badge -> DockBadge in
+                        let stable = self.displayName(for: badge.bundleID)
+                        let name = (badge.bundleID.isEmpty || stable.isEmpty) ? badge.name : stable
+                        return DockBadge(bundleID: badge.bundleID, name: name, count: badge.count)
+                    }
+                    .sorted { a, b in
+                        if a.count != b.count { return a.count > b.count }
+                        let an = a.name.isEmpty ? a.bundleID : a.name
+                        let bn = b.name.isEmpty ? b.bundleID : b.name
+                        return an.localizedStandardCompare(bn) == .orderedAscending
+                    }
                 if self.candidates != badges { self.candidates = badges }
                 let whitelist = Defaults[.notificationAppWhitelist]
                 let manual = whitelist
@@ -112,22 +156,7 @@ final class NotificationHub: ObservableObject {
                     .map { DockBadge(bundleID: $0, name: self.displayName(for: $0), count: 0) }
                 if self.pinnedManual != manual { self.pinnedManual = manual }
 
-                if filtered == self.items {
-                    self.pending = nil
-                    self.pendingHits = 0
-                    return
-                }
-                // 与上一轮 pending 一致 → 连续两轮，判定为真变化；
-                // 单轮 AX 抖动（读空/读错）不上岛，否则 3s 一轮的抖动会变成位置洗牌
-                if filtered == self.pending {
-                    self.pendingHits += 1
-                } else {
-                    self.pending = filtered
-                    self.pendingHits = 1
-                }
-                guard self.pendingHits >= 2 else { return }
-                self.pending = nil
-                self.pendingHits = 0
+                guard filtered != self.items else { return }
                 withAnimation(.smooth(duration: 0.2)) {
                     self.items = filtered
                 }
@@ -144,13 +173,22 @@ final class NotificationHub: ObservableObject {
         return badges.filter { whitelist.contains($0.bundleID) }
     }
 
-    /// 设置页写入白名单后立即重算（不等 3s 轮询），否则勾选后要等 2 秒才有反馈。
+    /// 设置页写入白名单后立即重算（不等轮询），否则勾选后要等 2 秒才有反馈。
     func setWhitelist(_ list: [String]) {
         Defaults[.notificationAppWhitelist] = list
         let badges = DockBadgeReader.all()
-        items = applyWhitelist(badges).sorted { $0.count != $1.count
-            ? $0.count > $1.count
-            : $0.bundleID < $1.bundleID }
+        items = applyWhitelist(badges)
+            .map { badge -> DockBadge in
+                let stable = displayName(for: badge.bundleID)
+                let name = (badge.bundleID.isEmpty || stable.isEmpty) ? badge.name : stable
+                return DockBadge(bundleID: badge.bundleID, name: name, count: badge.count)
+            }
+            .sorted { a, b in
+                if a.count != b.count { return a.count > b.count }
+                let an = a.name.isEmpty ? a.bundleID : a.name
+                let bn = b.name.isEmpty ? b.bundleID : b.name
+                return an.localizedStandardCompare(bn) == .orderedAscending
+            }
         candidates = badges
         let manual = list
             .filter { bundleID in !badges.contains { $0.bundleID == bundleID } }
@@ -161,10 +199,13 @@ final class NotificationHub: ObservableObject {
     // MARK: 操作
 
     /// 打开某个 App（点击消息行 / 槽位时用）。
+    /// 打开后用户多半马上清消息 → 立即进加速窗（App 激活事件也会触发一次，
+    /// 但目标 App 已在前台时可能不重发激活事件，这里显式补上）。
     func openApp(_ bundleID: String) {
         guard !bundleID.isEmpty,
               let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: .init())
+        boost()
     }
 
     /// 应用图标（NSWorkspace 缓存）。
