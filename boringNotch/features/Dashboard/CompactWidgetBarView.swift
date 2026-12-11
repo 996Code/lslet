@@ -61,7 +61,7 @@ struct CompactWidgetBarView: View {
         let attentionOn = pomodoroManager.awaitingAttention
         let attentionPart: CGFloat = attentionOn ? 22 : 0
         let noticeOn = notificationOn
-        let noticePart: CGFloat = noticeOn ? BarMetrics.notification : 0
+        let noticePart: CGFloat = noticeOn ? notificationFlatWidth : 0
         return BarMetrics.hPadding
             + weatherPart
             + (weatherOn && (pomodoroOn || networkOn || attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
@@ -72,6 +72,22 @@ struct CompactWidgetBarView: View {
             + attentionPart
             + (attentionOn && noticeOn ? BarMetrics.itemSpacing : 0)
             + noticePart
+    }
+
+    /// 通知平铺宽度：每个未读 App 一个「图标 + 数字」，逐个并排（对标
+    /// 菜单栏的状态项排布，而不是聚合成一个铃铛）。最多平铺 5 个，超出加 "+N"。
+    private var notificationFlatWidth: CGFloat {
+        let shown = hub.items.prefix(5)
+        var width: CGFloat = 0
+        for item in shown {
+            let digits = item.count > 99 ? 3 : (item.count > 9 ? 2 : 1)
+            width += 16 + 3 + CGFloat(digits) * 6
+        }
+        width += CGFloat(max(shown.count - 1, 0)) * BarMetrics.itemSpacing
+        if hub.items.count > 5 {
+            width += BarMetrics.itemSpacing + 14
+        }
+        return width
     }
 
     /// 通知槽是否占位：开关开 + 有未读。
@@ -142,7 +158,7 @@ struct CompactWidgetBarView: View {
                             .foregroundStyle(.orange)
                     }
                 }
-                .padding(.trailing, BarMetrics.hPadding + (notificationOn ? BarMetrics.notification + BarMetrics.itemSpacing : 0))
+                .padding(.trailing, BarMetrics.hPadding + (notificationOn ? notificationFlatWidth + BarMetrics.itemSpacing : 0))
                 .contentShape(Rectangle())
                 .onTapGesture { Self.openWeather() }
                 .help("Open Weather")
@@ -219,7 +235,7 @@ struct CompactWidgetBarView: View {
         if networkOn { modules.append((BarMetrics.network, pomodoroOn)) }
         if pomodoroManager.awaitingAttention { modules.append((22, networkOn)) }
         if notificationOn {
-            modules.append((BarMetrics.notification, networkOn || pomodoroManager.awaitingAttention))
+            modules.append((notificationFlatWidth, networkOn || pomodoroManager.awaitingAttention))
         }
 
         for module in modules {
@@ -335,33 +351,35 @@ struct CompactWidgetBarView: View {
 
     // MARK: - 未读通知块（最右侧）
 
-    /// 单个 App：图标 + 数字；多个 App：铃铛 + 总数。
+    /// 通知平铺块：每个未读 App 一个「图标 + 数字」，逐个并排
+    /// （对标菜单栏状态项的排布）。整块可点，打开未读最多的 App。
     private var notificationBlock: some View {
-        HStack(spacing: 3) {
-            if hub.items.count == 1, let item = hub.items.first {
-                if let icon = hub.icon(for: item.bundleID) {
-                    Image(nsImage: icon)
-                        .resizable()
-                        .aspectRatio(1, contentMode: .fit)
-                        .frame(width: 16, height: 16)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                } else {
-                    Image(systemName: "bell.badge.fill")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.85))
+        HStack(spacing: BarMetrics.itemSpacing) {
+            ForEach(hub.items.prefix(5)) { item in
+                HStack(spacing: 3) {
+                    if let icon = hub.icon(for: item.bundleID) {
+                        Image(nsImage: icon)
+                            .resizable()
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(width: 16, height: 16)
+                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    } else {
+                        Image(systemName: "bell.badge.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    Text(item.count > 99 ? "99+" : "\(item.count)")
+                        .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .fixedSize()
                 }
-            } else {
-                Image(systemName: "bell.badge.fill")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.85))
             }
-
-            Text(hub.total > 99 ? "99+" : "\(hub.total)")
-                .font(.system(size: 9, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white)
-                .fixedSize()
+            if hub.items.count > 5 {
+                Text("+\(hub.items.count - 5)")
+                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+            }
         }
-        .frame(width: BarMetrics.notification, alignment: .leading)
         .help(tooltip)
     }
 
