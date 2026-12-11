@@ -27,6 +27,10 @@ struct ContentView: View {
     @ObservedObject var pomodoroManager = PomodoroManager.shared
     @ObservedObject var fullscreenMonitor = FullscreenMonitor.shared
     @State private var hoverTask: Task<Void, Never>?
+    /// 最近一次打开岛身的时刻：展开动画中鼠标移出边界是常见路径，
+    /// 不能据此误收（等动画追上鼠标后再按正常的 hover-exit 收起）
+    @State private var openedAt = Date.distantPast
+    /// 最近一次打开岛身的时刻（展开动画期间忽略 hover-exit 误收）
     @State private var isHovering: Bool = false
     @State private var anyDropDebounceTask: Task<Void, Never>?
 
@@ -621,6 +625,9 @@ struct ContentView: View {
     }
 
     private func doOpen() {
+        // 记录打开时刻：展开动画期间面板宽度还在长，
+        // 鼠标横向移出动画中的边界会误触发 hover-exit → 岛身被误收
+        openedAt = Date()
         // 岛上横幅（番茄钟/健康提醒）只画在收起态：展开时主动撤掉，
         // 避免横幅被展开中途截断、定时器还在跑
         if coordinator.expandingView.show {
@@ -674,6 +681,10 @@ struct ContentView: View {
                         self.isHovering = false
                     }
                     
+                    // 展开动画（≈0.5s）内鼠标常已移出旧边界——此时收起
+                    // 会把「移向右侧设置/角标」误判为 hover-out
+                    guard Date().timeIntervalSince(self.openedAt) > 0.9 else { return }
+
                     if self.vm.notchState == .open && !self.vm.isBatteryPopoverActive && !SharingStateManager.shared.preventNotchClose {
                         self.vm.close()
                     }
