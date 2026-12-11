@@ -254,7 +254,8 @@ struct ContentView: View {
                !vm.hideOnClosed, widgetBarHasContent {
                 CompactWidgetBarView(
                     height: vm.effectiveClosedNotchHeight,
-                    notchWidth: vm.closedNotchSize.width
+                    notchWidth: vm.closedNotchSize.width,
+                    screenUUID: vm.screenUUID
                 )
                 .frame(width: fullContentSize.width)
                 // 组件条内部自己管理命中：黑带/时钟/网速等全部穿透，

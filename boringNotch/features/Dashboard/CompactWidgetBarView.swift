@@ -9,74 +9,51 @@
 //  物理刘海会遮挡屏幕中央像素，占位区绝不排内容。
 //  空闲时无内容 → 不渲染，回落经典小药丸。
 //
+//  菜单栏智能避让：MenuBarAvoidMonitor 判定某侧翼压住菜单栏内容
+//  （前台 App 菜单 / 其他 App 状态图标）或鼠标移入菜单栏时，该侧翼
+//  整段收回（宽度按 0 参与铆钉计算）让位，空出后自动还原。
+//
 
 import SwiftUI
 import Defaults
 
-/// 收起态组件条：刘海左右两段。
-struct CompactWidgetBarView: View {
-    @ObservedObject var musicManager: MusicManager = .shared
-    @ObservedObject var weatherManager: WeatherManager = .shared
-    @ObservedObject var pomodoroManager: PomodoroManager = .shared
-    @ObservedObject var networkManager: NetworkSpeedManager = .shared
-    @ObservedObject var hub: NotificationHub = .shared
+// MARK: - 组件条活动快照（渲染与避让检测的单一事实源）
 
-    @Default(.enableWeather) private var enableWeather
-    @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.widgetBarShowIdleFace) private var showIdleFace
-    /// 「显示音乐」总闸（媒体设置）：关掉后音乐槽只剩空闲表情可显示
-    @Default(.musicLiveActivityEnabled) private var showMusicUI
-    @Default(.notificationsOnIsland) private var notificationsOnIsland
+/// 组件条此刻的活动状态。视图用它渲染、MenuBarAvoidMonitor 用它算
+/// 避让矩形——两边必须严格一致，否则会出现「检测说没挡、渲染其实在挡」。
+struct WidgetBarActivity: Equatable {
+    var musicActive: Bool      // 音乐槽显示封面
+    var idleFaceOn: Bool       // 音乐不活跃时的表情占位
+    var weatherOn: Bool        // 天气块（加载中/失败也占位）
+    var pomodoroOn: Bool
+    var attentionOn: Bool      // 番茄钟需要关注（铃铛）
+    var noticeOn: Bool         // 未读平铺槽占位
+    var noticeWidth: CGFloat   // 未读平铺实宽（随未读 App 数量变化）
 
-    /// 组件条高度（收起态与硬件刘海齐平，无感嵌入）
-    var height: CGFloat
-    /// 物理刘海宽度（铆钉占位宽度）
-    var notchWidth: CGFloat
-
-    private var musicActive: Bool {
-        showMusicUI && (musicManager.isPlaying || !musicManager.isPlayerIdle)
-    }
-    private var weatherOn: Bool {
-        // 天气块直接跟随「天气」模块开关（编排开关已移除）；
-        // 加载中/失败也占位：此前失败即从右翼静默消失，用户无从分辨
-        enableWeather
-            && (weatherManager.snapshot != nil || weatherManager.isLoading || weatherManager.lastError != nil)
-    }
-    private var pomodoroOn: Bool {
-        enablePomodoro && pomodoroManager.isRunning
-    }
-    private var networkOn: Bool { true }
-
-    /// 组件条各段的定宽与总宽（真机尺寸，不随内容变——铆钉必须钉死）。
-    /// 音乐槽（封面/表情）关掉时间距一并收回，左段才真正缩窄。
-    private var leftSectionWidth: CGFloat {
-        BarMetrics.hPadding + BarMetrics.clock
-            + (musicSlotOn ? BarMetrics.itemSpacing + BarMetrics.music : 0)
-    }
-
-    private var rightSectionWidth: CGFloat {
-        let weatherPart: CGFloat = weatherOn ? BarMetrics.weather : 0
-        let pomodoroPart: CGFloat = pomodoroOn ? BarMetrics.pomodoro : 0
-        let networkPart: CGFloat = networkOn ? BarMetrics.network : 0
-        let attentionOn = pomodoroManager.awaitingAttention
-        let attentionPart: CGFloat = attentionOn ? 22 : 0
-        let noticeOn = notificationOn
-        let noticePart: CGFloat = noticeOn ? notificationFlatWidth : 0
-        return BarMetrics.hPadding
-            + weatherPart
-            + (weatherOn && (pomodoroOn || networkOn || attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
-            + pomodoroPart
-            + (pomodoroOn && (networkOn || attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
-            + networkPart
-            + (networkOn && (attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
-            + attentionPart
-            + (attentionOn && noticeOn ? BarMetrics.itemSpacing : 0)
-            + noticePart
+    /// 从各 manager 与 Defaults 取当前快照（主线程调用）。
+    /// 调用方传入自己观察的 manager 实例即完成依赖注册（SwiftUI 观察不变）。
+    @MainActor static func current(
+        music: MusicManager = .shared,
+        weather: WeatherManager = .shared,
+        pomodoro: PomodoroManager = .shared,
+        hub: NotificationHub = .shared
+    ) -> WidgetBarActivity {
+        let showMusicUI = Defaults[.musicLiveActivityEnabled]
+        return WidgetBarActivity(
+            musicActive: showMusicUI && (music.isPlaying || !music.isPlayerIdle),
+            idleFaceOn: Defaults[.widgetBarShowIdleFace],
+            weatherOn: Defaults[.enableWeather]
+                && (weather.snapshot != nil || weather.isLoading || weather.lastError != nil),
+            pomodoroOn: Defaults[.enablePomodoro] && pomodoro.isRunning,
+            attentionOn: pomodoro.awaitingAttention,
+            noticeOn: Defaults[.notificationsOnIsland] && hub.hasUnread,
+            noticeWidth: noticeFlatWidth(of: hub)
+        )
     }
 
     /// 通知平铺宽度：每个未读 App 一个「图标 + 数字」，逐个并排（对标
     /// 菜单栏的状态项排布，而不是聚合成一个铃铛）。最多平铺 5 个，超出加 "+N"。
-    private var notificationFlatWidth: CGFloat {
+    @MainActor static func noticeFlatWidth(of hub: NotificationHub) -> CGFloat {
         let shown = hub.items.prefix(5)
         var width: CGFloat = 0
         for item in shown {
@@ -91,100 +68,176 @@ struct CompactWidgetBarView: View {
         return width
     }
 
-    /// 通知槽是否占位：开关开 + 有未读。
-    private var notificationOn: Bool {
-        notificationsOnIsland && hub.hasUnread
+    /// 左翼实宽：时钟恒在 + 音乐/表情槽（音乐槽关掉时间距一并收回）。
+    var leftWidth: CGFloat {
+        BarMetrics.hPadding + BarMetrics.clock
+            + ((musicActive || idleFaceOn) ? BarMetrics.itemSpacing + BarMetrics.music : 0)
     }
 
-    /// 音乐槽是否占位（播放中，或空闲表情开关开着）。
-    private var musicSlotOn: Bool {
-        musicActive || showIdleFace
+    /// 右翼实宽：网速恒在 + 天气/番茄钟/提醒/通知平铺。
+    var rightWidth: CGFloat {
+        let weatherPart: CGFloat = weatherOn ? BarMetrics.weather : 0
+        let pomodoroPart: CGFloat = pomodoroOn ? BarMetrics.pomodoro : 0
+        let networkPart: CGFloat = BarMetrics.network
+        let attentionPart: CGFloat = attentionOn ? 22 : 0
+        let noticePart: CGFloat = noticeOn ? noticeWidth : 0
+        return BarMetrics.hPadding
+            + weatherPart
+            + (weatherOn && (pomodoroOn || networkPart > 0 || attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
+            + pomodoroPart
+            + (pomodoroOn && (networkPart > 0 || attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
+            + networkPart
+            + (networkPart > 0 && (attentionOn || noticeOn) ? BarMetrics.itemSpacing : 0)
+            + attentionPart
+            + (attentionOn && noticeOn ? BarMetrics.itemSpacing : 0)
+            + noticePart
     }
+}
+
+/// 收起态各组件的设计定宽与间距（真机尺寸，不随内容变——铆钉必须钉死）。
+/// 视图与 MenuBarAvoidMonitor 共用。
+enum BarMetrics {
+    static let clock: CGFloat = 64
+    static let music: CGFloat = 26
+    static let weather: CGFloat = 54
+    static let pomodoro: CGFloat = 52
+    static let network: CGFloat = 42
+    static let notification: CGFloat = 40
+    static let itemSpacing: CGFloat = 8
+    static let hPadding: CGFloat = 10
+}
+
+/// 收起态组件条：刘海左右两段。
+struct CompactWidgetBarView: View {
+    @ObservedObject var musicManager: MusicManager = .shared
+    @ObservedObject var weatherManager: WeatherManager = .shared
+    @ObservedObject var pomodoroManager: PomodoroManager = .shared
+    @ObservedObject var networkManager: NetworkSpeedManager = .shared
+    @ObservedObject var hub: NotificationHub = .shared
+    @ObservedObject var avoid: MenuBarAvoidMonitor = .shared
+
+    /// 组件条高度（收起态与硬件刘海齐平，无感嵌入）
+    var height: CGFloat
+    /// 物理刘海宽度（铆钉占位宽度）
+    var notchWidth: CGFloat
+    /// 所在屏幕（避让状态按屏查询；nil 按主屏语义——设置页预览用）
+    var screenUUID: String? = nil
+
+    // 下方 @Default 只为响应式服务：开关变化触发 body 重绘，
+    // 快照的取值逻辑统一收在 WidgetBarActivity.current()。
+    @Default(.enableWeather) private var enableWeather
+    @Default(.enablePomodoro) private var enablePomodoro
+    @Default(.widgetBarShowIdleFace) private var showIdleFace
+    /// 「显示音乐」总闸（媒体设置）：关掉后音乐槽只剩空闲表情可显示
+    @Default(.musicLiveActivityEnabled) private var showMusicUI
+    @Default(.notificationsOnIsland) private var notificationsOnIsland
 
     var body: some View {
-        // 时钟常驻（无开关）；音乐槽=封面（播放中）或空闲表情（表情开关开）
-        let musicOn = musicActive
-        let faceOn = showIdleFace
-        let leftSum = leftSectionWidth
-        let rightSum = rightSectionWidth
+        // 快照从已观察的 manager 取——读它们的属性同时完成依赖注册
+        let activity = WidgetBarActivity.current(
+            music: musicManager, weather: weatherManager,
+            pomodoro: pomodoroManager, hub: hub)
+        let sides = avoid.collapsedSides(on: screenUUID)
+        // 避让收起的侧翼按 0 宽参与铆钉计算，铆钉点永远钉在屏幕正中
+        let leftSum = sides.left ? 0 : activity.leftWidth
+        let rightSum = sides.right ? 0 : activity.rightWidth
 
         return HStack(spacing: 0) {
-            // 左翼：整块区域可点——
-            //   放音乐时点封面 → 打开音乐 App；空闲时点时钟 → 打开时钟 App。
-            // 两翼不在刘海正上方，可交互不会挡「悬停打开岛身」（那个依赖的是
-            // 刘海占位区和黑带背景的穿透，两者仍显式禁命中）。
-            HStack(spacing: BarMetrics.itemSpacing) {
-                clockBlock
-                if musicOn { musicBlock } else if faceOn { idleFaceBlock }
+            if !sides.left {
+                leftWing(activity)
             }
-            .padding(.leading, BarMetrics.hPadding)
-            .frame(width: leftSum, alignment: .trailing)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                if musicOn {
-                    Self.openApp("com.apple.Music") ?? Self.openApp("com.apple.Spotify")
-                } else {
-                    Self.openClock()
-                }
-            }
-            .help(musicOn ? "Open Music" : "Open Clock")
 
             // 铆钉：物理刘海占位，绝不排内容
             Color.clear.frame(width: notchWidth)
                 .allowsHitTesting(false)
 
-            // 右翼：ZStack 分两层——
-            //   底层整块可点（打开天气 App）；通知槽位浮在上层，
-            //   点击优先打开未读最多的 App。
-            ZStack(alignment: .trailing) {
-                HStack(spacing: BarMetrics.itemSpacing) {
-                    if weatherOn {
-                        if let snapshot = weatherManager.snapshot {
-                            weatherBlock(snapshot)
-                        } else if weatherManager.isLoading {
-                            ProgressView()
-                                .controlSize(.mini)
-                        } else {
-                            Image(systemName: "cloud.sun.fill")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.gray)
-                                .help(weatherManager.lastError ?? String(localized: "Weather unavailable"))
-                        }
-                    }
-                    if pomodoroOn { pomodoroBlock }
-                    if networkOn { networkBlock }
-                    if pomodoroManager.awaitingAttention {
-                        Image(systemName: "bell.fill")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.orange)
-                    }
-                }
-                .padding(.trailing, BarMetrics.hPadding + (notificationOn ? notificationFlatWidth + BarMetrics.itemSpacing : 0))
-                .contentShape(Rectangle())
-                .onTapGesture { Self.openWeather() }
-                .help("Open Weather")
-                .frame(width: rightSum, alignment: .leading)
-
-                if notificationOn {
-                    // 平铺块内部每个 App 都是独立按钮（点哪个开哪个），
-                    // 整块命中区撑满槽位高度
-                    notificationBlock
-                        .padding(.trailing, BarMetrics.hPadding)
-                        .frame(minHeight: height)
-                }
+            if !sides.right {
+                rightWing(activity)
             }
-            .frame(width: rightSum, alignment: .leading)
         }
         .frame(height: height)
         .background {
             // 黑带不参与命中：岛身「悬停/点击打开」依赖穿透
             backgroundpill.allowsHitTesting(false)
         }
-        .overlay { bandDividers.allowsHitTesting(false) }
+        .overlay { bandDividers(activity, sides).allowsHitTesting(false) }
         .frame(width: leftSum + notchWidth + rightSum)
         // 铆钉式：占位区钉在窗口中心（窗口已按物理刘海中心锚定），
         // 带宽 = 左段+刘海+右段，随模块增减动态伸缩
         .offset(x: (rightSum - leftSum) / 2)
+    }
+
+    // MARK: - 两翼
+
+    /// 左翼：整块区域可点——
+    ///   放音乐时点封面 → 打开音乐 App；空闲时点时钟 → 打开时钟 App。
+    /// 两翼不在刘海正上方，可交互不会挡「悬停打开岛身」（那个依赖的是
+    /// 刘海占位区和黑带背景的穿透，两者仍显式禁命中）。
+    @ViewBuilder private func leftWing(_ activity: WidgetBarActivity) -> some View {
+        HStack(spacing: BarMetrics.itemSpacing) {
+            clockBlock
+            if activity.musicActive {
+                musicBlock
+            } else if activity.idleFaceOn {
+                idleFaceBlock
+            }
+        }
+        .padding(.leading, BarMetrics.hPadding)
+        .frame(width: activity.leftWidth, alignment: .trailing)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if activity.musicActive {
+                Self.openApp("com.apple.Music") ?? Self.openApp("com.apple.Spotify")
+            } else {
+                Self.openClock()
+            }
+        }
+        .help(activity.musicActive ? "Open Music" : "Open Clock")
+    }
+
+    /// 右翼：ZStack 分两层——
+    ///   底层整块可点（打开天气 App）；通知槽位浮在上层，
+    ///   点击优先打开未读最多的 App。
+    @ViewBuilder private func rightWing(_ activity: WidgetBarActivity) -> some View {
+        ZStack(alignment: .trailing) {
+            HStack(spacing: BarMetrics.itemSpacing) {
+                if activity.weatherOn {
+                    if let snapshot = weatherManager.snapshot {
+                        weatherBlock(snapshot)
+                    } else if weatherManager.isLoading {
+                        ProgressView()
+                            .controlSize(.mini)
+                    } else {
+                        Image(systemName: "cloud.sun.fill")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(.gray)
+                            .help(weatherManager.lastError ?? String(localized: "Weather unavailable"))
+                    }
+                }
+                if activity.pomodoroOn { pomodoroBlock }
+                // 网速恒在
+                networkBlock
+                if activity.attentionOn {
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.orange)
+                }
+            }
+            .padding(.trailing, BarMetrics.hPadding + (activity.noticeOn ? activity.noticeWidth + BarMetrics.itemSpacing : 0))
+            .contentShape(Rectangle())
+            .onTapGesture { Self.openWeather() }
+            .help("Open Weather")
+            .frame(width: activity.rightWidth, alignment: .leading)
+
+            if activity.noticeOn {
+                // 平铺块内部每个 App 都是独立按钮（点哪个开哪个），
+                // 整块命中区撑满槽位高度
+                notificationBlock
+                    .padding(.trailing, BarMetrics.hPadding)
+                    .frame(minHeight: height)
+            }
+        }
+        .frame(width: activity.rightWidth, alignment: .leading)
     }
 
     // MARK: - 连续底带的分隔线
@@ -192,10 +245,10 @@ struct CompactWidgetBarView: View {
     /// 底带上的 1px 竖分隔线（Nook X / OpenNotch 的做法：一条连续底带，
     /// 每格之间一条白 .10 的竖线，而不是每格各自一块底）。
     /// 分隔线只落在模块之间的空档正中，不画进物理刘海占位区。
-    private var bandDividers: some View {
+    private func bandDividers(_ activity: WidgetBarActivity, _ sides: MenuBarAvoidMonitor.CollapsedSides) -> some View {
         GeometryReader { geo in
             ZStack {
-                ForEach(bandDividerOffsets, id: \.self) { offset in
+                ForEach(bandDividerOffsets(activity, sides), id: \.self) { offset in
                     Rectangle()
                         .fill(Color.white.opacity(0.10))
                         .frame(width: 1, height: 14)
@@ -209,28 +262,29 @@ struct CompactWidgetBarView: View {
 
     /// 每条分隔线相对底带左沿的 x 位置。
     /// 按各模块的真实定宽累加（BarMetrics），不是等分——时钟 64 与音乐 26
-    /// 差 2.5 倍，等分会画歪。
-    private var bandDividerOffsets: [CGFloat] {
+    /// 差 2.5 倍，等分会画歪。收起的侧翼不参与（无翼即无分隔线）。
+    private func bandDividerOffsets(_ activity: WidgetBarActivity, _ sides: MenuBarAvoidMonitor.CollapsedSides) -> [CGFloat] {
         var offsets: [CGFloat] = []
         let gapHalf = BarMetrics.itemSpacing / 2
+        let leftSum = sides.left ? 0 : activity.leftWidth
 
         // 左段：时钟 ↔ 音乐槽
         // 只在真的在放音乐（封面块）时画分隔线；空闲表情是装饰性占位，
         // 在时钟和表情之间画一条线看起来像渲染瑕疵。
-        if musicActive {
+        if !sides.left, activity.musicActive {
             let clockEnd = BarMetrics.hPadding + BarMetrics.clock
             offsets.append(clockEnd + gapHalf - 0.5)
         }
 
         // 右段：逐个模块累加（相邻两模块都存在时才有间距）
-        var x = leftSectionWidth + notchWidth
+        var x = leftSum + notchWidth
         var modules: [(width: CGFloat, gapBefore: Bool)] = []
-        if weatherOn { modules.append((BarMetrics.weather, false)) }
-        if pomodoroOn { modules.append((BarMetrics.pomodoro, weatherOn)) }
-        if networkOn { modules.append((BarMetrics.network, pomodoroOn)) }
-        if pomodoroManager.awaitingAttention { modules.append((22, networkOn)) }
-        if notificationOn {
-            modules.append((notificationFlatWidth, networkOn || pomodoroManager.awaitingAttention))
+        if !sides.right {
+            if activity.weatherOn { modules.append((BarMetrics.weather, false)) }
+            if activity.pomodoroOn { modules.append((BarMetrics.pomodoro, activity.weatherOn)) }
+            modules.append((BarMetrics.network, activity.pomodoroOn))          // 网速恒在
+            if activity.attentionOn { modules.append((22, true)) }
+            if activity.noticeOn { modules.append((activity.noticeWidth, true)) }
         }
 
         for module in modules {
@@ -409,18 +463,6 @@ struct CompactWidgetBarView: View {
                     .lineLimit(1)
             }
         }
-    }
-
-    /// 收起态各组件的设计定宽与间距
-    private enum BarMetrics {
-        static let clock: CGFloat = 64
-        static let music: CGFloat = 26
-        static let weather: CGFloat = 54
-        static let pomodoro: CGFloat = 52
-        static let network: CGFloat = 42
-        static let notification: CGFloat = 40
-        static let itemSpacing: CGFloat = 8
-        static let hPadding: CGFloat = 10
     }
 }
 

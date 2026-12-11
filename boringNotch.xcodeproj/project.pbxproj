@@ -156,6 +156,7 @@
 		11CD3A300E8AEBFD4418446B /* NotificationHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4598A49198BFDBE6E572CF66 /* NotificationHub.swift */; };
 		B658AB33A04B2F5DEEC45CE1 /* DockBadgeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */; };
 		B6BBCAE4614E8779E7F45040 /* PinyinMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */; };
+		3D82DE78BF1996D963618D7B /* MenuBarAvoidMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -341,6 +342,7 @@
 		4598A49198BFDBE6E572CF66 /* NotificationHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHub.swift; sourceTree = "<group>"; };
 		04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockBadgeReader.swift; sourceTree = "<group>"; };
 		E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinyinMatcher.swift; sourceTree = "<group>"; };
+		83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarAvoidMonitor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -792,6 +794,7 @@
 			isa = PBXGroup;
 			children = (
 				1C83CB9334B79FAE95E4EB33 /* FullscreenMonitor.swift */,
+				83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */,
 			);
 			path = Island;
 			sourceTree = "<group>";
@@ -1038,6 +1041,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3D82DE78BF1996D963618D7B /* MenuBarAvoidMonitor.swift in Sources */,
 				B6BBCAE4614E8779E7F45040 /* PinyinMatcher.swift in Sources */,
 				B658AB33A04B2F5DEEC45CE1 /* DockBadgeReader.swift in Sources */,
 				11CD3A300E8AEBFD4418446B /* NotificationHub.swift in Sources */,
