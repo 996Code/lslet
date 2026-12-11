@@ -157,7 +157,18 @@ final class NotificationHub: ObservableObject {
                     self.knownBundleIDs.insert(badge.bundleID)
                     registryChanged = true
                 }
-                if registryChanged {
+                // 清理打不开的旧条目（典型：归一前的嵌套 helper id，不在
+                // LaunchServices，永远没有计数）。白名单里的手动条目不清理。
+                let whitelistNow = Set(Defaults[.notificationAppWhitelist])
+                var pruned = false
+                for id in self.knownBundleIDs
+                where !whitelistNow.contains(id)
+                    && !badges.contains(where: { $0.bundleID == id })
+                    && NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) == nil {
+                    self.knownBundleIDs.remove(id)
+                    pruned = true
+                }
+                if registryChanged || pruned {
                     Defaults[.notificationKnownApps] = Array(self.knownBundleIDs)
                 }
                 self.syncKnownApps(with: filtered)
@@ -225,10 +236,18 @@ final class NotificationHub: ObservableObject {
     /// 打开后用户多半马上清消息 → 立即进加速窗（App 激活事件也会触发一次，
     /// 但目标 App 已在前台时可能不重发激活事件，这里显式补上）。
     func openApp(_ bundleID: String) {
-        guard !bundleID.isEmpty,
-              let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: .init())
-        boost()
+        guard !bundleID.isEmpty else { return }
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            NSWorkspace.shared.openApplication(at: url, configuration: .init())
+            boost()
+            return
+        }
+        // LS 没登记的兜底：激活正在运行的该 App
+        if let running = NSWorkspace.shared.runningApplications
+            .first(where: { $0.bundleIdentifier == bundleID }) {
+            running.activate()
+            boost()
+        }
     }
 
     /// 应用图标（NSWorkspace 缓存）。

@@ -34,6 +34,25 @@ enum DockBadgeReader {
         return merge(dockBadges(), menuBarBadges())
     }
 
+    // MARK: - 主 App 归一
+
+    /// 徽标可能挂在嵌套 helper 头上：飞书的未读在 "Lark Helper" 状态项上，
+    /// 它是 Lark.app 深处的子 .app（**不在 LaunchServices 注册**，拿它的
+    /// bundleID 去打开永远失败）。归一到最外层主 App——点击打开、显示名、
+    /// 注册表全部以主 App 为准。
+    private static func canonicalBundleID(ofAppAt url: URL) -> String {
+        var path = url.path
+        // 嵌套形如 /X/Y.app/Contents/…/Helper.app → 截到最外层 Y.app
+        if let range = path.range(of: ".app/") {
+            let outerPath = String(path[..<range.upperBound].dropLast())
+            if let bundle = Bundle(url: URL(fileURLWithPath: outerPath)),
+               let id = bundle.bundleIdentifier, !id.isEmpty {
+                return id
+            }
+        }
+        return Bundle(url: url)?.bundleIdentifier ?? ""
+    }
+
     // MARK: - Dock 角标
 
     private static func dockBadges() -> [DockBadge] {
@@ -53,7 +72,7 @@ enum DockBadgeReader {
                 let name = (item.copyAttribute(kAXTitleAttribute) as? String) ?? ""
                 var bundleID = ""
                 if let url = item.copyAttribute("AXURL") as? URL {
-                    bundleID = Bundle(url: url)?.bundleIdentifier ?? ""
+                    bundleID = canonicalBundleID(ofAppAt: url)
                 }
                 // 系统 App 的角标（如系统设置的"有更新"）不是未读消息
                 guard !bundleID.hasPrefix("com.apple.") else { continue }
@@ -68,7 +87,9 @@ enum DockBadgeReader {
     private static func menuBarBadges() -> [DockBadge] {
         var result: [DockBadge] = []
         for running in NSWorkspace.shared.runningApplications {
-            guard let bundleID = running.bundleIdentifier, !bundleID.isEmpty else { continue }
+            guard let appURL = running.bundleURL else { continue }
+            let bundleID = canonicalBundleID(ofAppAt: appURL)
+            guard !bundleID.isEmpty else { continue }
             // 跳过自身；跳过系统 App（控制中心的音量/电池数字、系统设置的更新数
             // 都不是"未读消息"，误报率极高）
             guard bundleID != Bundle.main.bundleIdentifier else { continue }
@@ -137,7 +158,9 @@ extension DockBadgeReader {
         guard isTrusted else { return "not trusted" }
         var lines: [String] = []
         for running in NSWorkspace.shared.runningApplications {
-            guard let bundleID = running.bundleIdentifier, !bundleID.isEmpty else { continue }
+            guard let appURL = running.bundleURL else { continue }
+            let bundleID = canonicalBundleID(ofAppAt: appURL)
+            guard !bundleID.isEmpty else { continue }
             let app = AXUIElementCreateApplication(running.processIdentifier)
             guard let barValue = app.copyAttribute("AXExtrasMenuBar") else { continue }
             let bar = barValue as! AXUIElement
