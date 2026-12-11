@@ -22,7 +22,8 @@ set -euo pipefail
 IDENTITY="${ISLET_SIGN_IDENTITY:-Islet Local Dev 2}"
 APP="${1:-build/Build/Products/Debug/Islet.app}"
 
-if codesign -dv --verbose=2 "$APP" 2>&1 | grep -q "Authority=${IDENTITY}"; then
+# 不用 grep -q：提前退出会关管道，codesign 吃 SIGPIPE，配合 pipefail 误判失败
+if codesign -dv --verbose=2 "$APP" 2>&1 | grep "Authority=${IDENTITY}" >/dev/null; then
   echo "==> 已用「${IDENTITY}」签名，跳过"
 else
   echo "==> 用「${IDENTITY}」重新签名 ${APP}"
@@ -30,4 +31,11 @@ else
 fi
 
 codesign -dv --verbose=2 "$APP" 2>&1 | grep -E "Authority=|Identifier=" || true
+# 防漏签：产物仍是 ad-hoc（Authority 缺失）时直接报错，否则本地会跑着
+# 无证书包、TCC 授权静默失效（2026-12-11 /Applications 装到旧签名包的教训）
+# 注意：Authority= 行只在 --verbose=2 及以上才输出，裸 -dv 看不到
+codesign -dv --verbose=2 "$APP" 2>&1 | grep "Authority=${IDENTITY}" >/dev/null || {
+  echo "==> ❌ 签名校验失败：产物未带上「${IDENTITY}」签名" >&2
+  exit 1
+}
 echo "==> 完成（同一证书的辅助功能授权在重编译后仍有效）"
