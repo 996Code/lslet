@@ -71,11 +71,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// 每个刘海窗口一个 didChangeScreen 观察者 token（多屏模式每屏建窗，
     /// 单槽覆盖会让旧 token 永远无法移除、随屏幕插拔累积）
     private var windowScreenDidChangeObservers: [ObjectIdentifier: Any] = [:]
+    /// 每个刘海窗口一个 didResize 观察者 token：窗口宽度被内容改写后重新对锚
+    private var windowResizeObservers: [ObjectIdentifier: Any] = [:]
 
     /// 移除某窗口的屏幕变化观察者（关闭窗口的各路径都要调用）。
     private func removeScreenChangeObserver(for window: NSWindow) {
         let key = ObjectIdentifier(window)
         if let token = windowScreenDidChangeObservers.removeValue(forKey: key) {
+            NotificationCenter.default.removeObserver(token)
+        }
+        if let token = windowResizeObservers.removeValue(forKey: key) {
             NotificationCenter.default.removeObserver(token)
         }
     }
@@ -278,7 +283,34 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     self?.setupDragDetectors()
                 }
         }
+
+        // 窗口尺寸一变就重新按刘海中心对锚。岛身黑带以窗口中心为轴画，
+        // 而 NSHostingView 会按内容声明尺寸改写窗口宽（收起宽度随看板卡片
+        // 增减变化）——只缩宽不挪位的话，窗口中心就漂离刘海，整条带跟着偏。
+        // setFrameOrigin 不改尺寸，不会触发本通知，无回环。
+        windowResizeObservers[ObjectIdentifier(window)] = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResizeNotification,
+            object: window,
+            queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    self?.reanchorWindow(window)
+                }
+        }
         return window
+    }
+
+    /// 把窗口水平方向重新锚回物理刘海中心（有刘海屏）；无刘海屏锚屏幕正中。
+    @MainActor
+    func reanchorWindow(_ window: NSWindow) {
+        guard let screen = window.screen ?? NSScreen.main else { return }
+        let anchorX = physicalNotchGeometry(for: screen)?.centerX ?? screen.frame.midX
+        let targetX = anchorX - window.frame.width / 2
+        // 半像素内不折腾，避免与布局系统互相拉扯
+        if abs(window.frame.origin.x - targetX) > 0.5 {
+            var frame = window.frame
+            frame.origin.x = targetX
+            window.setFrameOrigin(frame.origin)
+        }
     }
 
     @MainActor
@@ -288,9 +320,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let screenFrame = screen.frame
+        // 锚点用物理刘海的几何中心：屏幕正中与刘海中心在有些屏上差半像素，
+        // 岛身的黑带是以窗口中心为轴画的，锚错半像素就能看出「没对齐」。
+        let anchorX = physicalNotchGeometry(for: screen)?.centerX ?? screenFrame.midX
         window.setFrameOrigin(
             NSPoint(
-                x: screenFrame.origin.x + (screenFrame.width / 2) - window.frame.width / 2,
+                x: anchorX - window.frame.width / 2,
                 y: screenFrame.origin.y + screenFrame.height - window.frame.height
             ))
         window.alphaValue = 1
@@ -506,15 +541,51 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        // 调试：启动即请求辅助功能授权（一次性调试用）
+        if ProcessInfo.processInfo.arguments.contains("-requestAX") {
+            XPCHelperClient.shared.requestAccessibilityAuthorization()
+        }
+
+        // 调试：记录本进程收到的所有点击（排查岛身点击不生效）
+        if ProcessInfo.processInfo.arguments.contains("-dumpDockBadges") {
+            NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { event in
+                let loc = event.locationInWindow
+                let win = event.window.map { "panel(level=\($0.level))" } ?? "nil"
+                let line = "\(event.type.rawValue) x=\(loc.x) y=\(loc.y) window=\(win)\n"
+                let handle = FileHandle(forWritingAtPath: "/tmp/islet-clicks.txt")
+                handle?.seekToEndOfFile()
+                handle?.write(line.data(using: .utf8) ?? Data())
+                handle?.closeFile()
+                return event
+            }
+        }
+
+        // 调试：导出 Dock 未读角标（验证 AX 结构与授权状态）
+        if ProcessInfo.processInfo.arguments.contains("-dumpDockBadges") {
+            Task { @MainActor in
+                let trusted = DockBadgeReader.isTrusted
+                let badges = DockBadgeReader.all()
+                let lines = badges.map { "\($0.name.isEmpty ? "?" : $0.name) | \($0.bundleID) | \($0.count)" }
+                var report = "trusted=\(trusted) count=\(badges.count)\n" + lines.joined(separator: "\n")
+                report += "\n--- status items ---\n" + DockBadgeReader.debugStatusItems()
+                try? report.write(toFile: "/tmp/islet-ax.json", atomically: true, encoding: .utf8)
+            }
+        }
+
         if coordinator.firstLaunch {
             DispatchQueue.main.async {
                 self.showOnboardingWindow()
             }
             playWelcomeSound()
-        } else if ProcessInfo.processInfo.arguments.contains("-showSettings") {
-            // 临时调试入口：用于截图检查设置界面
+        } else if ProcessInfo.processInfo.arguments.contains("-showSettings")
+                    || ProcessInfo.processInfo.arguments.contains("-openNotch") {
+            // 临时调试入口：用于截图检查设置界面 / 展开态岛身
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                SettingsWindowController.shared.showWindow()
+                if ProcessInfo.processInfo.arguments.contains("-openNotch") {
+                    self.vm.open()
+                } else {
+                    SettingsWindowController.shared.showWindow()
+                }
             }
         } else if MusicManager.shared.isNowPlayingDeprecated
             && Defaults[.mediaController] == .nowPlaying

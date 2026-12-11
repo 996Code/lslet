@@ -32,6 +32,13 @@ def run(command, cwd=None, env=None):
     return result
 
 
+def sign_local():
+    """用固定的本机证书重签名：辅助功能授权按签名判定，ad-hoc 每次编译都会失效。"""
+    script = ROOT / "scripts" / "sign_local.sh"
+    if script.exists():
+        run(["bash", str(script)])
+
+
 def check_toolchain():
     print("== 检查工具链 ==")
     result = subprocess.run(
@@ -177,6 +184,7 @@ def main() -> int:
 
     resolve_packages()
     build()
+    sign_local()
     verify_app()
 
     if args.dmg:

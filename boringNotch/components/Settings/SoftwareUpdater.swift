@@ -59,9 +59,7 @@ struct UpdaterSettingsView: View {
                     updater.automaticallyDownloadsUpdates = newValue
                 }
         } header: {
-            HStack {
-                Text("Software updates")
-            }
+            IsletFormSectionHeader("Software updates")
         }
     }
 }

@@ -11,8 +11,6 @@ import Defaults
 struct WeatherSettings: View {
     @Default(.enableWeather) private var enableWeather
     @Default(.weatherCity) private var weatherCity
-    @Default(.weatherUseQWeather) private var useQWeather
-    @Default(.weatherQWeatherKey) private var qWeatherKey
     @Default(.weatherForecastDays) private var forecastDays
     @Default(.weatherRefreshInterval) private var refreshInterval
     @Default(.weatherOpenMeteoEndpoint) private var openMeteoEndpoint
@@ -22,15 +20,13 @@ struct WeatherSettings: View {
     @State private var showEndpointEditor = false
 
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Weather") {
             Section {
                 Defaults.Toggle(key: .enableWeather) {
                     Text("Show weather in the notch")
                 }
-            } header: {
-                Text("Weather")
             } footer: {
-                Text("Uses Open-Meteo by default (free, no API key). Add a QWeather key for more accurate data in China.")
+                Text("Uses Open-Meteo (free, no API key).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -46,17 +42,9 @@ struct WeatherSettings: View {
                     weatherManager.cityName = newValue
                 }
 
-                Defaults.Toggle(key: .weatherUseQWeather) {
-                    Text("Use QWeather")
-                }
-
-                if useQWeather {
-                    SecureField("QWeather API key", text: $qWeatherKey)
-                        .textFieldStyle(.roundedBorder)
-                }
             } header: {
-                Text("Location")
-            }
+                 IsletFormSectionHeader("Location")
+                }
 
             Section {
                 Picker("Forecast days", selection: $forecastDays) {
@@ -79,8 +67,8 @@ struct WeatherSettings: View {
                 }
                 .disabled(!enableWeather)
             } header: {
-                Text("Refresh")
-            } footer: {
+                 IsletFormSectionHeader("Refresh")
+                } footer: {
                 Text("Forecast data is cached locally; the weather service is only contacted after the cache expires.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -96,8 +84,8 @@ struct WeatherSettings: View {
                 }
                 .buttonStyle(.borderless)
             } header: {
-                Text("Advanced")
-            } footer: {
+                 IsletFormSectionHeader("Advanced")
+                } footer: {
                 Text("If the default endpoint is unreachable, enter a mirror URL here.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -129,13 +117,12 @@ struct WeatherSettings: View {
                     }
                 }
             } header: {
-                Text("Status")
-            }
+                 IsletFormSectionHeader("Status")
+                }
         }
         .onAppear {
             weatherManager.cityName = weatherCity
         }
-        .formStyle(.grouped)
         .onChange(of: enableWeather) { _, _ in
             // 模块开关影响展开尺寸（卡片面板 ↔ 经典主页），同步窗口
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)

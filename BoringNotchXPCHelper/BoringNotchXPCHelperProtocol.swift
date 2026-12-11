@@ -20,6 +20,8 @@ import Foundation
     func isScreenBrightnessAvailable(with reply: @escaping (Bool) -> Void)
     func currentScreenBrightness(with reply: @escaping (NSNumber?) -> Void)
     func setScreenBrightness(_ value: Float, with reply: @escaping (Bool) -> Void)
+    // Dock 未读角标（AX 读取；JSON 字符串传输，避免跨进程字典编解码歧义）
+    func dockBadges(with reply: @escaping (String) -> Void)
 }
 
 /*

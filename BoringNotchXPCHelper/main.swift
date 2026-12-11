@@ -39,9 +39,14 @@ class ServiceDelegate: NSObject, NSXPCListenerDelegate {
     /// 主程序在 …/Islet.app/Contents/MacOS/Islet。
     /// audit token → pid → 可执行路径比对（pid 复用竞态在本威胁模型下可接受）。
     private static func clientIsHostApp(_ connection: NSXPCConnection) -> Bool {
-        let hostPath = Bundle.main.bundleURL
-            .resolvingSymlinksInPath()
-            .deletingLastPathComponent()        // …/Islet.app/Contents
+        // Bundle.main.bundleURL 在 XPC 服务里指向 …/Contents/XPCServices/X.xpc，
+        // 向上走到 Contents 才是 app 的根（旧实现只删一层，落到 XPCServices，
+        // 结果永远比对不上 → 所有 XPC 调用被 listener 拒绝）。
+        var contents = Bundle.main.bundleURL.resolvingSymlinksInPath()
+        while contents.lastPathComponent != "Contents", contents.pathComponents.count > 1 {
+            contents.deleteLastPathComponent()
+        }
+        let hostPath = contents
             .appendingPathComponent("MacOS")
             .appendingPathComponent("Islet")
             .path

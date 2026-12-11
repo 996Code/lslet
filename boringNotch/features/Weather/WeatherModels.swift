@@ -19,6 +19,8 @@ struct CurrentWeather: Equatable {
     let humidity: Int?
     /// 风速（m/s）
     let windSpeed: Double?
+    /// 气压（hPa）
+    let pressure: Double?
     /// 数据更新时间
     let updatedAt: Date?
 
@@ -42,6 +44,14 @@ struct DailyWeather: Equatable, Identifiable {
     let temperatureMin: Double
     /// WMO 天气代码
     let weatherCode: Int
+    /// 日出时刻
+    let sunrise: Date?
+    /// 日落时刻
+    let sunset: Date?
+    /// 当日紫外线指数峰值
+    let uvIndexMax: Double?
+    /// 当日最大降水概率（%）
+    let precipitationProbability: Int?
 
     var id: Date { date }
 
@@ -58,6 +68,8 @@ struct DailyWeather: Equatable, Identifiable {
 struct WeatherSnapshot: Equatable {
     let current: CurrentWeather
     let daily: [DailyWeather]
+    /// 当前能见度（米）
+    let visibility: Double?
     /// 数据来源标识
     let source: WeatherSource
     /// 地点名称（手动设置城市时展示）
@@ -70,9 +82,11 @@ struct WeatherSnapshot: Equatable {
             weatherCode: 0,
             humidity: nil,
             windSpeed: nil,
+            pressure: nil,
             updatedAt: nil
         ),
         daily: [],
+        visibility: nil,
         source: .none,
         locationName: nil
     )
@@ -81,13 +95,11 @@ struct WeatherSnapshot: Equatable {
 /// 天气数据来源。
 enum WeatherSource: String, Equatable {
     case openMeteo
-    case qWeather
     case none
 
     var displayName: String {
         switch self {
         case .openMeteo: return "Open-Meteo"
-        case .qWeather: return "和风天气"
         case .none: return "无"
         }
     }

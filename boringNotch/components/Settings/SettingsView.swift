@@ -14,8 +14,17 @@ import Sparkle
 import SwiftUI
 
 struct SettingsView: View {
-    @State private var selectedTab = "General"
+    /// 初始页：Home；调试可用 `-tab <页面ID>` 直接落到任意页（截图验收用）
+    @State private var selectedTab = {
+        let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "-tab"), args.indices.contains(index + 1) {
+            return args[index + 1]
+        }
+        return args.contains("-showComponents") ? "Components" : "Home"
+    }()
     @State private var accentColorUpdateTrigger = UUID()
+    /// 侧栏搜索词
+    @State private var sidebarSearch = ""
 
     let updaterController: SPUStandardUpdaterController?
 
@@ -23,101 +32,104 @@ struct SettingsView: View {
         self.updaterController = updaterController
     }
 
-    /// 效率工具分组（Islet 新增的功能区）。
-    /// 侧栏链接拆成两个计算属性，避免单个 ViewBuilder 表达式过大导致类型检查超时。
-    private var efficiencyLinks: some View {
-        Group {
-                NavigationLink(value: "General") {
-                    Label("General", systemImage: "gear")
-                }
-                NavigationLink(value: "Appearance") {
-                    Label("Appearance", systemImage: "eye")
-                }
-                NavigationLink(value: "Media") {
-                    Label("Media", systemImage: "play.laptopcomputer")
-                }
-                NavigationLink(value: "Layout") {
-                    Label("Layout", systemImage: "rectangle.and.hand.point.up.left")
-                }
-                NavigationLink(value: "Weather") {
-                    Label("Weather", systemImage: "cloud.sun.fill")
-                }
-                NavigationLink(value: "Pomodoro") {
-                    Label("Pomodoro", systemImage: "timer")
-                }
-                NavigationLink(value: "Device") {
-                    Label("Device", systemImage: "cpu")
-                }
-                NavigationLink(value: "Health") {
-                    Label("Health reminders", systemImage: "figure.walk")
-                }
-                NavigationLink(value: "WidgetBar") {
-                    Label("Widget bar", systemImage: "rectangle.bottomthird.inset.filled")
-                }
-                NavigationLink(value: "QuickLaunch") {
-                    Label("Quick launch", systemImage: "square.grid.2x2.fill")
-                }
-        }
+    /// 侧栏的一个分组。
+    private struct SidebarSection: Identifiable {
+        let id = UUID()
+        let title: String
+        let items: [SidebarItem]
     }
 
-    /// 系统功能分组。
-    private var systemLinks: some View {
-        Group {
-            NavigationLink(value: "Calendar") {
-                Label("Calendar", systemImage: "calendar")
-            }
-            NavigationLink(value: "HUD") {
-                Label("HUDs", systemImage: "dial.medium.fill")
-            }
-            NavigationLink(value: "Battery") {
-                Label("Battery", systemImage: "battery.100.bolt")
-            }
-            NavigationLink(value: "Shelf") {
-                Label("Shelf", systemImage: "books.vertical")
-            }
-            NavigationLink(value: "Shortcuts") {
-                Label("Shortcuts", systemImage: "keyboard")
-            }
-            NavigationLink(value: "Advanced") {
-                Label("Advanced", systemImage: "gearshape.2")
-            }
-            NavigationLink(value: "About") {
-                Label("About", systemImage: "info.circle")
-            }
+    /// 侧栏的一个入口。
+    private struct SidebarItem: Identifiable {
+        let id: String
+        let title: String
+        let icon: String
+        /// 彩色图标块的底色（iOS 设置的签名：侧栏图标带色，列表内容图标单色）。
+        let tint: Color
+    }
+
+    /// 侧栏结构：5 组 / 19 个入口，一组一页，顺序按「从最常用到最次要」。
+    private var sidebarSections: [SidebarSection] {
+        [
+            SidebarSection(title: String(localized: "Island"), items: [
+                SidebarItem(id: "Home", title: String(localized: "Home"), icon: "macwindow", tint: .isletSidebarBlue),
+                SidebarItem(id: "QuickLaunch", title: String(localized: "Quick launch"), icon: "square.grid.2x2", tint: .isletSidebarTeal),
+            ]),
+            SidebarSection(title: String(localized: "Media"), items: [
+                SidebarItem(id: "Media", title: String(localized: "Media"), icon: "play.laptopcomputer", tint: .isletSidebarPink),
+                SidebarItem(id: "Calendar", title: String(localized: "Calendar"), icon: "calendar", tint: .isletSidebarRed),
+            ]),
+            SidebarSection(title: String(localized: "Environment"), items: [
+                SidebarItem(id: "Weather", title: String(localized: "Weather"), icon: "cloud.sun.fill", tint: .isletSidebarBlue),
+                SidebarItem(id: "Pomodoro", title: String(localized: "Pomodoro"), icon: "timer", tint: .isletSidebarOrange),
+                SidebarItem(id: "Health", title: String(localized: "Health reminders"), icon: "figure.walk", tint: .isletSidebarGreen),
+            ]),
+            SidebarSection(title: String(localized: "System"), items: [
+                SidebarItem(id: "Battery", title: String(localized: "Battery"), icon: "battery.100.bolt", tint: .isletSidebarMint),
+                SidebarItem(id: "HUD", title: String(localized: "HUDs"), icon: "dial.medium.fill", tint: .isletSidebarIndigo),
+                SidebarItem(id: "Shelf", title: String(localized: "Shelf"), icon: "books.vertical", tint: .isletSidebarTeal),
+            ]),
+            SidebarSection(title: String(localized: "General"), items: [
+                SidebarItem(id: "General", title: String(localized: "General"), icon: "gear", tint: .isletSidebarGray),
+                SidebarItem(id: "Appearance", title: String(localized: "Appearance"), icon: "eye", tint: .isletSidebarPurple),
+                SidebarItem(id: "Shortcuts", title: String(localized: "Shortcuts"), icon: "keyboard", tint: .isletSidebarOrange),
+                SidebarItem(id: "Advanced", title: String(localized: "Advanced"), icon: "gearshape.2", tint: .isletSidebarIndigo),
+                SidebarItem(id: "About", title: String(localized: "About"), icon: "info.circle", tint: .isletSidebarGray),
+            ]),
+        ]
+    }
+
+    /// 搜索过滤后的侧栏（空搜索返回全部）。
+    private var filteredSections: [SidebarSection] {
+        let query = sidebarSearch.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return sidebarSections }
+        return sidebarSections.compactMap { section in
+            let items = section.items.filter { $0.title.localizedCaseInsensitiveContains(query) }
+            return items.isEmpty ? nil : SidebarSection(title: section.title, items: items)
         }
     }
 
     var body: some View {
         NavigationSplitView {
             List(selection: $selectedTab) {
-                efficiencyLinks
-                systemLinks
+                ForEach(filteredSections) { section in
+                    Section {
+                        ForEach(section.items) { item in
+                            NavigationLink(value: item.id) {
+                                Label {
+                                    Text(item.title)
+                                } icon: {
+                                    SidebarIcon(systemName: item.icon, tint: item.tint)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(section.title)
+                    }
+                }
             }
             .listStyle(SidebarListStyle())
+            .searchable(text: $sidebarSearch, placement: .sidebar, prompt: Text("Search"))
             .tint(.effectiveAccent)
             .toolbar(removing: .sidebarToggle)
-            .navigationSplitViewColumnWidth(200)
+            .navigationSplitViewColumnWidth(228)
         } detail: {
             Group {
                 switch selectedTab {
+                case "Home":
+                    HomeDashboardView()
                 case "General":
                     GeneralSettings()
                 case "Appearance":
                     Appearance()
                 case "Media":
                     Media()
-                case "Layout":
-                    LayoutSettingsView()
                 case "Weather":
                     WeatherSettings()
                 case "Pomodoro":
                     PomodoroSettings()
-                case "Device":
-                    DeviceSettings()
                 case "Health":
                     HealthReminderSettings()
-                case "WidgetBar":
-                    WidgetBarSettings()
                 case "QuickLaunch":
                     QuickLaunchSettings()
                 case "Calendar":
@@ -130,8 +142,6 @@ struct SettingsView: View {
                     Shelf()
                 case "Shortcuts":
                     Shortcuts()
-                case "Extensions":
-                    GeneralSettings()
                 case "Advanced":
                     Advanced()
                 case "About":
@@ -145,7 +155,7 @@ struct SettingsView: View {
                                 userDriverDelegate: nil))
                     }
                 default:
-                    GeneralSettings()
+                    HomeDashboardView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -162,13 +172,29 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 700)
-        .background(Color(NSColor.windowBackgroundColor))
+        .background(Color.isletBackground)
         .tint(.effectiveAccent)
         .id(accentColorUpdateTrigger)
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("AccentColorChanged"))) { _ in
             accentColorUpdateTrigger = UUID()
         }
+    }
+}
+
+/// 侧栏的彩色图标块（iOS 设置的签名：29×29，圆角 7，白色描边图标）。
+private struct SidebarIcon: View {
+    let systemName: String
+    let tint: Color
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: IsletMetrics.iconTile, height: IsletMetrics.iconTile)
+            .background(
+                RoundedRectangle(cornerRadius: IsletMetrics.iconTileRadius, style: .continuous)
+                    .fill(tint)
+            )
     }
 }
 
@@ -193,7 +219,7 @@ struct GeneralSettings: View {
     
 
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "General") {
             Section {
                 Toggle(isOn: Binding(
                     get: { Defaults[.menubarIcon] },
@@ -232,8 +258,8 @@ struct GeneralSettings: View {
                     }
                     .disabled(showOnAllDisplays)
             } header: {
-                Text("System features")
-            }
+                IsletFormSectionHeader("System features")
+                }
 
             Section {
                 Picker(
@@ -299,14 +325,13 @@ struct GeneralSettings: View {
                     }
                 }
             } header: {
-                Text("Notch sizing")
-            }
+                IsletFormSectionHeader("Notch sizing")
+                }
 
             NotchBehaviour()
 
             gestureControls()
         }
-        .formStyle(.grouped)
         .toolbar {
             Button("Quit app") {
                 NSApp.terminate(self)
@@ -314,7 +339,6 @@ struct GeneralSettings: View {
             .controlSize(.extraLarge)
         }
         .accentColor(.effectiveAccent)
-        .navigationTitle("General")
         .onChange(of: openNotchOnHover) {
             if !openNotchOnHover {
                 enableGestures = true
@@ -348,8 +372,8 @@ struct GeneralSettings: View {
                 }
             }
         } header: {
-            HStack {
-                Text("Gesture control")
+            HStack(spacing: 6) {
+                IsletFormSectionHeader("Gesture control")
                 customBadge(text: "Beta")
             }
         } footer: {
@@ -387,14 +411,14 @@ struct GeneralSettings: View {
                 }
             }
         } header: {
-            Text("Notch behavior")
-        }
+                IsletFormSectionHeader("Notch behavior")
+            }
     }
 }
 
 struct Charge: View {
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Battery") {
             Section {
                 Defaults.Toggle(key: .showBatteryIndicator) {
                     Text("Show battery indicator")
@@ -403,8 +427,8 @@ struct Charge: View {
                     Text("Show power status notifications")
                 }
             } header: {
-                Text("General")
-            }
+                IsletFormSectionHeader("General")
+                }
             Section {
                 Defaults.Toggle(key: .showBatteryPercentage) {
                     Text("Show battery percentage")
@@ -413,17 +437,15 @@ struct Charge: View {
                     Text("Show power status icons")
                 }
             } header: {
-                Text("Battery Information")
-            }
+                IsletFormSectionHeader("Battery Information")
+                }
         }
-        .formStyle(.grouped)
         .onAppear {
             Task { @MainActor in
                 await XPCHelperClient.shared.isAccessibilityAuthorized()
             }
         }
         .accentColor(.effectiveAccent)
-        .navigationTitle("Battery")
     }
 }
 
@@ -437,7 +459,7 @@ struct HUD: View {
     @State private var accessibilityAuthorized = false
     
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "HUDs") {
             Section {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -500,8 +522,8 @@ struct HUD: View {
                     Text("Tint progress bar with accent color")
                 }
             } header: {
-                Text("General")
-            }
+                IsletFormSectionHeader("General")
+                }
             .disabled(!hudReplacement)
             
             Section {
@@ -513,8 +535,8 @@ struct HUD: View {
                 }
                 .disabled(!Defaults[.showOpenNotchHUD])
             } header: {
-                HStack {
-                    Text("Open Notch")
+                HStack(spacing: 6) {
+                    IsletFormSectionHeader("Open Notch")
                     customBadge(text: "Beta")
                 }
             }
@@ -540,13 +562,11 @@ struct HUD: View {
                     Text("Show percentage")
                 }
             } header: {
-                Text("Closed Notch")
-            }
+                IsletFormSectionHeader("Closed Notch")
+                }
             .disabled(!Defaults[.hudReplacement])
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("HUDs")
         .task {
             accessibilityAuthorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
         }
@@ -573,7 +593,7 @@ struct Media: View {
     @Default(.sneakPeekStyles) var sneakPeekStyles
 
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Media") {
             Section {
                 Picker("Music Source", selection: $mediaController) {
                     ForEach(availableMediaControllers) { controller in
@@ -587,8 +607,8 @@ struct Media: View {
                     )
                 }
             } header: {
-                Text("Media Source")
-            } footer: {
+                IsletFormSectionHeader("Media Source")
+                } footer: {
                 if MusicManager.shared.isNowPlayingDeprecated {
                     HStack {
                         Text("YouTube Music requires this third-party app to be installed: ")
@@ -612,9 +632,13 @@ struct Media: View {
             
             Section {
                 Toggle(
-                    "Show music live activity",
+                    "Show music",
                     isOn: $coordinator.musicLiveActivityEnabled.animation()
                 )
+                // 语义已扩展为总闸：管展开音乐卡+收起实时活动+组件条音乐槽
+                Text("Controls the expanded music card, the collapsed live activity, and the widget bar music slot.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Toggle("Show sneak peek on playback changes", isOn: $enableSneakPeek)
                 Picker("Sneak Peek Style", selection: $sneakPeekStyles) {
                     ForEach(SneakPeekStyle.allCases) { style in
@@ -645,22 +669,20 @@ struct Media: View {
                     Text("Never hide").tag(HideNotchOption.never)
                 }
             } header: {
-                Text("Media playback live activity")
-            }
+                IsletFormSectionHeader("Media playback live activity")
+                }
             
             Section {
                 MusicSlotConfigurationView()
             } header: {
-                Text("Media controls")
-            }  footer: {
+                IsletFormSectionHeader("Media controls")
+                }  footer: {
                 Text("Customize which controls appear in the music player. Volume expands when active.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("Media")
     }
 
     // Only show controller options that are available on this macOS version
@@ -681,7 +703,7 @@ struct CalendarSettings: View {
     @Default(.autoScrollToNextEvent) var autoScrollToNextEvent
 
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Calendar") {
             Defaults.Toggle(key: .showCalendar) {
                 Text("Show calendar")
             }
@@ -780,9 +802,7 @@ struct CalendarSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("Calendar")
         .onAppear {
             Task {
                 await calendarManager.checkCalendarAuthorization()
@@ -815,7 +835,7 @@ struct About: View {
     @Environment(\.openWindow) var openWindow
     var body: some View {
         VStack {
-            Form {
+            IsletSettingsForm(title: "About") {
                 Section {
                     HStack {
                         Text("Release name")
@@ -839,8 +859,8 @@ struct About: View {
                         }
                     }
                 } header: {
-                    Text("Version info")
-                }
+                IsletFormSectionHeader("Version info")
+                    }
 
                 UpdaterSettingsView(updater: updaterController.updater)
 
@@ -864,7 +884,6 @@ struct About: View {
                 }
                 .buttonStyle(PlainButtonStyle())
             }
-            .formStyle(.grouped)
             VStack(spacing: 0) {
                 Divider()
                 Text("Islet is derived from boring.notch by TheBoredTeam (GPL-3.0)")
@@ -883,8 +902,6 @@ struct About: View {
             //            .controlSize(.extraLarge)
             CheckForUpdatesView(updater: updaterController.updater)
         }
-        .formStyle(.grouped)
-        .navigationTitle("About")
     }
 }
 
@@ -903,7 +920,7 @@ struct Shelf: View {
     }
     
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Shelf") {
             Section {
                 Defaults.Toggle(key: .boringShelf) {
                     Text("Enable shelf")
@@ -928,33 +945,37 @@ struct Shelf: View {
                 }
 
             } header: {
-                HStack {
-                    Text("General")
-                }
+                IsletFormSectionHeader("General")
             }
             
             Section {
-                Picker("Quick Share Service", selection: $quickShareProvider) {
-                    ForEach(quickShareService.availableProviders, id: \.id) { provider in
-                        HStack {
-                            Group {
-                                if let imgData = provider.imageData, let nsImg = NSImage(data: imgData) {
-                                    Image(nsImage: nsImg)
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fit)
-                                } else {
-                                    Image(systemName: "square.and.arrow.up")
+                if quickShareService.availableProviders.isEmpty {
+                    Text("No sharing services found")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Picker("Quick Share Service", selection: $quickShareProvider) {
+                        ForEach(quickShareService.availableProviders, id: \.id) { provider in
+                            HStack {
+                                Group {
+                                    if let imgData = provider.imageData, let nsImg = NSImage(data: imgData) {
+                                        Image(nsImage: nsImg)
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                    } else {
+                                        Image(systemName: "square.and.arrow.up")
+                                    }
                                 }
+                                .frame(width: 16, height: 16)
+                                .foregroundColor(.accentColor)
+                                Text(provider.id)
                             }
-                            .frame(width: 16, height: 16)
-                            .foregroundColor(.accentColor)
-                            Text(provider.id)
+                            .tag(provider.id)
                         }
-                        .tag(provider.id)
                     }
+                    .pickerStyle(.menu)
                 }
-                .pickerStyle(.menu)
-                
+
                 if let selectedProvider = selectedProvider {
                     HStack {
                         Group {
@@ -982,18 +1003,14 @@ struct Shelf: View {
                 // Providers are always enabled; user can pick default service above.
                 
             } header: {
-                HStack {
-                    Text("Quick Share")
-                }
+                IsletFormSectionHeader("Quick Share")
             } footer: {
                 Text("Choose which service to use when sharing files from the shelf. Click the shelf button to select files, or drag files onto it to share immediately.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("Shelf")
     }
 }
 
@@ -1005,7 +1022,7 @@ struct Appearance: View {
     let icons: [String] = ["logo2"]
     @State private var selectedIcon: String = "logo2"
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Appearance") {
             Section {
                 Toggle("Always show tabs", isOn: $coordinator.alwaysShowTabs)
                 Defaults.Toggle(key: .settingsIconInNotch) {
@@ -1013,8 +1030,8 @@ struct Appearance: View {
                 }
 
             } header: {
-                Text("General")
-            }
+                IsletFormSectionHeader("General")
+                }
 
             Section {
                 Defaults.Toggle(key: .coloredSpectrogram) {
@@ -1031,16 +1048,14 @@ struct Appearance: View {
                     }
                 }
             } header: {
-                Text("Media")
-            }
+                IsletFormSectionHeader("Media")
+                }
 
             LyricsSettings()
 
 
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("Appearance")
     }
 
 }
@@ -1085,7 +1100,7 @@ struct Advanced: View {
     }
     
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Advanced") {
             Section {
                 VStack(alignment: .leading, spacing: 16) {
                     // Toggle between system and custom
@@ -1182,8 +1197,8 @@ struct Advanced: View {
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Accent color")
-            } footer: {
+                IsletFormSectionHeader("Accent color")
+                } footer: {
                 Text("Choose between your system accent color or customize it with your own selection.")
                     .multilineTextAlignment(.trailing)
                     .foregroundStyle(.secondary)
@@ -1201,8 +1216,8 @@ struct Advanced: View {
                     Text("Corner radius scaling")
                 }
             } header: {
-                Text("Window Appearance")
-            }
+                IsletFormSectionHeader("Window Appearance")
+                }
             
             
             Section {
@@ -1219,12 +1234,10 @@ struct Advanced: View {
                     Text("Hide from screen recording")
                 }
             } header: {
-                Text("Window Behavior")
-            }
+                IsletFormSectionHeader("Window Behavior")
+                }
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("Advanced")
         .onAppear {
             loadCustomColor()
         }
@@ -1318,12 +1331,12 @@ struct AccentCircleButton: View {
 
 struct Shortcuts: View {
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Shortcuts") {
             Section {
                 KeyboardShortcuts.Recorder("Toggle Sneak Peek:", name: .toggleSneakPeek)
             } header: {
-                Text("Media")
-            } footer: {
+                IsletFormSectionHeader("Media")
+                } footer: {
                 Text(
                     "Sneak Peek shows the media title and artist under the notch for a few seconds."
                 )
@@ -1335,9 +1348,7 @@ struct Shortcuts: View {
                 KeyboardShortcuts.Recorder("Toggle Notch Open:", name: .toggleNotchOpen)
             }
         }
-        .formStyle(.grouped)
         .accentColor(.effectiveAccent)
-        .navigationTitle("Shortcuts")
     }
 }
 
@@ -1356,443 +1367,49 @@ func customBadge(text: LocalizedStringKey) -> some View {
 }
 
 
-/// 快捷启动的应用选择器：列出本机 /Applications 下的应用，点击加入。
-struct LauncherPicker: View {
-    @ObservedObject private var store = LauncherStore.shared
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if store.apps.isEmpty {
-                Text("No apps yet")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(store.apps, id: \.self) { bundleID in
-                HStack {
-                    if let icon = store.icon(for: bundleID) {
-                        Image(nsImage: icon)
-                            .resizable()
-                            .frame(width: 18, height: 18)
-                    }
-                    Text(store.displayName(for: bundleID))
-                    Spacer()
-                    Button {
-                        store.remove(bundleID)
-                    } label: {
-                        Image(systemName: "minus.circle.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Remove")
-                }
-            }
-            Menu {
-                ForEach(store.availableApps, id: \.bundleID) { app in
-                    Button(app.name) {
-                        store.add(app.bundleID)
-                    }
-                }
-            } label: {
-                Text("Add app…")
-                    .font(.caption)
-            }
-        }
-        .padding(.vertical, 2)
-    }
-}
-
-
-/// 快捷启动设置：开关 + 钉住应用的增删。
+/// 快捷启动设置：开关 + 6 列图标网格（对标 Nook X 的应用选择器）。
+/// 不再用 Form 包网格——嵌在 Form 行里的 ScrollView 会把网格撑出
+/// 详情栏边界（图标画到侧栏底下），改用页面基座直排。
 struct QuickLaunchSettings: View {
     @Default(.enableQuickLaunch) private var enableQuickLaunch
 
     var body: some View {
-        Form {
-            Section {
+        IsletSettingsPage(
+            title: "Quick launch",
+            subtitle: "Pinned apps show as a tab in the notch header; click one to launch it."
+        ) {
+            IsletGroupCard {
+                // 整行行样式：文字居左、开关贴右缘——半截宽的白卡会浮在版面里
                 Defaults.Toggle(key: .enableQuickLaunch) {
-                    Text("Enable quick launch")
+                    HStack(spacing: IsletSpacing.xl) {
+                        IsletRowIcon(systemName: "square.grid.2x2", size: 15)
+                        Text("Enable quick launch")
+                            .font(.system(size: IsletFont.rowTitle))
+                            .foregroundStyle(Color.isletLabel)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, IsletSpacing.xl)
+                    .frame(minHeight: IsletMetrics.rowHeight)
+                    .contentShape(Rectangle())
                 }
+                .toggleStyle(.switch)
+                .controlSize(.small)
                 .onChange(of: enableQuickLaunch) { _, _ in
                     // 快捷启动卡影响面板宽度
                     NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                 }
-                if enableQuickLaunch {
-                    LauncherPicker()
-                }
-            } header: {
-                Text("Quick launch")
-            } footer: {
-                Text("Pinned apps show as a tab in the notch header; click one to launch it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
+
+            if enableQuickLaunch {
+                IsletSectionHeader(title: "Choose apps")
+                LauncherGridSettings()
+            }
+
+            IsletPageFooter(text: "Click a row to pin or unpin; drag the pinned chips to reorder them.")
         }
-        .formStyle(.grouped)
-        .navigationTitle("Quick launch")
+        // 页内已自绘大标题，工具栏不再重复
+        .navigationTitle("")
     }
 }
 
 
-/// 排版设置（原「效率面板」页已并入）：面板尺寸 + 卡片顺序 + 画布 + 行高。
-struct LayoutSettingsView: View {
-    @Default(.expandedWidth) private var expandedWidth
-    @Default(.cardStyle) private var cardStyle
-    @Default(.dashboardCardOrder) private var savedOrder
-    @Default(.dashboardCardSpans) private var spans
-    @Default(.dashboardRowHeight) private var rowHeight
-    @Default(.enableWeather) private var enableWeather
-    @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.enableDeviceCard) private var enableDeviceCard
-    @Default(.showCalendar) private var showCalendar
-
-    @State private var selectedCard: String?
-    @State private var dragFrames: [String: CGRect] = [:]
-    @State private var draggingCard: String?
-
-    private let cardNames: [String: String] = [
-        "music": String(localized: "Music"), "weather": String(localized: "Weather"),
-        "pomodoro": String(localized: "Pomodoro"), "device": String(localized: "Device"),
-        "calendar": String(localized: "Calendar"),
-    ]
-
-    private var rows: [[String]] { dashboardGridRows() }
-    private var flatCards: [String] { rows.flatMap { $0 } }
-
-    private func isEnabled(_ id: String) -> Bool {
-        switch id {
-        case "weather": return enableWeather
-        case "pomodoro": return enablePomodoro
-        case "device": return enableDeviceCard
-        case "calendar": return showCalendar
-        default: return true
-        }
-    }
-
-    /// 把画布里的拖拽换位写回顺序（两卡在序列中互换）。
-    private func swap(_ a: String, with b: String) {
-        var order = savedOrder.filter { isEnabled($0) }
-        for id in flatCards where !order.contains(id) {
-            order.append(id)
-        }
-        guard let i = order.firstIndex(of: a), let j = order.firstIndex(of: b), i != j else { return }
-        order.swapAt(i, j)
-        savedOrder = order
-        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-    }
-
-    private func setSpan(_ id: String, _ value: Int) {
-        var map = spans
-        map[id] = value
-        spans = map
-        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-    }
-
-    var body: some View {
-        Form {
-            panelSizeSection
-            DashboardOrderSettings()
-            canvasSection
-            if let id = selectedCard, let name = cardNames[id] {
-                selectedSection(id: id, name: name)
-            }
-            rowHeightSection
-        }
-        .formStyle(.grouped)
-        .navigationTitle("Layout")
-    }
-
-    /// 面板尺寸（原「效率面板」页并入）：宽度上限 + 卡片风格
-    private var panelSizeSection: some View {
-        Section {
-            LabeledContent("Expanded width") {
-                Slider(value: $expandedWidth, in: expandedWidthRange, step: 10)
-                    .onChange(of: expandedWidth) { _, _ in
-                        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                    }
-            }
-            Picker("Card style", selection: $cardStyle) {
-                ForEach(CardStyle.allCases) { style in
-                    Text(style.displayName).tag(style)
-                }
-            }
-        } header: {
-            Text("Panel size")
-        } footer: {
-            Text("The expanded panel hugs its content; width is the cap with every card on and grows automatically if content needs more.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    /// 迷你画布：所见即所得
-    private var canvasSection: some View {
-        Section {
-            VStack(spacing: 6) {
-                ForEach(rows.indices, id: \.self) { rowIndex in
-                    HStack(spacing: 8) {
-                        ForEach(rows[rowIndex], id: \.self) { id in
-                            canvasBlock(for: id)
-                        }
-                    }
-                }
-            }
-            .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.black)
-            )
-            .coordinateSpace(name: "layoutEditor")
-            .onPreferenceChange(LayoutFrameKey.self) { dragFrames = $0 }
-            .frame(maxWidth: .infinity, alignment: .center)
-        } header: {
-            Text("Canvas preview")
-        } footer: {
-            Text("Drag a card onto another to swap; select a card to adjust its width below.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    /// 画布中的单个卡片块。
-    @ViewBuilder
-    private func canvasBlock(for id: String) -> some View {
-        let span = dashboardSpan(for: id)
-        let isSelected = selectedCard == id
-        Text(cardNames[id] ?? id)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(isSelected ? Color.white : .white.opacity(0.8))
-            .frame(maxWidth: .infinity, minHeight: 34)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(isSelected ? Color.accentColor.opacity(0.85) : Color.white.opacity(0.1))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(
-                        isSelected ? Color.clear : Color.white.opacity(0.12),
-                        lineWidth: 1
-                    )
-            )
-            .overlay(alignment: .trailing) {
-                Text("\(span) cells")
-                    .font(.system(size: 7))
-                    .foregroundStyle(.white.opacity(0.5))
-                    .padding(3)
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { selectedCard = id }
-            .background(
-                GeometryReader { geo in
-                    Color.clear.preference(
-                        key: LayoutFrameKey.self,
-                        value: [id: geo.frame(in: .named("layoutEditor"))]
-                    )
-                }
-            )
-            .gesture(
-                DragGesture(minimumDistance: 8, coordinateSpace: .named("layoutEditor"))
-                    .onChanged { value in
-                        if draggingCard == nil { draggingCard = id }
-                        guard draggingCard == id,
-                              let target = dragFrames.first(where: { key, frame in
-                                  key != id && frame.contains(value.location)
-                              })?.key else { return }
-                        swap(id, with: target)
-                        selectedCard = target
-                    }
-                    .onEnded { _ in draggingCard = nil }
-            )
-    }
-
-    /// 选中卡片的宽度与位置调整。
-    private func selectedSection(id: String, name: String) -> some View {
-        Section {
-            Picker("Width", selection: Binding(
-                get: { dashboardSpan(for: id) },
-                set: { setSpan(id, $0) }
-            )) {
-                Text("1 cell").tag(1)
-                Text("2 cells").tag(2)
-                Text("3 cells").tag(3)
-                Text("4 cells (full row)").tag(4)
-            }
-            .pickerStyle(.segmented)
-
-            HStack {
-                Button {
-                    if let index = flatCards.firstIndex(of: id), index > 0 {
-                        swap(id, with: flatCards[index - 1])
-                    }
-                } label: {
-                    Label("Move up", systemImage: "chevron.up")
-                }
-                Button {
-                    if let index = flatCards.firstIndex(of: id), index < flatCards.count - 1 {
-                        swap(id, with: flatCards[index + 1])
-                    }
-                } label: {
-                    Label("Move down", systemImage: "chevron.down")
-                }
-            }
-            .buttonStyle(.borderless)
-        } header: {
-            Text("Selected: \(name)")
-        } footer: {
-            Text("The span decides how much of the panel a card takes (4 cells = full row).")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    /// 行高（90~130，滑条边界即高度上限）。
-    private var rowHeightSection: some View {
-        Section {
-            LabeledContent("Row height") {
-                HStack {
-                    Slider(value: $rowHeight, in: 90...130, step: 5)
-                        .onChange(of: rowHeight) { _, _ in
-                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                        }
-                    Text("\(Int(rowHeight))pt")
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, alignment: .trailing)
-                }
-            }
-        } header: {
-            Text("Row height")
-        } footer: {
-            Text("Island height = row height × rows + header; row height caps at 130 pt.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-/// 排版画布中各卡片的位置（拖拽换位用）。
-struct LayoutFrameKey: PreferenceKey {
-    static var defaultValue: [String: CGRect] = [:]
-    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
-        value.merge(nextValue()) { current, _ in current }
-    }
-}
-
-/// 组件条设置：收起态组件条总开关 / 空闲表情 / 岛上通知。
-/// 编排不再逐块设开关——时钟/音乐/网速常驻，天气与番茄钟自动跟随各自模块开关。
-struct WidgetBarSettings: View {
-
-    var body: some View {
-        Form {
-            Section {
-                Defaults.Toggle(key: .compactWidgetBar) {
-                    Text("Show widget bar when collapsed")
-                }
-            } header: {
-                Text("Widget bar")
-            } footer: {
-                Text("Shows only with content (playing music, weather, a running pomodoro); the clock and network speed ride along, and weather and pomodoro follow their module switches. Falls back to the classic pill when idle. The notch always hides while an app is fullscreen.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
-                Defaults.Toggle(key: .widgetBarShowIdleFace) {
-                    Text("Show the blinking face when idle")
-                }
-                Defaults.Toggle(key: .islandNotifications) {
-                    Text("Show alerts on the notch")
-                }
-            } header: {
-                Text("Island notifications")
-            } footer: {
-                Text("The blinking face sits in the music slot while no music is playing, replaced by album art when playing. Pomodoro and health reminders briefly expand on the island.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-        .navigationTitle("Widget bar")
-    }
-}
-
-/// 效率面板：卡片顺序调整（上移/下移，即时生效并保存）。
-struct DashboardOrderSettings: View {
-    @Default(.dashboardCardOrder) private var savedOrder
-    @Default(.enableWeather) private var enableWeather
-    @Default(.enablePomodoro) private var enablePomodoro
-    @Default(.enableDeviceCard) private var enableDeviceCard
-    @Default(.showCalendar) private var showCalendar
-
-    private let allCards: [(id: String, name: String, icon: String)] = [
-        ("music", String(localized: "Music"), "music.note"),
-        ("weather", String(localized: "Weather"), "cloud.sun.fill"),
-        ("pomodoro", String(localized: "Pomodoro"), "timer"),
-        ("device", String(localized: "Device"), "cpu"),
-        ("calendar", String(localized: "Calendar"), "calendar"),
-    ]
-
-    private func isEnabled(_ id: String) -> Bool {
-        switch id {
-        case "weather": return enableWeather
-        case "pomodoro": return enablePomodoro
-        case "device": return enableDeviceCard
-        case "calendar": return showCalendar
-        default: return true // 音乐常驻
-        }
-    }
-
-    private var visibleOrder: [String] {
-        var order = savedOrder.filter { isEnabled($0) }
-        for card in allCards where isEnabled(card.id) && !order.contains(card.id) {
-            order.append(card.id)
-        }
-        return order
-    }
-
-    private func move(_ id: String, offset: Int) {
-        var order = visibleOrder
-        guard let index = order.firstIndex(of: id) else { return }
-        let target = index + offset
-        guard order.indices.contains(target) else { return }
-        order.swapAt(index, target)
-        savedOrder = order
-    }
-
-    var body: some View {
-        Section {
-            ForEach(visibleOrder, id: \.self) { id in
-                if let card = allCards.first(where: { $0.id == id }) {
-                    HStack {
-                        Label(card.name, systemImage: card.icon)
-                        Spacer()
-                        HStack(spacing: 6) {
-                            Button {
-                                move(id, offset: -1)
-                            } label: {
-                                Image(systemName: "chevron.up")
-                                    .frame(width: 26, height: 20)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(id == visibleOrder.first)
-
-                            Button {
-                                move(id, offset: 1)
-                            } label: {
-                                Image(systemName: "chevron.down")
-                                    .frame(width: 26, height: 20)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(id == visibleOrder.last)
-                        }
-                    }
-                }
-            }
-        } header: {
-            Text("Card order")
-        } footer: {
-            Text("Use the arrows to reorder cards; changes apply immediately.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-}

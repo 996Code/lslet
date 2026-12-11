@@ -6,6 +6,7 @@
 //
 
 import Defaults
+import EventKit
 import SwiftUI
 
 struct Config: Equatable {
@@ -249,20 +250,28 @@ struct CalendarView: View {
 struct EmptyEventsView: View {
     let selectedDate: Date
     @ObservedObject private var calendarManager = CalendarManager.shared
+    /// 实时授权状态（manager 缓存会过期——重装后 TCC 重置、用户事后重新
+    /// 开启时 manager 无法感知）；非授权态轮询自愈
+    @State private var liveAuth = EKEventStore.authorizationStatus(for: .event)
 
     var body: some View {
         // 权限被拒/未决时不能再伪装成「今天没有日程」——那是误导性最强的静默失败
-        if calendarManager.calendarAuthorizationStatus == .fullAccess {
-            VStack {
-                Image(systemName: "calendar.badge.checkmark")
-                    .font(.title)
-                    .foregroundColor(Color(white: 0.65))
-                Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")
-                    .font(.subheadline)
-                    .foregroundColor(.white)
-                Text("Enjoy your free time!")
-                    .font(.caption)
-                    .foregroundColor(Color(white: 0.65))
+        if liveAuth == .fullAccess {
+            if calendarManager.calendarAuthorizationStatus == .fullAccess {
+                VStack {
+                    Image(systemName: "calendar.badge.checkmark")
+                        .font(.title)
+                        .foregroundColor(Color(white: 0.65))
+                    Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")
+                        .font(.subheadline)
+                        .foregroundColor(.white)
+                    Text("Enjoy your free time!")
+                        .font(.caption)
+                        .foregroundColor(Color(white: 0.65))
+                }
+            } else {
+                // 权限已开、manager 还在补载日历
+                ProgressView().controlSize(.small)
             }
         } else {
             VStack(spacing: 6) {
@@ -273,19 +282,34 @@ struct EmptyEventsView: View {
                     .font(.subheadline)
                     .foregroundColor(.white)
                 Button {
-                    if let url = URL(
+                    if liveAuth == .notDetermined {
+                        // 未决：走申请流程（弹系统授权框）
+                        Task { await calendarManager.checkCalendarAuthorization() }
+                    } else if let url = URL(
                         string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
                     ) {
                         NSWorkspace.shared.open(url)
                     }
                 } label: {
-                    Text("Enable in Settings")
+                    Text(liveAuth == .notDetermined ? "Grant access" : "Enable in Settings")
                         .font(.caption)
                         .foregroundColor(Color.effectiveAccent)
                 }
                 .buttonStyle(.plain)
             }
+            .onAppear { syncAuthIfNeeded() }
+            .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
+                syncAuthIfNeeded()
+            }
         }
+    }
+
+    /// 只在状态变化时同步 manager，避免轮询期间反复弹权限申请
+    private func syncAuthIfNeeded() {
+        let status = EKEventStore.authorizationStatus(for: .event)
+        guard status != liveAuth else { return }
+        liveAuth = status
+        Task { await calendarManager.checkCalendarAuthorization() }
     }
 }
 

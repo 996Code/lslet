@@ -68,19 +68,6 @@ final class WeatherManager: NSObject, ObservableObject {
 
     // MARK: - 配置
 
-    /// 和风天气 API Key（为空时只用 Open-Meteo）。
-    var qWeatherKey: String {
-        // 粘贴的 key 常带首尾空白——401 静默回退的常见根因
-        get { Defaults[.weatherQWeatherKey].trimmingCharacters(in: .whitespacesAndNewlines) }
-        set { Defaults[.weatherQWeatherKey] = newValue.trimmingCharacters(in: .whitespacesAndNewlines) }
-    }
-
-    /// 是否启用和风天气。
-    var useQWeather: Bool {
-        get { Defaults[.weatherUseQWeather] }
-        set { Defaults[.weatherUseQWeather] = newValue }
-    }
-
     /// 预报天数。
     var forecastDays: Int {
         get { Defaults[.weatherForecastDays] }
@@ -156,61 +143,17 @@ final class WeatherManager: NSObject, ObservableObject {
     }
 
     private func loadSnapshot() async throws -> WeatherSnapshot {
-        // 优先使用和风天气（需要 key）
-        if useQWeather, !qWeatherKey.isEmpty {
-            do {
-                if !cityName.isEmpty {
-                    let location = try await QWeatherProvider().locationID(for: cityName, key: qWeatherKey)
-                    return try await QWeatherProvider().weather(
-                        locationID: location.id,
-                        key: qWeatherKey,
-                        name: location.name
-                    )
-                }
-                if let location = try await currentLocation() {
-                    // 和风的经纬度查询需要 adcode，这里退化为 Open-Meteo
-                    return try await fetchOpenMeteo(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
-                }
-                throw WeatherError.locationDenied
-            } catch {
-                // 和风失败时回退 Open-Meteo：尊重手动城市（原实现无视
-                // cityName 直接 GPS 定位，展示着城市名却出别处的天气）
-                if !cityName.isEmpty, let coordinate = WeatherCityCatalog.coordinate(for: cityName) {
-                    if let snapshot = try? await fetchOpenMeteo(
-                        latitude: coordinate.latitude, longitude: coordinate.longitude
-                    ) {
-                        // 回退成功也留痕：填了 Key 的用户以为在看和风数据
-                        lastError = String(localized: "QWeather failed (\(error.localizedDescription)); using Open-Meteo instead")
-                        return snapshot
-                    }
-                }
-                if let location = try? await currentLocation() {
-                    let snapshot = try await fetchOpenMeteo(
-                        latitude: location.coordinate.latitude,
-                        longitude: location.coordinate.longitude
-                    )
-                    return snapshot
-                }
-                throw error
-            }
+        // 定位：手动城市（目录坐标，免 GPS）优先，否则系统定位
+        if !cityName.isEmpty, let coordinate = WeatherCityCatalog.coordinate(for: cityName) {
+            return try await fetchOpenMeteo(latitude: coordinate.latitude, longitude: coordinate.longitude)
         }
-
-        // 默认：Open-Meteo
-        if !cityName.isEmpty {
-            // 手动城市：用内置城市表查经纬度
-            if let coordinate = WeatherCityCatalog.coordinate(for: cityName) {
-                return try await fetchOpenMeteo(latitude: coordinate.latitude, longitude: coordinate.longitude)
-            }
-            throw WeatherError.noData
+        if let location = try await currentLocation() {
+            return try await fetchOpenMeteo(
+                latitude: location.coordinate.latitude,
+                longitude: location.coordinate.longitude
+            )
         }
-
-        guard let location = try await currentLocation() else {
-            throw WeatherError.locationDenied
-        }
-        return try await fetchOpenMeteo(
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude
-        )
+        throw WeatherError.locationDenied
     }
 
     private func fetchOpenMeteo(latitude: Double, longitude: Double) async throws -> WeatherSnapshot {
@@ -224,6 +167,7 @@ final class WeatherManager: NSObject, ObservableObject {
             snapshot = WeatherSnapshot(
                 current: snapshot.current,
                 daily: snapshot.daily,
+                visibility: snapshot.visibility,
                 source: snapshot.source,
                 locationName: cityName
             )

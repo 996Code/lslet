@@ -15,6 +15,8 @@ import SwiftUI
 @MainActor
 struct ContentView: View {
     @EnvironmentObject var vm: BoringViewModel
+    /// 系统「减少动态效果」开启时，岛身动画改为近乎瞬时（无障碍）
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @ObservedObject var musicManager = MusicManager.shared
@@ -39,7 +41,6 @@ struct ContentView: View {
     @Default(.enableWeather) private var enableWeather
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.showCalendar) private var showCalendar
-    @Default(.expandedWidth) private var expandedWidth
 
     /// 窗口的完整内容尺寸。
     /// NSHostingView 会把 NSPanel 的尺寸适配到 SwiftUI 内容的声明尺寸，
@@ -133,12 +134,16 @@ struct ContentView: View {
                     // 顶部对齐：展开内容不足 190pt 时也要贴住菜单栏，而不是悬浮在窗口中央
                     .frame(height: vm.notchState == .open ? vm.notchSize.height : nil, alignment: .top)
                     .conditionalModifier(true) { view in
-                        let openAnimation = Animation.spring(response: 0.42, dampingFraction: 0.8, blendDuration: 0)
-                        let closeAnimation = Animation.spring(response: 0.45, dampingFraction: 1.0, blendDuration: 0)
+                        let openAnimation: Animation = reduceMotion
+                            ? .linear(duration: 0.06)
+                            : .spring(response: 0.42, dampingFraction: 0.8, blendDuration: 0)
+                        let closeAnimation: Animation = reduceMotion
+                            ? .linear(duration: 0.06)
+                            : .spring(response: 0.45, dampingFraction: 1.0, blendDuration: 0)
                         
                         return view
                             .animation(vm.notchState == .open ? openAnimation : closeAnimation, value: vm.notchState)
-                            .animation(.smooth, value: gestureProgress)
+                            .animation(reduceMotion ? nil : .smooth, value: gestureProgress)
                     }
                     .contentShape(Rectangle())
                     .onHover { hovering in
@@ -248,7 +253,10 @@ struct ContentView: View {
                     notchWidth: vm.closedNotchSize.width
                 )
                 .frame(width: fullContentSize.width)
-                .allowsHitTesting(false)
+                // 组件条内部自己管理命中：黑带/时钟/网速等全部穿透，
+                // 只有最右侧的未读槽位可点击（打开未读最多的 App）。
+                // 这里不能再挂 allowsHitTesting(false)——父级一旦禁用，
+                // 子视图无法重新打开，通知槽位就点不了了。
             }
         }
         // 岛上通知横幅：刘海正下方的紧凑居中胶囊（番茄钟/健康提醒/置物架反馈触发）
@@ -285,7 +293,7 @@ struct ContentView: View {
             y: gestureScale,
             anchor: .top
         )
-        .animation(.smooth, value: gestureProgress)
+        .animation(reduceMotion ? nil : .smooth, value: gestureProgress)
         .background(dragDetector)
         .preferredColorScheme(.dark)
         .environmentObject(vm)
@@ -295,6 +303,16 @@ struct ContentView: View {
         }
         .onAppear {
             NetworkSpeedManager.shared.setBarVisible(widgetBarActive)
+            NetworkSpeedManager.shared.setConsumer("island", active: vm.notchState == .open)
+            NotificationHub.shared.setConsumer("island-open", active: vm.notchState == .open)
+        }
+        .onChange(of: widgetBarActive) { _, active in
+            NotificationHub.shared.setConsumer("island-bar", active: active)
+        }
+        .onChange(of: vm.notchState) { _, state in
+            let open = (state == .open)
+            NetworkSpeedManager.shared.setConsumer("island", active: open)
+            NotificationHub.shared.setConsumer("island-open", active: open)
         }
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()

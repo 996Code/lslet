@@ -16,13 +16,13 @@ struct CardBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .padding(10)
+            .padding(8)
             .background(background)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsletRadius.card, style: .continuous))
             .clipped()
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                RoundedRectangle(cornerRadius: IsletRadius.card, style: .continuous)
+                    .stroke(Color.white.opacity(0.06), lineWidth: 1)
             )
     }
 
@@ -30,10 +30,11 @@ struct CardBackground: ViewModifier {
     private var background: some View {
         switch style {
         case .plain:
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.black.opacity(0.4))
+            // 纯色扁平底：岛身的黑面板上只比底亮一档，不再做玻璃凸起
+            RoundedRectangle(cornerRadius: IsletRadius.card, style: .continuous)
+                .fill(Color.black.opacity(0.45))
         case .gradient:
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: IsletRadius.card, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [tint.opacity(0.55), tint.opacity(0.15)],
@@ -42,7 +43,7 @@ struct CardBackground: ViewModifier {
                     )
                 )
         case .liquidGlass:
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: IsletRadius.card, style: .continuous)
                 .fill(.ultraThinMaterial)
         }
     }

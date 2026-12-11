@@ -115,7 +115,7 @@
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
-            "value" : "%lld格",
+            "value" : "%lld 格",
             "state" : "translated"
           }
         }
@@ -271,31 +271,11 @@
         }
       }
     },
-    "尚未添加应用" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "value" : "尚未添加应用",
-            "state" : "translated"
-          }
-        }
-      }
-    },
     "添加应用…" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "value" : "添加应用…",
-            "state" : "translated"
-          }
-        }
-      }
-    },
-    "移除" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "value" : "移除",
             "state" : "translated"
           }
         }
@@ -367,16 +347,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加"
-          }
-        }
-      }
-    },
-    "Add app…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "value" : "添加应用…",
-            "state" : "translated"
           }
         }
       }
@@ -655,7 +625,7 @@
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
-            "value" : "日历访问未开启",
+            "value" : "日历未授权",
             "state" : "translated"
           }
         }
@@ -1299,7 +1269,7 @@
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
-            "value" : "去系统设置开启",
+            "value" : "去设置开启",
             "state" : "translated"
           }
         }
@@ -3262,7 +3232,7 @@
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
-            "value" : "提醒在小岛上展开显示",
+            "value" : "在岛上显示提醒",
             "state" : "translated"
           }
         }
@@ -3472,7 +3442,7 @@
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
-            "value" : "收起态显示组件条",
+            "value" : "收起时显示组件条",
             "state" : "translated"
           }
         }
@@ -4285,6 +4255,786 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "YouTube 音乐需要先安装此第三方应用："
+          }
+        }
+      }
+    },
+    "Components" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "组件"
+          }
+        }
+      }
+    },
+    "Component" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "组件"
+          }
+        }
+      }
+    },
+    "One component per topic. Tick the readings it shows — the card on the island renders only what you pick." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个主题 = 一个组件。勾选它显示哪几项读数，岛上的卡片只渲染你勾的那些。"
+          }
+        }
+      }
+    },
+    "Temperature" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温度"
+          }
+        }
+      }
+    },
+    "Feels like" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体感"
+          }
+        }
+      }
+    },
+    "Humidity" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "湿度"
+          }
+        }
+      }
+    },
+    "Precipitation" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降水概率"
+          }
+        }
+      }
+    },
+    "Pressure" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "气压"
+          }
+        }
+      }
+    },
+    "UV index" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紫外线"
+          }
+        }
+      }
+    },
+    "Sunrise" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日出"
+          }
+        }
+      }
+    },
+    "Sunset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日落"
+          }
+        }
+      }
+    },
+    "Visibility" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能见度"
+          }
+        }
+      }
+    },
+    "Wind" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "风速"
+          }
+        }
+      }
+    },
+    "Upload" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上传"
+          }
+        }
+      }
+    },
+    "Daily traffic" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日流量"
+          }
+        }
+      }
+    },
+    "Remaining" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余"
+          }
+        }
+      }
+    },
+    "Phase" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阶段"
+          }
+        }
+      }
+    },
+    "Round" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轮次"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总数"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲名"
+          }
+        }
+      }
+    },
+    "Artist" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌手"
+          }
+        }
+      }
+    },
+    "Album" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑"
+          }
+        }
+      }
+    },
+    "Progress" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一项"
+          }
+        }
+      }
+    },
+    "This week" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主页"
+          }
+        }
+      }
+    },
+    "Island" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "岛身"
+          }
+        }
+      }
+    },
+    "Island preview" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "岛身预览"
+          }
+        }
+      }
+    },
+    "Configure" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置"
+          }
+        }
+      }
+    },
+    "Home dashboard" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主页台面"
+          }
+        }
+      }
+    },
+    "Island modules" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "岛身模块"
+          }
+        }
+      }
+    },
+    "The cards below mirror what the island shows. Open a component to choose its readings." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下面的卡片与岛上显示的一致。点开某个组件可以勾选它显示哪几项读数。"
+          }
+        }
+      }
+    },
+    "Search apps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索本机应用"
+          }
+        }
+      }
+    },
+    "Pinned" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择"
+          }
+        }
+      }
+    },
+    "No apps match the search." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的应用。"
+          }
+        }
+      }
+    },
+    "Remove app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除应用"
+          }
+        }
+      }
+    },
+    "Show music" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示音乐"
+          }
+        }
+      }
+    },
+    "Grant access" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去授权"
+          }
+        }
+      }
+    },
+    "Controls the expanded music card, the collapsed live activity, and the widget bar music slot." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制展开态的音乐卡、收起态的实时活动，以及组件条的音乐槽。"
+          }
+        }
+      }
+    },
+    "Environment" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "环境"
+          }
+        }
+      }
+    },
+    "Live" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时"
+          }
+        }
+      }
+    },
+    "Full" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已满"
+          }
+        }
+      }
+    },
+    "Turning a module off removes it from the island and from the cards below." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关掉模块开关，岛身和下方的组件卡都会同步移除。"
+          }
+        }
+      }
+    },
+    "The component cards below mirror the island. Order and width are set in Layout." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下方组件卡与岛上所见一致；顺序与宽度在「排版」里调。"
+          }
+        }
+      }
+    },
+    "The island preview renders with the real collapsed band and component cards." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览用的就是真机的收起组件条与组件卡。"
+          }
+        }
+      }
+    },
+    "Choose apps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择应用"
+          }
+        }
+      }
+    },
+    "Pick up to 4 apps; drag the pinned chips to reorder them." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多钉 4 个应用；拖动下方已选横条可调顺序。"
+          }
+        }
+      }
+    },
+    "Drag to reorder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动可调顺序"
+          }
+        }
+      }
+    },
+    "Click a row to pin or unpin; drag the pinned chips to reorder them." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击行即钉住/取消；拖动上方横条可调顺序。"
+          }
+        }
+      }
+    },
+    "Pin app" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "钉住应用"
+          }
+        }
+      }
+    },
+    "%lld pinned" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个已钉住"
+          }
+        }
+      }
+    },
+    "Music, Pomodoro and Calendar use their own dedicated cards (cover controls, timer, schedule) and are toggled in Home → Island modules." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐、番茄钟、日历用各自的专属卡片（封面控制 / 倒计时 / 日程列表），开关在「主页 → 岛身模块」。"
+          }
+        }
+      }
+    },
+    "Select a card above to change its width" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先点选上方任意组件卡，即可调整它占几格"
+          }
+        }
+      }
+    },
+    "Drag to reorder · click to resize" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动换位 · 点选调宽度"
+          }
+        }
+      }
+    },
+    "Everything about the island in one place — preview, modules and layout." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "岛身的一切都在这：预览、模块与布局。"
+          }
+        }
+      }
+    },
+    "Configure readings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配置读数"
+          }
+        }
+      }
+    },
+    "Dedicated card" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专属卡片"
+          }
+        }
+      }
+    },
+    "Up to 4 readings" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多 4 项读数"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
+          }
+        }
+      }
+    },
+    "Loading calendar…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载日历…"
+          }
+        }
+      }
+    },
+    "4 cells" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 格"
+          }
+        }
+      }
+    },
+    "Music, Pomodoro and Calendar use their own cards." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐、番茄钟、日历使用各自专属卡片。"
+          }
+        }
+      }
+    },
+    "Pin apps in Settings → Home" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 设置 → 主页 里钉住应用"
+          }
+        }
+      }
+    },
+    "Shows only with content (music, weather, a running pomodoro); the clock and network speed ride along. Falls back to the classic pill when idle." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在有内容时出现（音乐、天气、进行中的番茄钟）；时钟与网速随行。空闲时回落经典小药丸。"
+          }
+        }
+      }
+    },
+    "A gentle reminder to drink water at the interval you set." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按你设定的间隔，温和提醒你喝水。"
+          }
+        }
+      }
+    },
+    "No sharing services found" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未发现可用的分享服务"
+          }
+        }
+      }
+    },
+    "Show unread badges on the island" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在岛上显示未读角标"
+          }
+        }
+      }
+    },
+    "Accessibility access granted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已获得辅助功能权限"
+          }
+        }
+      }
+    },
+    "Accessibility access needed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要辅助功能权限"
+          }
+        }
+      }
+    },
+    "Unread counts update every 3 seconds." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未读数每 3 秒刷新一次。"
+          }
+        }
+      }
+    },
+    "Dock badges are only readable with this permission." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有获得此权限才能读取 Dock 角标。"
+          }
+        }
+      }
+    },
+    "Grant" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去授权"
+          }
+        }
+      }
+    },
+    "Reads unread counts from Dock badges only — never message content, and nothing leaves this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读取 Dock 角标上的未读数量，不读取消息内容，数据不出本机。"
+          }
+        }
+      }
+    },
+    "Apps to watch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "监听的应用"
+          }
+        }
+      }
+    },
+    "No apps with unread badges right now" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前没有带未读角标的应用"
+          }
+        }
+      }
+    },
+    "Add app manually" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动添加应用"
+          }
+        }
+      }
+    },
+    "Apps in the list show their unread count on the island" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表里的应用会在岛上显示未读数"
+          }
+        }
+      }
+    },
+    "Add an app to watch" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加要监听的应用"
           }
         }
       }

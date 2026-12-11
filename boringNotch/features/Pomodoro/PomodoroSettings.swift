@@ -22,13 +22,11 @@ struct PomodoroSettings: View {
     @State private var notificationsDenied = false
 
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Pomodoro") {
             Section {
                 Defaults.Toggle(key: .enablePomodoro) {
                     Text("Show pomodoro in the notch")
                 }
-            } header: {
-                Text("Pomodoro")
             } footer: {
                 Text("The timer keeps running while Islet is in the background, and the countdown follows the system clock so it never drifts.")
                     .font(.caption)
@@ -49,16 +47,16 @@ struct PomodoroSettings: View {
                     stepperLabel("Long break after", value: "\(longBreakInterval) pomodoros")
                 }
             } header: {
-                Text("Durations")
-            }
+                 IsletFormSectionHeader("Durations")
+                }
 
             Section {
                 Defaults.Toggle(key: .pomodoroAutoStartBreaks) {
                     Text("Auto-start breaks")
                 }
             } header: {
-                Text("Behavior")
-            }
+                 IsletFormSectionHeader("Behavior")
+                }
 
             Section {
                 LabeledContent("Completed today") {
@@ -69,8 +67,8 @@ struct PomodoroSettings: View {
                     pomodoroManager.resetTodayCount()
                 }
             } header: {
-                Text("Statistics")
-            }
+                 IsletFormSectionHeader("Statistics")
+                }
 
             if notificationsDenied {
                 // 通知权限被拒时后台提醒静默失效——常驻红字引导去开启
@@ -98,7 +96,6 @@ struct PomodoroSettings: View {
                 notificationsDenied = settings.authorizationStatus == .denied
             }
         }
-        .formStyle(.grouped)
         .onChange(of: enablePomodoro) { _, _ in
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }

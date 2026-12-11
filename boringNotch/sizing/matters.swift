@@ -38,11 +38,9 @@ let dashboardCardWidths: [String: CGFloat] = [
     "pomodoro": 160,
     "device": 170,
 ]
-/// 卡片行高（固定）
-/// 看板行高（用户可调 90~130）
-@MainActor var dashboardRowHeight: CGFloat {
-    CGFloat(min(max(Defaults[.dashboardRowHeight], 90), 130))
-}
+/// 看板行高。**固定值**：这个参数此前暴露成滑条，但没有实际收益
+/// （110 在 4 行读数与呼吸感之间已是平衡点），改为常量后顺带免疫历史误配。
+let dashboardRowHeight: CGFloat = 120
 
 /// 卡片规格：最小 / 理想 / 最大宽度（对标 Nook X 组件密度）
 struct DashboardCardSpec {
@@ -62,7 +60,10 @@ struct DashboardCardSpec {
 @MainActor func dashboardLayout() -> (rows: [[(String, CGFloat)]], size: CGSize) {
     let gap: CGFloat = 8
     let padding: CGFloat = 52
-    let cap = min(max(Defaults[.expandedWidth], expandedWidthRange.lowerBound), expandedWidthRange.upperBound)
+    // 面板宽度上限固定 640：与 900pt 设置窗的内容列（660）匹配，
+    // 4 张 1 格卡（141×4 + 间距）正好排满不溢出。此前是滑条，容易被调成
+    // 880 导致预览与真机卡都超出内容列。
+    let cap: CGFloat = 640
     let panelWidth = max(cap, Defaults[.enableQuickLaunch] ? 550 : 0)
     let capacity = max(panelWidth - padding, 240)
     // 列宽扣除行内最大间隙（4 卡一行有 3 个间隙），保证满行时不溢出不挤压
@@ -95,7 +96,9 @@ struct DashboardCardSpec {
 
     // 面板尺寸：宽 = 最宽行 + 边距；内容最小宽可突破「展开宽度」上限（撑开不挤压）
     let width = min(max(maxRowWidth + padding, 430), max(panelWidth, maxRowWidth + padding))
-    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 52
+    // 消息条（有未读且开关开时）占一行 30pt
+    let noticeRow: CGFloat = (Defaults[.notificationsOnIsland] && NotificationHub.shared.hasUnread) ? 30 : 0
+    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 52 + noticeRow
     return (result, CGSize(width: width, height: height))
 }
 
@@ -112,7 +115,9 @@ struct DashboardCardSpec {
     let savedOrder = Defaults[.dashboardCardOrder]
     let spans = Defaults[.dashboardCardSpans]
     let enabled: [String] = [
-        "music",
+        // 音乐卡跟随「显示音乐」开关（原为无条件常驻——用户关掉媒体里的
+        // 音乐显示后，展开看板仍出音乐卡，找不到任何关闭途径）
+        Defaults[.musicLiveActivityEnabled] ? "music" : nil,
         Defaults[.enableWeather] ? "weather" : nil,
         Defaults[.enablePomodoro] ? "pomodoro" : nil,
         Defaults[.enableDeviceCard] ? "device" : nil,
@@ -149,6 +154,34 @@ struct DashboardCardSpec {
 /// 展开态实际尺寸（兼容旧调用点）
 @MainActor func expandedSize() -> CGSize {
     dashboardContentSize()
+}
+
+// MARK: - 物理刘海几何
+
+/// 物理刘海的中心 x 与宽度（屏幕坐标系，x 从屏幕左沿起算）。
+///
+/// 依据 `auxiliaryTopLeftArea` / `auxiliaryTopRightArea`：这两个辅助区是
+/// 刘海两侧的可用区域，其宽度之和 + 刘海宽 = 屏宽。没有刘海的屏没有
+/// 这两个区域（返回 nil）——无刘海屏不该按刘海对齐，也不该画刘海形状。
+struct PhysicalNotchGeometry {
+    let centerX: CGFloat
+    let width: CGFloat
+}
+
+@MainActor func physicalNotchGeometry(for screen: NSScreen?) -> PhysicalNotchGeometry? {
+    guard let screen else { return nil }
+    guard screen.safeAreaInsets.top > 0,
+          let left = screen.auxiliaryTopLeftArea?.width,
+          let right = screen.auxiliaryTopRightArea?.width
+    else { return nil }
+    let width = screen.frame.width - left - right
+    guard width > 0 else { return nil }
+    return PhysicalNotchGeometry(centerX: screen.frame.origin.x + left + width / 2, width: width)
+}
+
+/// 该屏是否有物理刘海。
+@MainActor func hasPhysicalNotch(_ screen: NSScreen?) -> Bool {
+    physicalNotchGeometry(for: screen) != nil
 }
 
 /// 窗口总尺寸 = 展开尺寸 + 底部阴影缓冲（窗口始终全尺寸，收起态内容画小药丸，其余透明）
@@ -189,11 +222,10 @@ enum MusicPlayerImageSizes {
 
     // Check if the screen is available
     if let screen = selectedScreen {
-        // Calculate and set the exact width of the notch
-        if let topLeftNotchpadding: CGFloat = screen.auxiliaryTopLeftArea?.width,
-           let topRightNotchpadding: CGFloat = screen.auxiliaryTopRightArea?.width
-        {
-            notchWidth = screen.frame.width - topLeftNotchpadding - topRightNotchpadding + 4
+        // 刘海宽度用物理几何精确计算，不做补偿——补偿会让岛身比真刘海宽，
+        // 视觉上就是「没对齐」。无刘海屏回落 185（占位宽度）。
+        if let geometry = physicalNotchGeometry(for: screen) {
+            notchWidth = geometry.width
         }
 
         // Check if the Mac has a notch

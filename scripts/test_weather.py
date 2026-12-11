@@ -32,6 +32,12 @@ Task {
         report["dailyMax"] = snapshot.daily.map(\\.temperatureMax)
         report["dailyMin"] = snapshot.daily.map(\\.temperatureMin)
         report["dailyCodes"] = snapshot.daily.map(\\.weatherCode)
+        report["pressure"] = snapshot.current.pressure
+        report["visibility"] = snapshot.visibility
+        report["sunrise"] = snapshot.daily.first?.sunrise?.formatted(.dateTime.hour().minute())
+        report["sunset"] = snapshot.daily.first?.sunset?.formatted(.dateTime.hour().minute())
+        report["uvIndexMax"] = snapshot.daily.first?.uvIndexMax
+        report["precipitationProbability"] = snapshot.daily.first?.precipitationProbability
     } catch {
         report["error"] = "\\(error)"
     }
@@ -115,6 +121,13 @@ def main() -> int:
     check("temperature范围", -60 < (report.get("temperature") or 0) < 60, True)
     check("symbol非空", bool(report.get("symbol")), True)
     check("description非空", bool(report.get("description")), True)
+    check("pressure非空", report.get("pressure") is not None, True)
+    check("pressure范围", 800 < (report.get("pressure") or 0) < 1200, True)
+    check("visibility非空", report.get("visibility") is not None, True)
+    check("sunrise非空", bool(report.get("sunrise")), True)
+    check("sunset非空", bool(report.get("sunset")), True)
+    check("uvIndexMax非空", report.get("uvIndexMax") is not None, True)
+    check("precipitationProbability非空", report.get("precipitationProbability") is not None, True)
 
     mapping = report.get("mapping") or {}
     for code, expected in EXPECTED_MAPPING.items():

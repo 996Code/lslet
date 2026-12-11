@@ -28,6 +28,22 @@ struct OpenMeteoProvider {
         return formatter
     }()
 
+    /// open-meteo 的当地时刻（yyyy-MM-dd'T'HH:mm，无时区）
+    private static let localDateTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        return formatter
+    }()
+
+    /// open-meteo 的小时刻度（yyyy-MM-dd'T'HH:mm），用于定位「当前小时」
+    private static let localHourFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+        return formatter
+    }()
+
 
     let endpoint: String
     let session: URLSession
@@ -46,6 +62,7 @@ struct OpenMeteoProvider {
             let apparent_temperature: Double?
             let relative_humidity_2m: Int?
             let wind_speed_10m: Double?
+            let pressure_msl: Double?
             let weather_code: Int?
         }
         struct Daily: Decodable {
@@ -53,9 +70,18 @@ struct OpenMeteoProvider {
             let temperature_2m_max: [Double?]
             let temperature_2m_min: [Double?]
             let weather_code: [Int?]
+            let sunrise: [String]?
+            let sunset: [String]?
+            let uv_index_max: [Double?]?
+            let precipitation_probability_max: [Int?]?
+        }
+        struct Hourly: Decodable {
+            let time: [String]
+            let visibility: [Double?]?
         }
         let current: Current?
         let daily: Daily?
+        let hourly: Hourly?
         let timezone: String?
     }
 
@@ -77,12 +103,13 @@ struct OpenMeteoProvider {
             URLQueryItem(name: "longitude", value: String(longitude)),
             URLQueryItem(
                 name: "current",
-                value: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code"
+                value: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,pressure_msl,weather_code"
             ),
             URLQueryItem(
                 name: "daily",
-                value: "temperature_2m_max,temperature_2m_min,weather_code"
+                value: "temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,uv_index_max,precipitation_probability_max"
             ),
+            URLQueryItem(name: "hourly", value: "visibility"),
             URLQueryItem(name: "timezone", value: "auto"),
             URLQueryItem(name: "forecast_days", value: String(max(1, days)))
         ]
@@ -130,10 +157,25 @@ struct OpenMeteoProvider {
                     date: date,
                     temperatureMax: max,
                     temperatureMin: min,
-                    weatherCode: code
+                    weatherCode: code,
+                    sunrise: daily.sunrise?[safe: index].flatMap { Self.localDateTimeFormatter.date(from: $0) },
+                    sunset: daily.sunset?[safe: index].flatMap { Self.localDateTimeFormatter.date(from: $0) },
+                    uvIndexMax: daily.uv_index_max?[safe: index] ?? nil,
+                    precipitationProbability: daily.precipitation_probability_max?[safe: index] ?? nil
                 )
             }
         } ?? []
+
+        // 能见度：hourly 数组里取「当前小时」那一条（与 current 同源）
+        let visibility = decoded.hourly.flatMap { hourly -> Double? in
+            guard let values = hourly.visibility else { return nil }
+            let nowHour = Self.localHourFormatter.string(from: Date())
+            if let index = hourly.time.firstIndex(of: nowHour) {
+                return values[safe: index] ?? nil
+            }
+            // 时区/时点错位时退化为最近的一条非空值
+            return values.compactMap { $0 }.last
+        }
 
         return WeatherSnapshot(
             current: CurrentWeather(
@@ -142,191 +184,17 @@ struct OpenMeteoProvider {
                 weatherCode: current.weather_code ?? 0,
                 humidity: current.relative_humidity_2m,
                 windSpeed: current.wind_speed_10m,
+                pressure: current.pressure_msl,
                 // 服务端时间常无时区解析失败——用取回时刻兜底（缓存判断依赖它）
                 updatedAt: Date()
             ),
             daily: daily,
+            visibility: visibility,
             source: .openMeteo,
             locationName: nil
         )
     }
 }
-
-/// 和风天气提供方（需要 API key，国内数据更精准）。
-struct QWeatherProvider {
-
-    let geoEndpoint: String
-    let weatherEndpoint: String
-    let session: URLSession
-
-    init(
-        geoEndpoint: String = "https://geoapi.qweather.com/v2/city/lookup",
-        weatherEndpoint: String = "https://devapi.qweather.com/v7/weather/3d",
-        session: URLSession = WeatherNetworking.directSession
-    ) {
-        self.geoEndpoint = geoEndpoint
-        self.weatherEndpoint = weatherEndpoint
-        self.session = session
-    }
-
-    // MARK: - 响应模型
-
-    private struct GeoResponse: Decodable {
-        struct Location: Decodable {
-            let name: String
-            let id: String
-            let lat: String
-            let lon: String
-        }
-        let location: [Location]?
-    }
-
-    private struct WeatherResponse: Decodable {
-        struct Now: Decodable {
-            let temp: String?
-            let feelsLike: String?
-            let humidity: String?
-            let windSpeed: String?
-            let text: String?
-            let icon: String?
-        }
-        struct DailyItem: Decodable {
-            let date: String?
-            let tempMax: String?
-            let tempMin: String?
-            let textDay: String?
-            let icon: String?
-        }
-        struct Daily: Decodable {
-            let forecast: [DailyItem]?
-        }
-        let now: Now?
-        let daily: Daily?
-    }
-
-    // MARK: - 查询
-
-    /// 通过城市名查找 LocationID。
-    func locationID(for city: String, key: String) async throws -> (id: String, name: String) {
-        guard var components = URLComponents(string: geoEndpoint) else {
-            throw WeatherError.invalidURL
-        }
-        components.queryItems = (components.queryItems ?? []) + [
-            URLQueryItem(name: "location", value: city),
-            URLQueryItem(name: "key", value: key)
-        ]
-        guard let url = components.url else { throw WeatherError.invalidURL }
-
-        let (data, response) = try await session.data(from: url)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw WeatherError.badStatus
-        }
-
-        let decoded = try JSONDecoder().decode(GeoResponse.self, from: data)
-        guard let location = decoded.location?.first else {
-            throw WeatherError.noData
-        }
-        return (location.id, location.name)
-    }
-
-    /// 拉取天气。
-    func weather(locationID: String, key: String, name: String?) async throws -> WeatherSnapshot {
-        guard var components = URLComponents(string: weatherEndpoint) else {
-            throw WeatherError.invalidURL
-        }
-        components.queryItems = (components.queryItems ?? []) + [
-            URLQueryItem(name: "location", value: locationID),
-            URLQueryItem(name: "key", value: key)
-        ]
-        guard let url = components.url else { throw WeatherError.invalidURL }
-
-        let (data, response) = try await session.data(from: url)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw WeatherError.badStatus
-        }
-
-        let decoded = try JSONDecoder().decode(WeatherResponse.self, from: data)
-        guard let now = decoded.now,
-              let temp = Double(now.temp ?? ""),
-              // "NaN"/"inf" 会被 Double(String) 成功解析，下游 Int() 即 trap
-              temp.isFinite, temp.magnitude < 300 else {
-            throw WeatherError.noData
-        }
-
-        let daily = decoded.daily?.forecast?.enumerated().compactMap { index, item -> DailyWeather? in
-            guard let max = Double(item.tempMax ?? ""),
-                  let min = Double(item.tempMin ?? ""),
-                  // current 的 temp 已守卫，daily 同样可能带出 "NaN"/"inf"，
-                  // 下游 Int(x.rounded()) 遇 NaN 直接 trap
-                  max.isFinite, min.isFinite,
-                  max.magnitude < 300, min.magnitude < 300 else { return nil }
-
-            let date = item.date.flatMap { value -> Date? in
-                let formatter = DateFormatter()
-                formatter.dateFormat = "yyyy-MM-dd"
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                return formatter.date(from: value)
-            } ?? Date(timeIntervalSinceNow: Double(index) * 86400)
-
-            return DailyWeather(
-                date: date,
-                temperatureMax: max,
-                temperatureMin: min,
-                weatherCode: QWeatherProvider.code(fromIcon: item.icon)
-            )
-        } ?? []
-
-        return WeatherSnapshot(
-            current: CurrentWeather(
-                temperature: temp,
-                apparentTemperature: Double(now.feelsLike ?? "").flatMap { $0.isFinite ? $0 : nil },
-                weatherCode: QWeatherProvider.code(fromIcon: now.icon),
-                humidity: Int(now.humidity ?? ""),
-                windSpeed: Double(now.windSpeed ?? "").flatMap { $0.isFinite ? $0 : nil },
-                // 取数成功时刻即缓存时间戳：留 nil 会让 WeatherManager 的
-                // 刷新间隔守卫直接短路，QWeather 路径每 5 分钟都实打 API
-                updatedAt: Date()
-            ),
-            daily: daily,
-            source: .qWeather,
-            locationName: name
-        )
-    }
-
-    /// 把和风的图标编号（如 100、103、300）映射到 WMO 风格代码。
-    static func code(fromIcon icon: String?) -> Int {
-        guard let icon, !icon.isEmpty else { return 0 }
-        switch icon {
-        case "100", "150": return 0
-        case "101": return 1
-        case "102": return 2
-        case "103", "104": return 3
-        case "200", "201": return 45
-        case "202": return 48
-        case "300": return 51
-        case "301": return 53
-        case "302": return 55
-        case "303", "304": return 61
-        case "305", "306": return 63
-        case "307": return 65
-        case "308": return 66
-        case "400": return 71
-        case "401": return 73
-        case "402": return 75
-        case "403": return 77
-        case "404": return 85
-        case "405": return 86
-        case "406": return 82
-        case "407": return 82
-        case "500": return 95
-        case "502": return 96
-        case "509": return 96
-        case "510": return 99
-        default: return 0
-        }
-    }
-}
-
 /// 天气模块错误。
 enum WeatherError: LocalizedError {
     case invalidURL

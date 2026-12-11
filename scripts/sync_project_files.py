@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 boringNotch/features/ 下的 Swift 文件注册进 Xcode 工程。
+"""把 boringNotch/features/ 与 boringNotch/extensions/ 下的 Swift 文件注册进 Xcode 工程。
 
 Xcode 15+ 的 PBXFileSystemSynchronizedRootGroup 只覆盖了 private 目录，
 新增的 feature 目录需要显式登记 PBXFileReference / PBXBuildFile。
@@ -14,6 +14,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PBXPROJ = ROOT / "boringNotch.xcodeproj" / "project.pbxproj"
 FEATURES_DIR = ROOT / "boringNotch" / "features"
+EXTENSIONS_DIR = ROOT / "boringNotch" / "extensions"
+COMPONENTS_DIR = ROOT / "boringNotch" / "components"
 
 # 用于生成 24 位十六进制 ID 的稳定种子，保证重复运行不会产生重复 ID
 SEED = "islet-feature-file"
@@ -50,6 +52,21 @@ def main() -> int:
         relative = path.relative_to(FEATURES_DIR)
         group_name = relative.parts[0] if len(relative.parts) > 1 else ""
         groups.setdefault(group_name, []).append(path)
+
+    # extensions 目录是平铺的（PBXGroup path = extensions），
+    # 新增的 extensions/*.swift 也要登记，否则不会进编译
+    if EXTENSIONS_DIR.exists():
+        groups.setdefault("extensions", [])
+        groups["extensions"] += sorted(EXTENSIONS_DIR.glob("*.swift"))
+
+    # components 下的新文件同样要登记（历史坑：IsletSettingsUI.swift 在
+    # components/Settings 里，脚本没扫 components 就永远不会进编译）。
+    # 组件目录结构与 features 相同：components/<子目录>/*.swift
+    if COMPONENTS_DIR.exists():
+        for path in sorted(COMPONENTS_DIR.rglob("*.swift")):
+            relative = path.relative_to(COMPONENTS_DIR)
+            group_name = relative.parts[0] if len(relative.parts) > 1 else ""
+            groups.setdefault(group_name, []).append(path)
 
     taken = collect_existing_ids(text)
 

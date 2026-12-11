@@ -169,7 +169,6 @@ TRANSLATIONS = {
     "Show HUD in open notch": "在展开的刘海中显示 HUD",
     "Show lyrics below artist name": "在歌手名下方显示歌词",
     "Show menu bar icon": "显示菜单栏图标",
-    "Show music live activity": "显示音乐实时活动",
     "Show notch on lock screen": "在锁屏时显示刘海",
     "Show percentage": "显示百分比",
     "Show settings icon in notch": "在刘海中显示设置图标",
@@ -572,6 +571,9 @@ NEW_KEYS = {
     "The blinking face sits in the music slot while no music is playing, replaced by album art when playing. Pomodoro and health reminders briefly expand on the island.": "未播放音乐时眨眼表情占据音乐槽位，播放时替换为专辑封面。番茄钟与健康提醒触发时会在小岛上短暂展开提示。",
     "Shows only with content (playing music, weather, a running pomodoro); the clock and network speed ride along, and weather and pomodoro follow their module switches. Falls back to the classic pill when idle. The notch always hides while an app is fullscreen.": "有内容（播放音乐、天气、番茄计时）时才显示；时钟与网速随行，天气和番茄钟自动跟随各自模块开关。空闲时回落经典小药丸。前台应用全屏时小岛固定隐藏。",
     "Untitled list": "未命名列表",
+    "Show music": "显示音乐",
+    "Controls the expanded music card, the collapsed live activity, and the widget bar music slot.": "控制展开态的音乐卡、收起态的实时活动，以及组件条的音乐槽。",
+    "Grant access": "去授权",
 }
 
 # 这些 key 在 zh-Hans 下应保持与英文一致（品牌名 / URL / 技术术语）

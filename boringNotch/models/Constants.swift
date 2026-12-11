@@ -151,7 +151,6 @@ extension Defaults.Keys {
 
     // MARK: 效率面板（对标 Nook X：宽度/高度参数可调）
     /// 展开态宽度（卡片看板布局的画布宽度）
-    static let expandedWidth = Key<Double>("expandedWidth", default: 640)
     /// 展开态高度（卡片看板需要两行内容，比基座的 190 更高）
     /// 卡片背景风格
     static let cardStyle = Key<CardStyle>("cardStyle", default: .plain)
@@ -199,6 +198,9 @@ extension Defaults.Keys {
     static let enableSneakPeek = Key<Bool>("enableSneakPeek", default: false)
     static let sneakPeekStyles = Key<SneakPeekStyle>("sneakPeekStyles", default: .standard)
     static let waitInterval = Key<Double>("waitInterval", default: 3)
+    /// 「显示音乐」总闸：展开音乐卡 + 收起实时活动 + 组件条音乐槽。
+    /// 历史上由 coordinator 的 @AppStorage 写同名键，这里注册同一键名共用存储
+    static let musicLiveActivityEnabled = Key<Bool>("musicLiveActivityEnabled", default: true)
     static let enableLyrics = Key<Bool>("enableLyrics", default: false)
     static let musicControlSlots = Key<[MusicControlButton]>(
         "musicControlSlots",
@@ -241,8 +243,6 @@ extension Defaults.Keys {
     static let enableWeather = Key<Bool>("enableWeather", default: true)
     /// 手动选择的城市名（为空表示使用定位）
     static let weatherCity = Key<String>("weatherCity", default: "")
-    static let weatherUseQWeather = Key<Bool>("weatherUseQWeather", default: false)
-    static let weatherQWeatherKey = Key<String>("weatherQWeatherKey", default: "")
     static let weatherForecastDays = Key<Int>("weatherForecastDays", default: 3)
     static let weatherRefreshInterval = Key<Double>("weatherRefreshInterval", default: 1800)
     static let weatherOpenMeteoEndpoint = Key<String>(
@@ -257,12 +257,22 @@ extension Defaults.Keys {
     static let dashboardCardOrder = Key<[String]>("dashboardCardOrder", default: [])
     /// 看板卡片宽度格数（1~4 格，缺省 2 格）
     static let dashboardCardSpans = Key<[String: Int]>("dashboardCardSpans", default: [:])
-    /// 设备卡显示的指标（最多 4 个，按序显示）
-    static let deviceCardMetrics = Key<[String]>("deviceCardMetrics", default: ["cpu", "memory", "gpu", "disk"])
     /// 收起条时钟旁的小图标序列（表情/小猫/小狗/小兔/熊猫，可多选）
     /// 收起条空闲占位的样式（音乐 logo 的空闲替身）
     /// 看板行高（90~130，滑条边界即高度上限）
-    static let dashboardRowHeight = Key<Double>("dashboardRowHeight", default: 110)
+
+    // MARK: 通知未读（Dock 角标）
+
+    /// 是否在岛上显示未读提醒（关掉则完全不请求辅助功能权限）
+    static let notificationsOnIsland = Key<Bool>("notificationsOnIsland", default: false)
+    /// 未读白名单（空 = 全部 App 都显示）
+    static let notificationAppWhitelist = Key<[String]>("notificationAppWhitelist", default: [])
+
+    // MARK: 组件分组（一个主题 = 一张组合卡）
+    /// 哪些组件分组启用（key = WidgetGroupID.rawValue）
+    static let widgetGroupsEnabled = Key<[String: Bool]>("widgetGroupsEnabled", default: [:])
+    /// 每个分组勾选了哪些指标（key = WidgetGroupID.rawValue，value = 指标 id 数组）
+    static let widgetGroupMetrics = Key<[String: [String]]>("widgetGroupMetrics", default: [:])
 
     // MARK: 岛行为
     /// 健康提醒 / 番茄钟事件在岛上展开显示（全屏隐藏已是固定行为，无需开关）

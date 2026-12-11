@@ -31,6 +31,8 @@ final class NetworkSpeedManager: ObservableObject {
     private var lastDate: Date?
     /// 组件条当前是否可见（视图层推送；manager 拿不到 notchState/内容状态）
     private var barVisible = false
+    /// 需要实时网速的消费者（岛身展开 / 设置页预览）。引用计数式，避免互相 stop
+    private var consumers: Set<String> = []
     private var observation: Defaults.Observation?
 
     private init() {
@@ -42,6 +44,12 @@ final class NetworkSpeedManager: ObservableObject {
         restartIfNeeded()
     }
 
+    /// 视图层登记/注销一个需要网速的消费者（岛身、设置预览）。
+    func setConsumer(_ id: String, active: Bool) {
+        if active { consumers.insert(id) } else { consumers.remove(id) }
+        restartIfNeeded()
+    }
+
     /// 视图层推送组件条可见性（ContentView.widgetBarActive 变化时调用）。
     /// 空闲回落小药丸时条整体不渲染，采样随之停止（延续 8333e2c 消灭恒定唤醒）
     func setBarVisible(_ visible: Bool) {
@@ -50,12 +58,16 @@ final class NetworkSpeedManager: ObservableObject {
         restartIfNeeded()
     }
 
-    /// 有消费方才采样：可见的组件条网速块，或设备卡勾选了网速/IP/流量。
+    /// 有消费方才采样：可见的组件条网速块，或组件库设备组勾选了网速/IP/流量。
     /// 可见 ⇒ 总开关必开 ⇒ 采样必开，组件条时钟的自走时（TimelineView）不受影响
     func restartIfNeeded() {
         let neededByBar = barVisible && Defaults[.compactWidgetBar]
-        let neededByCard = Defaults[.enableDeviceCard]
-            && !Set(Defaults[.deviceCardMetrics]).isDisjoint(with: ["network", "traffic", "ip"])
+        let deviceMetrics = Set(WidgetGroupStore.metrics(for: .device).map(\.rawValue))
+        // 只有真的在看（岛身展开或设置预览可见）才按卡采样——
+        // 之前只看配置，导致模块一开就 2s 轮询，即使岛身从未展开
+        let neededByCard = !consumers.isEmpty
+            && Defaults[.enableDeviceCard]
+            && !deviceMetrics.isDisjoint(with: ["download", "upload", "dailyTraffic", "localIP", "traffic"])
         (neededByBar || neededByCard) ? start() : stop()
     }
 

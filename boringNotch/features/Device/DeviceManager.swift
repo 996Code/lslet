@@ -12,47 +12,6 @@ import IOKit
 import Metal
 
 // MARK: - 指标定义
-
-/// 设备卡可选指标（勾选显示，最多 4 个）。
-enum DeviceMetric: String, CaseIterable, Identifiable {
-    case cpu = "cpu"
-    case memory = "memory"
-    case gpu = "gpu"
-    case disk = "disk"
-    case network = "network"
-    case battery = "battery"
-    case ip = "ip"
-    case traffic = "traffic"
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .cpu: return "CPU"
-        case .memory: return String(localized: "Memory")
-        case .gpu: return "GPU"
-        case .disk: return String(localized: "Disk")
-        case .network: return String(localized: "Network")
-        case .battery: return String(localized: "Battery")
-        case .ip: return String(localized: "Local IP")
-        case .traffic: return String(localized: "Traffic")
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .cpu: return "cpu"
-        case .memory: return "memorychip"
-        case .gpu: return "bolt.horizontal"
-        case .disk: return "internaldrive"
-        case .network: return "wifi"
-        case .battery: return "battery.100"
-        case .ip: return "wifi.router"
-        case .traffic: return "arrow.up.arrow.down"
-        }
-    }
-}
-
 // MARK: - 快照
 
 /// 一次采样的设备信息快照。
@@ -112,6 +71,8 @@ final class DeviceManager: ObservableObject {
     private var lastAppliedRound = 0
     private var smcConnection: io_connect_t = 0
     private var observation: Defaults.Observation?
+    /// 需要设备读数的消费者（岛身设备卡 / 设置页预览）。空则停采样。
+    private var consumers: Set<String> = []
 
     private init() {
         snapshot.memoryTotal = Double(ProcessInfo.processInfo.physicalMemory)
@@ -132,9 +93,15 @@ final class DeviceManager: ObservableObject {
         }
     }
 
-    /// 按设置开关启停采样。
+    /// 登记/注销消费者。
+    func setConsumer(_ id: String, active: Bool) {
+        if active { consumers.insert(id) } else { consumers.remove(id) }
+        restartIfNeeded()
+    }
+
+    /// 开关打开 **且** 真的有人看时才采样（此前只判开关，岛身没展开也在轮询）。
     func restartIfNeeded() {
-        Defaults[.enableDeviceCard] ? start() : stop()
+        (Defaults[.enableDeviceCard] && !consumers.isEmpty) ? start() : stop()
     }
 
     func start() {

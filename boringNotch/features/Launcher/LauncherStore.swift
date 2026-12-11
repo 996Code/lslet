@@ -20,8 +20,14 @@ final class LauncherStore: ObservableObject {
         didSet { Defaults[.quickLaunchApps] = apps }
     }
 
+    /// 可选 App 列表的缓存。原先每次访问 availableApps 都全盘扫
+    /// /Applications 与 ~/Applications（几十次目录遍历），设置页每次重绘
+    /// 就扫一次——改成「首次访问时扫一次，之后复用」。
+    private var cachedAvailableApps: [(name: String, bundleID: String)]?
+
     /// 本机已安装且未钉住的可选 App（按名称排序，供设置页挑选）
     var availableApps: [(name: String, bundleID: String)] {
+        if let cached = cachedAvailableApps { return cached }
         // 列出 /Applications 与 ~/Applications 下的 .app
         var result: [(String, String)] = []
         var seen = Set<String>()
@@ -40,7 +46,24 @@ final class LauncherStore: ObservableObject {
                 result.append((name, id))
             }
         }
-        return result.sorted { $0.0.localizedCaseInsensitiveCompare($1.0) == .orderedAscending }
+        let sorted = result.sorted { $0.0.localizedCaseInsensitiveCompare($1.0) == .orderedAscending }
+        cachedAvailableApps = sorted
+        return sorted
+    }
+
+    /// 丢弃缓存（设置页重新出现时调一次，避免装了新 App 看不到）。
+    func invalidateAppCache() {
+        cachedAvailableApps = nil
+    }
+
+    /// 按名称过滤（搜索框用）。
+    func availableApps(matching query: String) -> [(name: String, bundleID: String)] {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return availableApps }
+        return availableApps.filter {
+            // 原名 / 全拼 / 首字母 三路命中（"飞书" 能被 feishu、fs 搜到）
+            Pinyin.matches(name: $0.name, query: trimmed)
+        }
     }
 
     func launch(_ bundleID: String) {
@@ -67,5 +90,15 @@ final class LauncherStore: ObservableObject {
 
     func remove(_ bundleID: String) {
         apps.removeAll { $0 == bundleID }
+    }
+
+    /// 把某个 app 移到指定位置（拖拽排序用）。
+    func move(_ bundleID: String, to targetIndex: Int) {
+        guard let source = apps.firstIndex(of: bundleID) else { return }
+        var list = apps
+        let item = list.remove(at: source)
+        let clamped = min(max(targetIndex, 0), list.count)
+        list.insert(item, at: clamped)
+        apps = list
     }
 }

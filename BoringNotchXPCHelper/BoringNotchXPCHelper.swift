@@ -5,6 +5,7 @@
 //  Created by Alexander on 2025-11-16.
 //
 
+import AppKit
 import Foundation
 import ApplicationServices
 import IOKit
@@ -187,5 +188,65 @@ class BoringNotchXPCHelper: NSObject, BoringNotchXPCHelperProtocol {
             }
             return nil
         }()
+    }
+    // MARK: - Dock 未读角标（AX）
+
+    /// 读取 Dock 里各 App 的未读角标。
+    /// 返回 JSON：`[{"bundleID":"com.tencent.xinWeChat","name":"微信","count":3}]`
+    /// 无权限或无 Dock 时返回 `[]`。
+    @objc func dockBadges(with reply: @escaping (String) -> Void) {
+        guard AXIsProcessTrusted() else { reply("[]"); return }
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            reply("[]"); return
+        }
+
+        let app = AXUIElementCreateApplication(dock.processIdentifier)
+        var items: [AXUIElement] = []
+        if let children = app.copyAttribute(kAXChildrenAttribute) as? [AXUIElement] {
+            for child in children {
+                let role = child.copyAttribute(kAXRoleAttribute) as? String
+                if role == "AXList",
+                   let listItems = child.copyAttribute(kAXChildrenAttribute) as? [AXUIElement] {
+                    items = listItems
+                    break
+                }
+            }
+        }
+
+        var result: [[String: Any]] = []
+        for item in items {
+            // 角标文本：Dock 用 AXStatusLabel 暴露未读数（"3" 或 "3 items"）
+            guard let raw = item.copyAttribute("AXStatusLabel") as? String else { continue }
+            let digits = raw.compactMap { $0.wholeNumberValue }
+            guard !digits.isEmpty else { continue }
+            let count = digits.reduce(0) { $0 * 10 + $1 }
+            guard count > 0 else { continue }
+
+            let name = (item.copyAttribute(kAXTitleAttribute) as? String) ?? ""
+            var bundleID = ""
+            if let url = item.copyAttribute("AXURL") as? URL {
+                bundleID = Bundle(url: url)?.bundleIdentifier ?? ""
+            }
+            result.append(["bundleID": bundleID, "name": name, "count": count])
+        }
+
+        guard let data = try? JSONSerialization.data(withJSONObject: result),
+              let json = String(data: data, encoding: .utf8) else {
+            reply("[]"); return
+        }
+        reply(json)
+    }
+
+
+
+}
+
+// MARK: - AX 便捷读取
+
+extension AXUIElement {
+    func copyAttribute(_ name: String) -> AnyObject? {
+        var value: AnyObject?
+        guard AXUIElementCopyAttributeValue(self, name as CFString, &value) == .success else { return nil }
+        return value
     }
 }

@@ -241,10 +241,34 @@ final class XPCHelperClient: NSObject {
             return false
         }
     }
+
+
+
+
+    /// Dock 未读角标（JSON → 数组）。无授权 / 无 XPC 服务时返回空。
+    nonisolated func dockBadges() async -> [DockBadge] {
+        let service = await MainActor.run { ensureRemoteService() }
+        guard let raw: String = try? await service.withContinuation({ service, continuation in
+            service.dockBadges { json in
+                continuation.resume(returning: json)
+            }
+        }) else { return [] }
+        guard let data = raw.data(using: .utf8),
+              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+            return []
+        }
+        return list.compactMap { dict in
+            guard let count = dict["count"] as? Int, count > 0 else { return nil }
+            return DockBadge(
+                bundleID: dict["bundleID"] as? String ?? "",
+                name: dict["name"] as? String ?? "",
+                count: count
+            )
+        }
+    }
+
 }
 
 extension Notification.Name {
     static let accessibilityAuthorizationChanged = Notification.Name("accessibilityAuthorizationChanged")
 }
-
-

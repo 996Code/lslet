@@ -143,11 +143,19 @@
 		6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB1146F20998718776583BD /* CompactWidgetBarView.swift */; };
 		0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */; };
 		8C61A7A98D2876B181BE645A /* LauncherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65477A7D9984270C56780CCE /* LauncherStore.swift */; };
-		CC3325B0630D3D5E113B4DCB /* DeviceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93928D573A843653CD8E12B8 /* DeviceCardView.swift */; };
 		5F34A5C5A9C276EFFF7679CC /* DeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */; };
-		56F55FF346C6AD083FD23CC4 /* DeviceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B8891B368721ECDDB29D120 /* DeviceSettings.swift */; };
 		3F56592EEA322FA05E48EBA3 /* NetworkSpeedManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F326B7FFB200BF453396DBE /* NetworkSpeedManager.swift */; };
 		821A196C266160C143FB69C2 /* FullscreenMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C83CB9334B79FAE95E4EB33 /* FullscreenMonitor.swift */; };
+		977D8E9175096CBB4D5894EB /* IsletTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0C58FFE5385DB9616C7FF57 /* IsletTokens.swift */; };
+		32599BCF72308D8D7A077CB6 /* WidgetGroupCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEF0FF3E80AA1D555B32A5CE /* WidgetGroupCardView.swift */; };
+		214798414CBE395DA173939F /* WidgetGroupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F467DAFB52EF9B6BFFB3BD /* WidgetGroupModel.swift */; };
+		56148B8600690EF3D7C86D9B /* WidgetGroupValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = 362CF84DAB36338BD1C5DCC5 /* WidgetGroupValues.swift */; };
+		28EEC8E5A56E78A2574BE2C4 /* LauncherGridSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2385946D614A6C4885ACEFBC /* LauncherGridSettings.swift */; };
+		5B5587FC5C6DBECD722559A4 /* HomeDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7569C0F022DABC139D5EB186 /* HomeDashboardView.swift */; };
+		E3D3EFBB21CF128C204879AE /* IsletSettingsUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B608C96A46E4035123FAD0D4 /* IsletSettingsUI.swift */; };
+		11CD3A300E8AEBFD4418446B /* NotificationHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4598A49198BFDBE6E572CF66 /* NotificationHub.swift */; };
+		B658AB33A04B2F5DEEC45CE1 /* DockBadgeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */; };
+		B6BBCAE4614E8779E7F45040 /* PinyinMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -320,11 +328,19 @@
 		CEB1146F20998718776583BD /* CompactWidgetBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactWidgetBarView.swift; sourceTree = "<group>"; };
 		8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherCardView.swift; sourceTree = "<group>"; };
 		65477A7D9984270C56780CCE /* LauncherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherStore.swift; sourceTree = "<group>"; };
-		93928D573A843653CD8E12B8 /* DeviceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCardView.swift; sourceTree = "<group>"; };
 		ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceManager.swift; sourceTree = "<group>"; };
-		1B8891B368721ECDDB29D120 /* DeviceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSettings.swift; sourceTree = "<group>"; };
 		5F326B7FFB200BF453396DBE /* NetworkSpeedManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSpeedManager.swift; sourceTree = "<group>"; };
 		1C83CB9334B79FAE95E4EB33 /* FullscreenMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullscreenMonitor.swift; sourceTree = "<group>"; };
+		B0C58FFE5385DB9616C7FF57 /* IsletTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IsletTokens.swift; sourceTree = "<group>"; };
+		CEF0FF3E80AA1D555B32A5CE /* WidgetGroupCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGroupCardView.swift; sourceTree = "<group>"; };
+		B5F467DAFB52EF9B6BFFB3BD /* WidgetGroupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGroupModel.swift; sourceTree = "<group>"; };
+		362CF84DAB36338BD1C5DCC5 /* WidgetGroupValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGroupValues.swift; sourceTree = "<group>"; };
+		2385946D614A6C4885ACEFBC /* LauncherGridSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherGridSettings.swift; sourceTree = "<group>"; };
+		7569C0F022DABC139D5EB186 /* HomeDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDashboardView.swift; sourceTree = "<group>"; };
+		B608C96A46E4035123FAD0D4 /* IsletSettingsUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IsletSettingsUI.swift; sourceTree = "<group>"; };
+		4598A49198BFDBE6E572CF66 /* NotificationHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationHub.swift; sourceTree = "<group>"; };
+		04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockBadgeReader.swift; sourceTree = "<group>"; };
+		E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinyinMatcher.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -681,6 +697,7 @@
 				B1CE8CFD2C6F659400DD9871 /* KeyboardShortcutsHelper.swift */,
 				B10348D82C74E56000475897 /* ConditionalModifier.swift */,
 				B1FEB4982C7686630066EBBC /* PanGesture.swift */,
+				B0C58FFE5385DB9616C7FF57 /* IsletTokens.swift */,
 			);
 			path = extensions;
 			sourceTree = "<group>";
@@ -711,6 +728,7 @@
 				11C5E3112DFE85970065821E /* SettingsWindowController.swift */,
 				B1D6FD422C6603730015F173 /* SoftwareUpdater.swift */,
 				B1C448972C972CC4001F0858 /* ListItemPopover.swift */,
+				B608C96A46E4035123FAD0D4 /* IsletSettingsUI.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -756,9 +774,7 @@
 		C04E2EF20934F8D0FDCB38A8 /* Device */ = {
 			isa = PBXGroup;
 			children = (
-				93928D573A843653CD8E12B8 /* DeviceCardView.swift */,
 				ACF6073C3D9E49AAC244D033 /* DeviceManager.swift */,
-				1B8891B368721ECDDB29D120 /* DeviceSettings.swift */,
 			);
 			path = Device;
 			sourceTree = "<group>";
@@ -785,6 +801,7 @@
 			children = (
 				8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */,
 				65477A7D9984270C56780CCE /* LauncherStore.swift */,
+				2385946D614A6C4885ACEFBC /* LauncherGridSettings.swift */,
 			);
 			path = Launcher;
 			sourceTree = "<group>";
@@ -838,6 +855,9 @@
 		63B28EA8227A25B71C009C7E /* features */ = {
 			isa = PBXGroup;
 			children = (
+				2532D5CAA8F095FA0CDB571E /* Notifications */,
+				A4FEA93AF4B6499229551339 /* Home */,
+				8C7E15EDA87277185FB3A958 /* Widgets */,
 				05819D1EF09005DCFB2E9F01 /* Dashboard */,
 				C04E2EF20934F8D0FDCB38A8 /* Device */,
 				8DBF5880075BB03F2B88C242 /* Health */,
@@ -849,6 +869,34 @@
 				1D17E23E942ABCE50863D642 /* Weather */,
 			);
 			path = features;
+			sourceTree = "<group>";
+		};
+		8C7E15EDA87277185FB3A958 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				CEF0FF3E80AA1D555B32A5CE /* WidgetGroupCardView.swift */,
+				B5F467DAFB52EF9B6BFFB3BD /* WidgetGroupModel.swift */,
+				362CF84DAB36338BD1C5DCC5 /* WidgetGroupValues.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		A4FEA93AF4B6499229551339 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				7569C0F022DABC139D5EB186 /* HomeDashboardView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		2532D5CAA8F095FA0CDB571E /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				4598A49198BFDBE6E572CF66 /* NotificationHub.swift */,
+				04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */,
+				E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */,
+			);
+			path = Notifications;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -990,11 +1038,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B6BBCAE4614E8779E7F45040 /* PinyinMatcher.swift in Sources */,
+				B658AB33A04B2F5DEEC45CE1 /* DockBadgeReader.swift in Sources */,
+				11CD3A300E8AEBFD4418446B /* NotificationHub.swift in Sources */,
+				E3D3EFBB21CF128C204879AE /* IsletSettingsUI.swift in Sources */,
+				5B5587FC5C6DBECD722559A4 /* HomeDashboardView.swift in Sources */,
+				28EEC8E5A56E78A2574BE2C4 /* LauncherGridSettings.swift in Sources */,
+				32599BCF72308D8D7A077CB6 /* WidgetGroupCardView.swift in Sources */,
+				214798414CBE395DA173939F /* WidgetGroupModel.swift in Sources */,
+				56148B8600690EF3D7C86D9B /* WidgetGroupValues.swift in Sources */,
+				977D8E9175096CBB4D5894EB /* IsletTokens.swift in Sources */,
 				821A196C266160C143FB69C2 /* FullscreenMonitor.swift in Sources */,
 				3F56592EEA322FA05E48EBA3 /* NetworkSpeedManager.swift in Sources */,
-				CC3325B0630D3D5E113B4DCB /* DeviceCardView.swift in Sources */,
 				5F34A5C5A9C276EFFF7679CC /* DeviceManager.swift in Sources */,
-				56F55FF346C6AD083FD23CC4 /* DeviceSettings.swift in Sources */,
 				0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */,
 				8C61A7A98D2876B181BE645A /* LauncherStore.swift in Sources */,
 				6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */,
@@ -1145,7 +1201,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = BoringNotchXPCHelper;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.islet.app.XPCHelper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -1170,7 +1226,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = BoringNotchXPCHelper;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.islet.app.XPCHelper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -1344,7 +1400,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.islet.app;
 				PRODUCT_NAME = Islet;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1397,7 +1453,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.2.0;
+				MARKETING_VERSION = 0.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.islet.app;
 				PRODUCT_NAME = Islet;
 				PROVISIONING_PROFILE_SPECIFIER = "";

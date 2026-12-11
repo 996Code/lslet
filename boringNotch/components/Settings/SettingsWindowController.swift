@@ -16,14 +16,14 @@ class SettingsWindowController: NSWindowController {
     
     private init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 700, height: 600),
+            contentRect: NSRect(x: 0, y: 0, width: 900, height: 620),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
-        
+
         super.init(window: window)
-        
+
         setupWindow()
     }
     
@@ -64,8 +64,17 @@ class SettingsWindowController: NSWindowController {
         // Create the SwiftUI content
         let settingsView = SettingsView(updaterController: updaterController)
         let hostingView = NSHostingView(rootView: settingsView)
+        // 不让内容反推窗口尺寸：设置窗固定 900×620（contentMinSize 已定）。
+        // 否则快捷启动网格这类「理想尺寸很大」的页面会把窗口撑到 1148 宽，
+        // 打破排版基线的定宽假设。
+        hostingView.sizingOptions = []
         window.contentView = hostingView
-        
+
+        // 窗口可缩放，但内容有下限——此前 .frame(width: 700) 把窗口钉死，
+        // 用户拖大只会看到更多空白；现在让内容自己撑开，窗口给一个下限。
+        window.contentMinSize = NSSize(width: 820, height: 520)
+        window.setContentSize(NSSize(width: 900, height: 620))
+
         // Handle window closing
         window.delegate = self
     }

@@ -15,7 +15,7 @@ struct HealthReminderSettings: View {
     @Default(.stretchReminderInterval) private var stretchInterval
 
     var body: some View {
-        Form {
+        IsletSettingsForm(title: "Health reminders") {
             Section {
                 Defaults.Toggle(key: .enableWaterReminder) {
                     Text("Water reminder")
@@ -23,7 +23,11 @@ struct HealthReminderSettings: View {
                 Stepper("Every \(waterInterval) minutes", value: $waterInterval, in: 5...180, step: 5)
                     .disabled(!waterEnabled)
             } header: {
-                Text("Water")
+                IsletFormSectionHeader("Water")
+            } footer: {
+                Text("A gentle reminder to drink water at the interval you set.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section {
@@ -33,13 +37,12 @@ struct HealthReminderSettings: View {
                 Stepper("Every \(stretchInterval) minutes", value: $stretchInterval, in: 10...180, step: 5)
                     .disabled(!stretchEnabled)
             } header: {
-                Text("Stand up and move")
+                IsletFormSectionHeader("Stand up and move")
             } footer: {
                 Text("A gentle prompt to stand up and move after sitting too long.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
     }
 }

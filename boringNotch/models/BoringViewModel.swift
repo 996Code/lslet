@@ -132,13 +132,15 @@ class BoringViewModel: NSObject, ObservableObject {
     func isMouseHovering(position: NSPoint = NSEvent.mouseLocation) -> Bool {
         let screenFrame = getScreenFrame(screenUUID)
         if let frame = screenFrame {
-            
+            // 悬停判定以物理刘海中心为锚（窗口也是按它定位的），与岛身实位置一致
+            let currentScreen = screenUUID.flatMap { NSScreen.screen(withUUID: $0) }
+            let centerX = physicalNotchGeometry(for: currentScreen)?.centerX ?? frame.midX
             let baseY = frame.maxY - notchSize.height
-            let baseX = frame.midX - notchSize.width / 2
-            
+            let baseX = centerX - notchSize.width / 2
+
             return position.y >= baseY && position.x >= baseX && position.x <= baseX + notchSize.width
         }
-        
+
         return false
     }
 
