@@ -672,20 +672,24 @@ struct ContentView: View {
                 }
             }
         } else {
+            // 展开动画宽限期：动画未完时鼠标可能已移出旧边界。
+            // 不能丢弃本次 hover-out（丢弃 = 鼠标已在外、再无新事件，
+            // 岛身将永不收起）——推迟到宽限结束再判；
+            // 期间鼠标重新进入会触发 onHover(true) 并 cancel 本任务。
+            let grace = max(0, 0.9 - Date().timeIntervalSince(openedAt))
             hoverTask = Task {
-                try? await Task.sleep(for: .milliseconds(100))
+                try? await Task.sleep(for: .milliseconds(100 + Int(grace * 1000)))
                 guard !Task.isCancelled else { return }
-                
+
                 await MainActor.run {
                     withAnimation(animationSpring) {
                         self.isHovering = false
                     }
-                    
-                    // 展开动画（≈0.5s）内鼠标常已移出旧边界——此时收起
-                    // 会把「移向右侧设置/角标」误判为 hover-out
-                    guard Date().timeIntervalSince(self.openedAt) > 0.9 else { return }
 
-                    if self.vm.notchState == .open && !self.vm.isBatteryPopoverActive && !SharingStateManager.shared.preventNotchClose {
+                    if self.vm.notchState == .open
+                        && !self.isHovering
+                        && !self.vm.isBatteryPopoverActive
+                        && !SharingStateManager.shared.preventNotchClose {
                         self.vm.close()
                     }
                 }

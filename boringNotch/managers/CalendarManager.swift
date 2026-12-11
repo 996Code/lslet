@@ -32,7 +32,9 @@ class CalendarManager: ObservableObject {
         self.currentWeekStartDate = CalendarManager.startOfDay(Date())
         setupEventStoreChangedObserver()
         Task {
-            await reloadCalendarAndReminderLists()
+            // 启动即校准授权状态：manager 的 calendarAuthorizationStatus 若只由
+            // UI 侧刷新，全新启动时停留在 notDetermined，卡片会永远显示加载态
+            await checkCalendarAuthorization()
         }
     }
 

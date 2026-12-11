@@ -49,6 +49,10 @@ final class NotificationHub: ObservableObject {
     private var timer: Timer?
     private var consumers: Set<String> = []
     private var polling = false
+    /// 防抖：某轮 AX 读空/读错造成的瞬时抖动，要连续两轮一致才采纳——
+    /// 否则 3s 一轮的抖动会变成岛上消息位置不停互换
+    private var pending: [DockBadge]?
+    private var pendingHits = 0
 
     private init() {}
 
@@ -82,40 +86,55 @@ final class NotificationHub: ObservableObject {
     private func poll() {
         guard !polling else { return }
         polling = true
-        Task { [weak self] in
-            // 在主进程直接读 AX（用户给的是 Islet 主进程的授权；
-            // helper 是另一个二进制，需要单独授权，这里不用它）
+        // AX 逐 App 查询是同步 IPC，几十个 App 扫一遍要上百毫秒——
+        // 必须放后台线程，占主线程会把日历加载/全部 UI 卡死
+        Task.detached(priority: .utility) { [weak self] in
+            // 只有 AX 扫描放后台；过滤/发布回主线程（hub 是 MainActor 隔离）
             let badges = DockBadgeReader.all()
             guard let self else { return }
-            self.polling = false
-            let filtered = self.applyWhitelist(badges).sorted { $0.count > $1.count }
-            if self.candidates != badges { self.candidates = badges }
-            let whitelist = Defaults[.notificationAppWhitelist]
-            let manual = whitelist
-                .filter { bundleID in !badges.contains { $0.bundleID == bundleID } }
-                .map { DockBadge(bundleID: $0, name: self.displayName(for: $0), count: 0) }
-            if self.pinnedManual != manual { self.pinnedManual = manual }
-            guard filtered != self.items else { return }
-            withAnimation(.smooth(duration: 0.2)) {
-                self.items = filtered
-            }
-            // 展开态多出/少掉消息行时，面板高度要跟着变
-            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-        }
-    }
 
-    /// 合并两路来源：同 bundleID 取较大未读数。
-    private static func merge(_ dock: [DockBadge], _ menu: [DockBadge]) -> [DockBadge] {
-        var map: [String: DockBadge] = [:]
-        for badge in dock + menu {
-            let key = badge.bundleID.isEmpty ? badge.name : badge.bundleID
-            if let existing = map[key] {
-                if badge.count > existing.count { map[key] = badge }
-            } else {
-                map[key] = badge
+            await MainActor.run {
+                self.polling = false
+                let sorted = self.applyWhitelist(badges).sorted { $0.count != $1.count
+                    ? $0.count > $1.count
+                    : $0.bundleID < $1.bundleID }
+                // 名称归一：两路来源给的 name 可能不一致（本地化名/英文名），
+                // 谁的 count 大谁上位时 name 会跟着抖——统一改用文件系统显示名
+                let filtered = sorted.map { badge in
+                    let stable = self.displayName(for: badge.bundleID)
+                    let name = (badge.bundleID.isEmpty || stable.isEmpty) ? badge.name : stable
+                    return DockBadge(bundleID: badge.bundleID, name: name, count: badge.count)
+                }
+                if self.candidates != badges { self.candidates = badges }
+                let whitelist = Defaults[.notificationAppWhitelist]
+                let manual = whitelist
+                    .filter { bundleID in !badges.contains { $0.bundleID == bundleID } }
+                    .map { DockBadge(bundleID: $0, name: self.displayName(for: $0), count: 0) }
+                if self.pinnedManual != manual { self.pinnedManual = manual }
+
+                if filtered == self.items {
+                    self.pending = nil
+                    self.pendingHits = 0
+                    return
+                }
+                // 与上一轮 pending 一致 → 连续两轮，判定为真变化；
+                // 单轮 AX 抖动（读空/读错）不上岛，否则 3s 一轮的抖动会变成位置洗牌
+                if filtered == self.pending {
+                    self.pendingHits += 1
+                } else {
+                    self.pending = filtered
+                    self.pendingHits = 1
+                }
+                guard self.pendingHits >= 2 else { return }
+                self.pending = nil
+                self.pendingHits = 0
+                withAnimation(.smooth(duration: 0.2)) {
+                    self.items = filtered
+                }
+                // 展开态多出/少掉消息行时，面板高度要跟着变
+                NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
             }
         }
-        return Array(map.values)
     }
 
     /// 白名单：空 = 自动（全部非系统 App）；非空 = 只留清单里的 bundleID。
@@ -129,7 +148,9 @@ final class NotificationHub: ObservableObject {
     func setWhitelist(_ list: [String]) {
         Defaults[.notificationAppWhitelist] = list
         let badges = DockBadgeReader.all()
-        items = applyWhitelist(badges).sorted { $0.count > $1.count }
+        items = applyWhitelist(badges).sorted { $0.count != $1.count
+            ? $0.count > $1.count
+            : $0.bundleID < $1.bundleID }
         candidates = badges
         let manual = list
             .filter { bundleID in !badges.contains { $0.bundleID == bundleID } }

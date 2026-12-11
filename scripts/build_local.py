@@ -33,10 +33,13 @@ def run(command, cwd=None, env=None):
 
 
 def sign_local():
-    """用固定的本机证书重签名：辅助功能授权按签名判定，ad-hoc 每次编译都会失效。"""
+    """用固定的本机证书重签名：辅助功能授权按签名判定，ad-hoc 每次编译都会失效。
+    签的是 Release 产物——build_local.py 只产 Release，之前默认签 Debug 路径，
+    Debug 目录不存在时这步静默漏签，本地跑的包一直是 ad-hoc。"""
     script = ROOT / "scripts" / "sign_local.sh"
     if script.exists():
-        run(["bash", str(script)])
+        app = ROOT / "build" / "Build" / "Products" / "Release" / f"{APP_NAME}.app"
+        run(["bash", str(script), str(app)])
 
 
 def check_toolchain():

@@ -96,9 +96,11 @@ struct DashboardCardSpec {
 
     // 面板尺寸：宽 = 最宽行 + 边距；内容最小宽可突破「展开宽度」上限（撑开不挤压）
     let width = min(max(maxRowWidth + padding, 430), max(panelWidth, maxRowWidth + padding))
-    // 消息条（有未读且开关开时）占一行 30pt
-    let noticeRow: CGFloat = (Defaults[.notificationsOnIsland] && NotificationHub.shared.hasUnread) ? 30 : 0
-    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 52 + noticeRow
+    // 消息条（有未读且开关开时）占一行 24pt（胶囊高 20 + 上下间距 4）。
+    // 高度账：头部 32 + 头部间距 8 + 消息条 24 + 卡片行 120 + 底边距 8，
+    // 常数 48 = 32+8+8；之前 52+30 比实际内容多 10pt，全部沉成底部大空隙。
+    let noticeRow: CGFloat = (Defaults[.notificationsOnIsland] && NotificationHub.shared.hasUnread) ? 24 : 0
+    let height = CGFloat(rows.count) * dashboardRowHeight + CGFloat(max(rows.count - 1, 0)) * gap + 48 + noticeRow
     return (result, CGSize(width: width, height: height))
 }
 

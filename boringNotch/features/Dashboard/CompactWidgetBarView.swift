@@ -81,7 +81,8 @@ struct CompactWidgetBarView: View {
         var width: CGFloat = 0
         for item in shown {
             let digits = item.count > 99 ? 3 : (item.count > 9 ? 2 : 1)
-            width += 16 + 3 + CGFloat(digits) * 6
+            // +4 = 按钮 .padding(.horizontal, 2) 的两侧余量，漏算会挤压右翼
+            width += 16 + 3 + CGFloat(digits) * 6 + 4
         }
         width += CGFloat(max(shown.count - 1, 0)) * BarMetrics.itemSpacing
         if hub.items.count > 5 {
@@ -165,17 +166,11 @@ struct CompactWidgetBarView: View {
                 .frame(width: rightSum, alignment: .leading)
 
                 if notificationOn {
+                    // 平铺块内部每个 App 都是独立按钮（点哪个开哪个），
+                    // 整块命中区撑满槽位高度
                     notificationBlock
                         .padding(.trailing, BarMetrics.hPadding)
-                        // 命中区撑满整条高度（32pt）：不用精确点到图标
                         .frame(minHeight: height)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if let latest = hub.items.max(by: { $0.count < $1.count }) {
-                                hub.openApp(latest.bundleID)
-                            }
-                        }
-                        .help(tooltip)
                 }
             }
             .frame(width: rightSum, alignment: .leading)
@@ -352,27 +347,36 @@ struct CompactWidgetBarView: View {
     // MARK: - 未读通知块（最右侧）
 
     /// 通知平铺块：每个未读 App 一个「图标 + 数字」，逐个并排
-    /// （对标菜单栏状态项的排布）。整块可点，打开未读最多的 App。
+    /// （对标菜单栏状态项的排布）。**点击哪个 App 就打开哪个**——
+    /// 点图标或数字都行，命中区含周围 2pt 余量。
     private var notificationBlock: some View {
         HStack(spacing: BarMetrics.itemSpacing) {
             ForEach(hub.items.prefix(5)) { item in
-                HStack(spacing: 3) {
-                    if let icon = hub.icon(for: item.bundleID) {
-                        Image(nsImage: icon)
-                            .resizable()
-                            .aspectRatio(1, contentMode: .fit)
-                            .frame(width: 16, height: 16)
-                            .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                    } else {
-                        Image(systemName: "bell.badge.fill")
-                            .font(.system(size: 12))
-                            .foregroundStyle(.white.opacity(0.85))
+                Button {
+                    hub.openApp(item.bundleID)
+                } label: {
+                    HStack(spacing: 3) {
+                        if let icon = hub.icon(for: item.bundleID) {
+                            Image(nsImage: icon)
+                                .resizable()
+                                .aspectRatio(1, contentMode: .fit)
+                                .frame(width: 16, height: 16)
+                                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        } else {
+                            Image(systemName: "bell.badge.fill")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.white.opacity(0.85))
+                        }
+                        Text(item.count > 99 ? "99+" : "\(item.count)")
+                            .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .fixedSize()
                     }
-                    Text(item.count > 99 ? "99+" : "\(item.count)")
-                        .font(.system(size: 9, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(.white)
-                        .fixedSize()
+                    .padding(.horizontal, 2)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .help("Open \(item.name.isEmpty ? item.bundleID : item.name)")
             }
             if hub.items.count > 5 {
                 Text("+\(hub.items.count - 5)")
@@ -380,13 +384,6 @@ struct CompactWidgetBarView: View {
                     .foregroundStyle(.white)
             }
         }
-        .help(tooltip)
-    }
-
-    /// 悬停提示：按未读数列出各 App。
-    private var tooltip: String {
-        hub.items.map { "\($0.name.isEmpty ? $0.bundleID : $0.name) \($0.count)" }
-            .joined(separator: " · ")
     }
 
     // MARK: - 网速块（上下分割两行）

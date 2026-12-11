@@ -24,7 +24,7 @@ struct DashboardView: View {
     var body: some View {
         let layout = dashboardLayout()
 
-        return VStack(spacing: 8) {
+        return VStack(spacing: 4) {
             if notificationsOnIsland, hub.hasUnread {
                 notificationRow
             }
@@ -152,7 +152,9 @@ struct DashboardCalendarCardView: View {
     /// 避免轮询期间反复弹权限申请
     private func syncAuthIfNeeded() {
         let status = EKEventStore.authorizationStatus(for: .event)
-        guard status != liveAuth else { return }
+        // 两处都要一致：真实 TCC 变了要同步 manager；
+        // manager 落后（全新启动停在 notDetermined）也要主动校准
+        guard status != liveAuth || calendarManager.calendarAuthorizationStatus != status else { return }
         liveAuth = status
         Task { await calendarManager.checkCalendarAuthorization() }
     }
@@ -283,7 +285,7 @@ extension DashboardView {
 
             Spacer(minLength: 0)
         }
-        .frame(height: 22)
-        .padding(.horizontal, 4)
+        .frame(height: 20)
+        .padding(.horizontal, 8)
     }
 }
