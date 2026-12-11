@@ -35,10 +35,10 @@ final class NotificationHub: ObservableObject {
     static let shared = NotificationHub()
 
     @Published private(set) var items: [DockBadge] = []
-    /// 未套白名单的完整候选（设置页列举"可监听的应用"用）
-    @Published private(set) var candidates: [DockBadge] = []
-    /// 白名单里手动添加、但当前没有未读的 App（设置页要显示这些行，计数 0）
-    @Published private(set) var pinnedManual: [DockBadge] = []
+    /// 「监听的应用」固定列表：已见过的全部带角标 App（只增不减，按显示名排序）。
+    /// 之前设置页用"当轮有角标的 App"凑行——顺序和条目每轮漂移、取消勾选
+    /// 又没未读的 App 直接消失（勾不回来）。注册表持久化，行稳定。
+    @Published private(set) var knownApps: [DockBadge] = []
 
     /// 未读总数（多个 App 求和，超过 99 仍显示真实值，由 UI 决定是否折成 99+）
     var total: Int { items.reduce(0) { $0 + $1.count } }
@@ -56,8 +56,11 @@ final class NotificationHub: ObservableObject {
     private var lastPollAt: TimeInterval = 0
     private var boostUntil: TimeInterval = 0
     private var activationObserver: NSObjectProtocol?
+    private var knownBundleIDs: Set<String>
 
-    private init() {}
+    private init() {
+        knownBundleIDs = Set(Defaults[.notificationKnownApps])
+    }
 
     // MARK: 消费者
 
@@ -83,7 +86,6 @@ final class NotificationHub: ObservableObject {
             timer = nil
             stopActivationWatch()
             if !items.isEmpty { items = [] }
-            if !candidates.isEmpty { candidates = [] }
         }
     }
 
@@ -149,12 +151,16 @@ final class NotificationHub: ObservableObject {
                         let bn = b.name.isEmpty ? b.bundleID : b.name
                         return an.localizedStandardCompare(bn) == .orderedAscending
                     }
-                if self.candidates != badges { self.candidates = badges }
-                let whitelist = Defaults[.notificationAppWhitelist]
-                let manual = whitelist
-                    .filter { bundleID in !badges.contains { $0.bundleID == bundleID } }
-                    .map { DockBadge(bundleID: $0, name: self.displayName(for: $0), count: 0) }
-                if self.pinnedManual != manual { self.pinnedManual = manual }
+                // 注册表只增不减；白名单语义不变（空 = 全部跟随）
+                var registryChanged = false
+                for badge in badges where !self.knownBundleIDs.contains(badge.bundleID) {
+                    self.knownBundleIDs.insert(badge.bundleID)
+                    registryChanged = true
+                }
+                if registryChanged {
+                    Defaults[.notificationKnownApps] = Array(self.knownBundleIDs)
+                }
+                self.syncKnownApps(with: filtered)
 
                 guard filtered != self.items else { return }
                 withAnimation(.smooth(duration: 0.2)) {
@@ -177,6 +183,15 @@ final class NotificationHub: ObservableObject {
     func setWhitelist(_ list: [String]) {
         Defaults[.notificationAppWhitelist] = list
         let badges = DockBadgeReader.all()
+        // 手动添加的 App 也进注册表（还没角标也要在列表里有行）
+        var registryChanged = false
+        for id in list where !knownBundleIDs.contains(id) {
+            knownBundleIDs.insert(id)
+            registryChanged = true
+        }
+        if registryChanged {
+            Defaults[.notificationKnownApps] = Array(knownBundleIDs)
+        }
         items = applyWhitelist(badges)
             .map { badge -> DockBadge in
                 let stable = displayName(for: badge.bundleID)
@@ -189,11 +204,19 @@ final class NotificationHub: ObservableObject {
                 let bn = b.name.isEmpty ? b.bundleID : b.name
                 return an.localizedStandardCompare(bn) == .orderedAscending
             }
-        candidates = badges
-        let manual = list
-            .filter { bundleID in !badges.contains { $0.bundleID == bundleID } }
-            .map { DockBadge(bundleID: $0, name: displayName(for: $0), count: 0) }
-        pinnedManual = manual
+        syncKnownApps(with: items)
+    }
+
+    /// 注册表快照（名字归一 + 当前未读数，按显示名稳定排序），变了才发布
+    private func syncKnownApps(with current: [DockBadge]) {
+        let snapshot = knownBundleIDs
+            .map { id -> DockBadge in
+                let stable = displayName(for: id)
+                let count = current.first { $0.bundleID == id }?.count ?? 0
+                return DockBadge(bundleID: id, name: stable.isEmpty ? id : stable, count: count)
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        if snapshot != knownApps { knownApps = snapshot }
     }
 
     // MARK: 操作

@@ -267,6 +267,9 @@ extension Defaults.Keys {
     static let notificationsOnIsland = Key<Bool>("notificationsOnIsland", default: false)
     /// 未读白名单（空 = 全部 App 都显示）
     static let notificationAppWhitelist = Key<[String]>("notificationAppWhitelist", default: [])
+    /// 已见过的带角标 App（bundleID 注册表，只增不减）：设置页「监听的应用」
+    /// 固定列表用——取消勾选的 App 行必须还在，否则勾不回来
+    static let notificationKnownApps = Key<[String]>("notificationKnownApps", default: [])
 
     // MARK: 组件分组（一个主题 = 一张组合卡）
     /// 哪些组件分组启用（key = WidgetGroupID.rawValue）

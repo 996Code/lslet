@@ -181,7 +181,7 @@ struct HomeDashboardView: View {
                     .onChange(of: notificationsOnIsland) { _, on in
                         // 只有用户主动开启时才弹系统授权（避免每次启动都打扰）
                         if on, !DockBadgeReader.isTrusted {
-                            XPCHelperClient.shared.requestAccessibilityAuthorization()
+                            DockBadgeReader.requestTrust()
                         }
                     }
 
@@ -201,14 +201,8 @@ struct HomeDashboardView: View {
 
     /// 可监听的 App 多选：只显示勾选的那些（不勾 = 全部非系统 App）。
     private var appFilterSection: some View {
-        let rows: [DockBadge] = {
-            var rows = hub.candidates
-            for manual in hub.pinnedManual
-            where !rows.contains(where: { $0.bundleID == manual.bundleID }) {
-                rows.append(manual)
-            }
-            return rows.sorted { $0.count > $1.count }
-        }()
+        // 注册表快照：全部见过的 App，按显示名稳定排序（不随轮询漂移）
+        let rows: [DockBadge] = hub.knownApps
 
         return VStack(alignment: .leading, spacing: IsletSpacing.s) {
             IsletSectionHeader(title: "Apps to watch")
@@ -261,8 +255,8 @@ struct HomeDashboardView: View {
         return Button {
             var next = whitelist
             if whitelist.isEmpty {
-                // 首次勾选：把当前候选全部落成显式清单，再关掉这一个
-                next = hub.candidates.map(\.bundleID).filter { $0 != app.bundleID }
+                // 首次勾选：把已见 App 全部落成显式清单，再关掉这一个
+                next = hub.knownApps.map(\.bundleID).filter { $0 != app.bundleID }
             } else if let index = next.firstIndex(of: app.bundleID) {
                 next.remove(at: index)
                 if next.isEmpty { next = [] }  // 全关 = 回到"全部"
@@ -323,7 +317,7 @@ struct HomeDashboardView: View {
 
             if !axAuthorized {
                 Button {
-                    XPCHelperClient.shared.requestAccessibilityAuthorization()
+                    DockBadgeReader.requestTrust()
                 } label: {
                     Text("Grant")
                         .font(.system(size: IsletFont.footnote, weight: .medium))
@@ -528,8 +522,8 @@ struct HomeDashboardView: View {
     func toggleWhitelist(_ bundleID: String) {
         var next = whitelist
         if whitelist.isEmpty {
-            // 首次显式化：把当前全部候选落进清单，再按操作增删
-            next = hub.candidates.map(\.bundleID)
+            // 首次显式化：把已见 App 全部落进清单，再按操作增删
+            next = hub.knownApps.map(\.bundleID)
         }
         if let index = next.firstIndex(of: bundleID) {
             next.remove(at: index)

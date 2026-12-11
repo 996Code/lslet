@@ -20,6 +20,14 @@ enum DockBadgeReader {
     /// 当前进程是否有辅助功能权限。
     static var isTrusted: Bool { AXIsProcessTrusted() }
 
+    /// 弹系统授权框（只在用户主动点「去授权」时调用，别在启动时骚扰）。
+    /// 必须请求**主进程**的授权——角标读取就在主进程；helper 是另一个
+    /// TCC 身份，授权它没用。
+    static func requestTrust() {
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
+    }
+
     /// 读取全部未读（未套白名单）：两路合并，同一 App 取较大值。
     static func all() -> [DockBadge] {
         guard isTrusted else { return [] }
