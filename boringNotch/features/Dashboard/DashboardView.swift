@@ -314,7 +314,9 @@ struct DashboardCalendarCardView: View {
                 Text(String(localized: "Nothing due today"))
                     .font(.system(size: 9))
                     .foregroundStyle(.white.opacity(0.45))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // 与日程空态同一结构：撑满内容区——两个 tab 的 ＋ 按钮
+                    // 才会钉在同一个位置（卡底）
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 4) {
