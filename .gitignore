@@ -54,3 +54,6 @@ build/
 *.dSYM
 
 Release/
+
+# 设计探索稿（本地产物，不进仓库）
+design-demos/
