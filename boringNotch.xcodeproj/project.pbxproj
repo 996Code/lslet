@@ -157,6 +157,8 @@
 		B658AB33A04B2F5DEEC45CE1 /* DockBadgeReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */; };
 		B6BBCAE4614E8779E7F45040 /* PinyinMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */; };
 		3D82DE78BF1996D963618D7B /* MenuBarAvoidMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */; };
+		50E8CA2647B5F3A8ADE05DCE /* FrontAppCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A800047A2874C489347EC5 /* FrontAppCardView.swift */; };
+		A815F5C494C6498084F79E53 /* FrontAppManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F983BAC4DC468A45851CED6A /* FrontAppManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -343,6 +345,8 @@
 		04FE0C88A1E2CD99DA700475 /* DockBadgeReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockBadgeReader.swift; sourceTree = "<group>"; };
 		E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinyinMatcher.swift; sourceTree = "<group>"; };
 		83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarAvoidMonitor.swift; sourceTree = "<group>"; };
+		A7A800047A2874C489347EC5 /* FrontAppCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontAppCardView.swift; sourceTree = "<group>"; };
+		F983BAC4DC468A45851CED6A /* FrontAppManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontAppManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -858,6 +862,8 @@
 		63B28EA8227A25B71C009C7E /* features */ = {
 			isa = PBXGroup;
 			children = (
+				84CCD314A49F66B60919096D /* FrontApp */,
+				8FADC09EA9CA75A6C88BE934 /* Todo */,
 				2532D5CAA8F095FA0CDB571E /* Notifications */,
 				A4FEA93AF4B6499229551339 /* Home */,
 				8C7E15EDA87277185FB3A958 /* Widgets */,
@@ -900,6 +906,22 @@
 				E0B28265D09D4135F9FA01DE /* PinyinMatcher.swift */,
 			);
 			path = Notifications;
+			sourceTree = "<group>";
+		};
+		84CCD314A49F66B60919096D /* FrontApp */ = {
+			isa = PBXGroup;
+			children = (
+				A7A800047A2874C489347EC5 /* FrontAppCardView.swift */,
+				F983BAC4DC468A45851CED6A /* FrontAppManager.swift */,
+			);
+			path = FrontApp;
+			sourceTree = "<group>";
+		};
+		8FADC09EA9CA75A6C88BE934 /* Todo */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Todo;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1041,6 +1063,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				50E8CA2647B5F3A8ADE05DCE /* FrontAppCardView.swift in Sources */,
+				A815F5C494C6498084F79E53 /* FrontAppManager.swift in Sources */,
 				3D82DE78BF1996D963618D7B /* MenuBarAvoidMonitor.swift in Sources */,
 				B6BBCAE4614E8779E7F45040 /* PinyinMatcher.swift in Sources */,
 				B658AB33A04B2F5DEEC45CE1 /* DockBadgeReader.swift in Sources */,
