@@ -55,7 +55,22 @@ struct DynamicNotchApp: App {
     }
 }
 
+extension String {
+    fileprivate func appending(toFile path: String) throws {
+        if let handle = FileHandle(forWritingAtPath: path) {
+            defer { try? handle.close() }
+            handle.seekToEndOfFile()
+            handle.write((self + "\n").data(using: .utf8) ?? Data())
+        } else {
+            try write(toFile: path, atomically: false, encoding: .utf8)
+        }
+    }
+}
+
 class AppDelegate: NSObject, NSApplicationDelegate {
+
+    /// 临时观测：窗口尺寸变化的调用栈（定位谁把镜子页拽回 168）
+
     var windows: [String: NSWindow] = [:] // UUID -> NSWindow
     var viewModels: [String: BoringViewModel] = [:] // UUID -> BoringViewModel
     var window: NSWindow?
@@ -266,10 +281,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.disableSkyLight()
         }
 
-        window.contentView = NSHostingView(
+        let hostingView = NSHostingView(
             rootView: ContentView()
                 .environmentObject(viewModel)
         )
+        // 窗口只跟随内容理想尺寸（镜子页 480）：默认的 min/max 极值维护
+        // 会用启动时的 contentRect 高度把窗口拽回去（镜子页被截断成 168）
+        hostingView.sizingOptions = [.intrinsicContentSize]
+        window.contentView = hostingView
 
         window.orderFrontRegardless()
         NotchSpaceManager.shared.notchSpace.windows.insert(window)
@@ -334,12 +353,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// 展开尺寸或效率模块开关变化后，同步窗口大小与打开态的内容尺寸。
     /// 窗口保持顶边居中位置不变，只调整宽高。
     @MainActor func updateWindowSize() {
-        var fullSize = fullWindowSize()
-        // 启动台标签：窗口收窄为 Dock 横条高度
-        if vm.notchState == .open, BoringViewCoordinator.shared.currentView == .launcher {
-            fullSize.height = launcherExpandedHeight + shadowPadding
-        }
-
         var targets: [NSWindow] = []
         if Defaults[.showOnAllDisplays] {
             targets = Array(windows.values)
@@ -348,7 +361,36 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         for window in targets {
+            // 该窗口自己的 viewmodel 决定开合状态——多屏架构每屏一个实例，
+            // 用 AppDelegate 的单一实例判断会让真实窗口的高度分支被跳过
+            // （镜子页卡在 168 的根因）
+            let windowVM = viewModels.first(where: { $0.value === window })?.value ?? vm
+            var fullSize = fullWindowSize()
+            if windowVM.notchState == .open {
+                switch BoringViewCoordinator.shared.currentView {
+                case .launcher: fullSize.height = launcherExpandedHeight + shadowPadding
+                case .mirror: fullSize.height = mirrorExpandedHeight + shadowPadding
+                default: break
+                }
+            }
             window.setContentSize(NSSize(width: fullSize.width, height: fullSize.height))
+            // NSHostingView 的固有尺寸维护以「保持底边」方式缩放窗口，会把
+            // 顶边拉离菜单栏（镜子页 480 掉下去的错位）；0.15s 后把尺寸与
+            // 顶边一起钉回（刘海窗口永远顶边贴菜单栏、水平对齐刘海中心）
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                let screenFrame = (window.screen ?? NSScreen.main)?.frame ?? NSScreen.main?.frame
+                let anchorX = physicalNotchGeometry(for: window.screen)?.centerX
+                    ?? screenFrame?.midX ?? window.frame.midX
+                var f = window.frame
+                f.size = NSSize(width: fullSize.width, height: fullSize.height)
+                if let screenFrame {
+                    f.origin.y = screenFrame.origin.y + screenFrame.height - fullSize.height
+                    f.origin.x = anchorX - fullSize.width / 2
+                }
+                if window.frame != f {
+                    window.setFrame(f, display: true)
+                }
+            }
             if let screen = window.screen ?? NSScreen.main {
                 positionWindow(window, on: screen)
             }
@@ -357,14 +399,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 打开状态下的视图立即使用新尺寸（启动台标签保持 Dock 横条高度）
         if vm.notchState == .open {
             vm.notchSize = expandedSize()
-            if BoringViewCoordinator.shared.currentView == .launcher {
-                vm.notchSize.height = launcherExpandedHeight
+            switch BoringViewCoordinator.shared.currentView {
+            case .launcher: vm.notchSize.height = launcherExpandedHeight
+            case .mirror: vm.notchSize.height = mirrorExpandedHeight
+            default: break
             }
         }
         for viewModel in viewModels.values where viewModel.notchState == .open {
             viewModel.notchSize = expandedSize()
-            if BoringViewCoordinator.shared.currentView == .launcher {
-                viewModel.notchSize.height = launcherExpandedHeight
+            switch BoringViewCoordinator.shared.currentView {
+            case .launcher: viewModel.notchSize.height = launcherExpandedHeight
+            case .mirror: viewModel.notchSize.height = mirrorExpandedHeight
+            default: break
             }
         }
     }
@@ -577,13 +623,34 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.showOnboardingWindow()
             }
             playWelcomeSound()
+            // 单独传 -mirrorView 时外层条件不成立、整段不执行）
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                BoringViewCoordinator.shared.currentView = .mirror
+                self.vm.open()
+                NotificationCenter.default.post(
+                    name: Notification.Name.expandedSizeChanged, object: nil)
+            }
         } else if ProcessInfo.processInfo.arguments.contains("-showSettings")
                     || ProcessInfo.processInfo.arguments.contains("-openNotch") {
             // 临时调试入口：用于截图检查设置界面 / 展开态岛身
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 if ProcessInfo.processInfo.arguments.contains("-openNotch") {
                     self.vm.open()
-                } else {
+                }
+                if ProcessInfo.processInfo.arguments.contains("-switchMirror") {
+                    // 模拟用户点击 tab：展开后 2s 切镜子视图（带 TabButton 同款动画）
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                        withAnimation(.smooth) {
+                            BoringViewCoordinator.shared.currentView = .mirror
+                        }
+                    }
+                }
+                if ProcessInfo.processInfo.arguments.contains("-mirrorView") {
+                    BoringViewCoordinator.shared.currentView = .mirror
+                    self.vm.open()
+                    NotificationCenter.default.post(name: Notification.Name.expandedSizeChanged, object: nil)
+                }
+                if ProcessInfo.processInfo.arguments.contains("-showSettings") {
                     SettingsWindowController.shared.showWindow()
                 }
             }

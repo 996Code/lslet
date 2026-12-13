@@ -30,6 +30,7 @@ struct HomeDashboardView: View {
     @Default(.enableDeviceCard) private var enableDeviceCard
     @Default(.showCalendar) private var showCalendar
     @Default(.showFrontAppCard) private var showFrontAppCard
+
     @Default(.enableQuickLaunch) private var enableQuickLaunch
     @Default(.compactWidgetBar) private var compactWidgetBar
     @Default(.widgetBarShowIdleFace) private var widgetBarShowIdleFace

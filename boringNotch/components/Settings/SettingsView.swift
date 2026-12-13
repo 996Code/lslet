@@ -59,6 +59,7 @@ struct SettingsView: View {
             ]),
             SidebarSection(title: String(localized: "Media"), items: [
                 SidebarItem(id: "Media", title: String(localized: "Media"), icon: "play.laptopcomputer", tint: .isletSidebarPink),
+                SidebarItem(id: "Mirror", title: String(localized: "Mirror"), icon: "video.fill", tint: .isletSidebarPink),
                 SidebarItem(id: "Calendar", title: String(localized: "Calendar"), icon: "calendar", tint: .isletSidebarRed),
             ]),
             SidebarSection(title: String(localized: "Environment"), items: [
@@ -144,6 +145,8 @@ struct SettingsView: View {
                     Appearance()
                 case "Media":
                     Media()
+                case "Mirror":
+                    MirrorSettingsView()
                 case "Weather":
                     WeatherSettings()
                 case "Pomodoro":

@@ -23,6 +23,8 @@ let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: 
 /// 展开尺寸的取值边界
 /// 启动台标签的紧凑展开高度（头部 + Dock 横条）
 let launcherExpandedHeight: CGFloat = 150
+/// 镜子页：640×480 与前摄 4:3 完全同比例——填满模式下零裁切
+let mirrorExpandedHeight: CGFloat = 480
 
 let expandedWidthRange: ClosedRange<Double> = 520...900
 
@@ -167,7 +169,13 @@ struct DashboardCardSpec {
 
 /// 展开态实际尺寸（兼容旧调用点）
 @MainActor func expandedSize() -> CGSize {
-    dashboardContentSize()
+    // 镜子视图：固定 640×480（与前摄 4:3 同比例，零裁切）。
+    // 必须在这里返回——vm.notchSize、窗口尺寸、SwiftUI 内容理想尺寸
+    // 三者都以 expandedSize() 为源，只改窗口分支会被内容理想高度拽回。
+    if BoringViewCoordinator.shared.currentView == .mirror {
+        return CGSize(width: 640, height: mirrorExpandedHeight)
+    }
+    return dashboardContentSize()
 }
 
 // MARK: - 物理刘海几何

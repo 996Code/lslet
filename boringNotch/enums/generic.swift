@@ -21,6 +21,7 @@ public enum NotchViews {
     case home
     case shelf
     case launcher
+    case mirror
 }
 
 enum WindowHeightMode: String, Defaults.Serializable {

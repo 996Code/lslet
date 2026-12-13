@@ -152,8 +152,10 @@ class BoringViewModel: NSObject, ObservableObject {
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
         self.notchSize = expandedSize()
         // 启动台标签只需要 Dock 横条高度
-        if BoringViewCoordinator.shared.currentView == .launcher {
-            self.notchSize.height = launcherExpandedHeight
+        switch BoringViewCoordinator.shared.currentView {
+        case .launcher: self.notchSize.height = launcherExpandedHeight
+        case .mirror: self.notchSize.height = mirrorExpandedHeight
+        default: break
         }
         self.notchState = .open
 

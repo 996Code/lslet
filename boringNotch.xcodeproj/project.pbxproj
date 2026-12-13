@@ -139,6 +139,8 @@
 		1142082B1533550A43BF7422 /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */; };
 		B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */; };
 		1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */; };
+		1F0A2C10121314A000000001 /* CameraModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0A2C10121314A000000002 /* CameraModel.swift */; };
+		1F0A2C10121314A000000003 /* CameraSessionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F0A2C10121314A000000004 /* CameraSessionEngine.swift */; };
 		72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */; };
 		6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB1146F20998718776583BD /* CompactWidgetBarView.swift */; };
 		0F981EFF641E4BC453EB4E86 /* LauncherCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */; };
@@ -159,6 +161,9 @@
 		3D82DE78BF1996D963618D7B /* MenuBarAvoidMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */; };
 		50E8CA2647B5F3A8ADE05DCE /* FrontAppCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A800047A2874C489347EC5 /* FrontAppCardView.swift */; };
 		A815F5C494C6498084F79E53 /* FrontAppManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F983BAC4DC468A45851CED6A /* FrontAppManager.swift */; };
+		9B9770DBEE1CED6D3E7442A0 /* MirrorBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3245AE391808B1A0A6C33BDA /* MirrorBoardView.swift */; };
+		04654BFA37616F7C8F3AFDEB /* WebcamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ACC3C1BE93527C132F07379 /* WebcamView.swift */; };
+		E57EBFE63FFE1A3F2C8D9BC2 /* MirrorSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E42170C038691E1EDB2130 /* MirrorSettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -327,6 +332,8 @@
 		2B8C2ADCCD74BB37C1B60D42 /* WeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherView.swift; sourceTree = "<group>"; };
 		07FD9BEF10FBD7FC93407C3F /* CardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStyle.swift; sourceTree = "<group>"; };
 		1CADC0A7265FFA7969DA08E1 /* MusicCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicCardView.swift; sourceTree = "<group>"; };
+		1F0A2C10121314A000000002 /* CameraModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModel.swift; sourceTree = "<group>"; };
+		1F0A2C10121314A000000004 /* CameraSessionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSessionEngine.swift; sourceTree = "<group>"; };
 		5A5A8C88D7CCC30698C00E74 /* DanmakuLyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DanmakuLyricsView.swift; sourceTree = "<group>"; };
 		CEB1146F20998718776583BD /* CompactWidgetBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactWidgetBarView.swift; sourceTree = "<group>"; };
 		8CABD2D613CAFBE629A442CE /* LauncherCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherCardView.swift; sourceTree = "<group>"; };
@@ -347,6 +354,9 @@
 		83A27E3DEBF459A4638B6EDB /* MenuBarAvoidMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarAvoidMonitor.swift; sourceTree = "<group>"; };
 		A7A800047A2874C489347EC5 /* FrontAppCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontAppCardView.swift; sourceTree = "<group>"; };
 		F983BAC4DC468A45851CED6A /* FrontAppManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontAppManager.swift; sourceTree = "<group>"; };
+		3245AE391808B1A0A6C33BDA /* MirrorBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorBoardView.swift; sourceTree = "<group>"; };
+		1ACC3C1BE93527C132F07379 /* WebcamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebcamView.swift; sourceTree = "<group>"; };
+		09E42170C038691E1EDB2130 /* MirrorSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorSettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -530,6 +540,7 @@
 				B186542E2C6F453B000B926A /* Music */,
 				507266DA2C908E2E00A2D00D /* HoverButton.swift */,
 				149E0BA22C737D90006418B1 /* LottieView.swift */,
+				1E5E99F3B781BBD95A7D6136 /* Webcam */,
 			);
 			path = components;
 			sourceTree = "<group>";
@@ -542,6 +553,7 @@
 				112FB7342CCF16F70015238C /* NotchSpaceManager.swift */,
 				147163992C5D35FF0068B555 /* MusicManager.swift */,
 				14C08BB52C8DE42D000F8AA0 /* CalendarManager.swift */,
+				1F0A2C10121314A000000004 /* CameraSessionEngine.swift */,
 				B1F0A0012E60000100000001 /* BrightnessManager.swift */,
 				59D8C23B2E589FAA00147B33 /* VolumeManager.swift */,
 			);
@@ -645,6 +657,7 @@
 		14D570C72C5F38760011E668 /* models */ = {
 			isa = PBXGroup;
 			children = (
+				1F0A2C10121314A000000002 /* CameraModel.swift */,
 				11F748812ECB07A400F841DB /* MusicControlButton.swift */,
 				118D1FD02E98FF5F00A2FF63 /* SharingStateManager.swift */,
 				1163988E2DF5CC870052E6AF /* CalendarModel.swift */,
@@ -862,6 +875,7 @@
 		63B28EA8227A25B71C009C7E /* features */ = {
 			isa = PBXGroup;
 			children = (
+				BBAF6E10E5501F3ADE7CF5A3 /* Mirror */,
 				84CCD314A49F66B60919096D /* FrontApp */,
 				8FADC09EA9CA75A6C88BE934 /* Todo */,
 				2532D5CAA8F095FA0CDB571E /* Notifications */,
@@ -922,6 +936,23 @@
 			children = (
 			);
 			path = Todo;
+			sourceTree = "<group>";
+		};
+		BBAF6E10E5501F3ADE7CF5A3 /* Mirror */ = {
+			isa = PBXGroup;
+			children = (
+				3245AE391808B1A0A6C33BDA /* MirrorBoardView.swift */,
+				09E42170C038691E1EDB2130 /* MirrorSettingsView.swift */,
+			);
+			path = Mirror;
+			sourceTree = "<group>";
+		};
+		1E5E99F3B781BBD95A7D6136 /* Webcam */ = {
+			isa = PBXGroup;
+			children = (
+				1ACC3C1BE93527C132F07379 /* WebcamView.swift */,
+			);
+			path = Webcam;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1063,6 +1094,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E57EBFE63FFE1A3F2C8D9BC2 /* MirrorSettingsView.swift in Sources */,
+				9B9770DBEE1CED6D3E7442A0 /* MirrorBoardView.swift in Sources */,
+				04654BFA37616F7C8F3AFDEB /* WebcamView.swift in Sources */,
 				50E8CA2647B5F3A8ADE05DCE /* FrontAppCardView.swift in Sources */,
 				A815F5C494C6498084F79E53 /* FrontAppManager.swift in Sources */,
 				3D82DE78BF1996D963618D7B /* MenuBarAvoidMonitor.swift in Sources */,
@@ -1084,6 +1118,8 @@
 				6EFAD791E6124BF16F6D557B /* CompactWidgetBarView.swift in Sources */,
 				B98C31A22E7789B1E1F3AFE3 /* CardStyle.swift in Sources */,
 				1AD4452FBAA3C08696CB68B5 /* MusicCardView.swift in Sources */,
+				1F0A2C10121314A000000001 /* CameraModel.swift in Sources */,
+				1F0A2C10121314A000000003 /* CameraSessionEngine.swift in Sources */,
 				72036A4E6E0ED6B8AFBC24ED /* DanmakuLyricsView.swift in Sources */,
 				5012E3F360ED52084B143FEB /* DashboardView.swift in Sources */,
 				FBD7A5CB919059C9ED21FB7A /* HealthReminderManager.swift in Sources */,
@@ -1423,6 +1459,7 @@
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "Islet 使用日历来在刘海中显示你的日程";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSRemindersUsageDescription = "Islet 使用提醒事项来显示你的待办提醒";
+				INFOPLIST_KEY_NSCameraUsageDescription = "开启镜子预览需要使用摄像头，画面仅在本机显示";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1476,6 +1513,7 @@
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "Islet 使用日历来在刘海中显示你的日程";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSRemindersUsageDescription = "Islet 使用提醒事项来显示你的待办提醒";
+				INFOPLIST_KEY_NSCameraUsageDescription = "开启镜子预览需要使用摄像头，画面仅在本机显示";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

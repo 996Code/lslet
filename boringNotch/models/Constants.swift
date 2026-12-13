@@ -294,6 +294,14 @@ extension Defaults.Keys {
     // MARK: Todo（并入日历卡，独立卡片开关已删）
 
 
+    // MARK: Mirror
+    /// 画面左右镜像（镜子体验默认开）
+    static let isMirrored = Key<Bool>("isMirrored", default: true)
+    /// 数字变焦 1.0–2.0
+    static let mirrorZoom = Key<Double>("mirrorZoom", default: 1.0)
+    /// 填满（裁边）/ 完整（留黑边）
+    static let mirrorFill = Key<Bool>("mirrorFill", default: true)
+
     // MARK: Front app
     /// 是否显示「前台应用」卡（当前 App + 今日使用时长）
     static let showFrontAppCard = Key<Bool>("showFrontAppCard", default: false)

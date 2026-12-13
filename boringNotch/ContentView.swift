@@ -187,10 +187,27 @@ struct ContentView: View {
                         guard vm.notchState == .open else { return }
                         let targetHeight = newView == .launcher
                             ? launcherExpandedHeight
-                            : expandedSize().height
+                            : newView == .mirror
+                                ? mirrorExpandedHeight
+                                : expandedSize().height
                         if abs(vm.notchSize.height - targetHeight) > 1 {
                             vm.notchSize.height = targetHeight
                             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                        }
+                        // 带动画的视图切换：动画事务里 NSHostingView 的极值更新
+                        // 会拿旧高度把窗口钉回去——动画结束后再同步一次窗口尺寸
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                            if vm.notchState == .open {
+                                let target = BoringViewCoordinator.shared.currentView == .mirror
+                                    ? mirrorExpandedHeight
+                                    : BoringViewCoordinator.shared.currentView == .launcher
+                                        ? launcherExpandedHeight
+                                        : expandedSize().height
+                                if abs(vm.notchSize.height - target) > 1 {
+                                    vm.notchSize.height = target
+                                }
+                                NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+                            }
                         }
                     }
                     .onChange(of: vm.notchState) { _, newState in
@@ -463,6 +480,8 @@ struct ContentView: View {
                         ShelfView()
                     case .launcher:
                         LauncherBoardView()
+                    case .mirror:
+                        MirrorBoardView()
                     }
                 }
                 .transition(
