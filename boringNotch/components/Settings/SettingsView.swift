@@ -32,9 +32,11 @@ struct SettingsView: View {
         self.updaterController = updaterController
     }
 
-    /// 侧栏的一个分组。
+    /// 侧栏的一个分组。身份用标题（不用 UUID）：UUID 会在每次 body 重算时
+    /// 重新生成，ForEach 把全部分组当成新数据 → List 整体重建 → 滚动位置
+    /// 重置（点「高级/关于」时滚动条跳一下的根源）。
     private struct SidebarSection: Identifiable {
-        let id = UUID()
+        var id: String { title }
         let title: String
         let items: [SidebarItem]
     }
@@ -91,17 +93,31 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selectedTab) {
+            // 不用 List(selection:) + NavigationLink：选中变化时 List 会自动
+            // 滚动到选中行，点「关于」这种末尾项就出现滚动条跳动/裁切。
+            // 改成普通 List + Button 自己维护高亮，点击零滚动。
+            List {
                 ForEach(filteredSections) { section in
                     Section {
                         ForEach(section.items) { item in
-                            NavigationLink(value: item.id) {
-                                Label {
-                                    Text(item.title)
-                                } icon: {
-                                    SidebarIcon(systemName: item.icon, tint: item.tint)
+                            Button {
+                                selectedTab = item.id
+                            } label: {
+                                HStack {
+                                    Label {
+                                        Text(item.title)
+                                    } icon: {
+                                        SidebarIcon(systemName: item.icon, tint: item.tint)
+                                    }
                                 }
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .listRowBackground(
+                                selectedTab == item.id
+                                    ? Color.effectiveAccent.opacity(0.18)
+                                    : Color.clear
+                            )
                         }
                     } header: {
                         Text(section.title)
@@ -109,9 +125,6 @@ struct SettingsView: View {
                 }
             }
             .listStyle(SidebarListStyle())
-            // 底部留白：高级/关于排在最后，没有余量时点选会触发
-            // List 的自动滚动到选中项 → 滚动条跳一下
-            .padding(.bottom, 24)
             .searchable(text: $sidebarSearch, placement: .sidebar, prompt: Text("Search"))
             .tint(.effectiveAccent)
             .toolbar(removing: .sidebarToggle)
