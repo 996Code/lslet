@@ -70,6 +70,9 @@ struct WeatherSnapshot: Equatable {
     let daily: [DailyWeather]
     /// 当前能见度（米）
     let visibility: Double?
+    /// 欧洲空气质量指数（0~100+，接口失败为 nil）。
+    /// 独立的 air-quality 接口，拉取失败不影响天气本身
+    let aqi: Double?
     /// 数据来源标识
     let source: WeatherSource
     /// 地点名称（手动设置城市时展示）
@@ -87,6 +90,7 @@ struct WeatherSnapshot: Equatable {
         ),
         daily: [],
         visibility: nil,
+        aqi: nil,
         source: .none,
         locationName: nil
     )

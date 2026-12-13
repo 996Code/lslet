@@ -74,20 +74,15 @@ struct DashboardCardSpec {
     // 行与顺序来自栅格模型（4 格一行，卡片按格数占宽）
     let rows = dashboardGridRows()
 
-    // 每个组件的内容最小宽度——低于它就会显示不全，面板必须撑开
-    let metricMins: [String: CGFloat] = [
-        "music": 190, "weather": 145, "pomodoro": 150,
-        "device": 150, "calendar": 145,
-    ]
-
     var result: [[(String, CGFloat)]] = []
     var maxRowWidth: CGFloat = 380
     for row in rows {
         var widths: [(String, CGFloat)] = []
         var rowUsed: CGFloat = 0
         for id in row {
-            // 实际宽度 = 格数宽与内容最小宽取大，避免窄格挤压
-            let width = max(columnWidth * CGFloat(dashboardSpan(for: id)), metricMins[id] ?? 0)
+            // 宽度 = 格数 × 单格宽。内容自适应压缩（音乐/日历卡自带窄版布局）；
+            // 行打包按格数预算，4×1格 必然一行
+            let width = columnWidth * CGFloat(dashboardSpan(for: id))
             widths.append((id, width))
             rowUsed += width
         }
@@ -96,8 +91,9 @@ struct DashboardCardSpec {
         maxRowWidth = max(maxRowWidth, rowUsed)
     }
 
-    // 面板尺寸：宽 = 最宽行 + 边距；内容最小宽可突破「展开宽度」上限（撑开不挤压）
-    let width = min(max(maxRowWidth + padding, 430), max(panelWidth, maxRowWidth + padding))
+    // 面板宽度固定：格数切换时宽度不再跳变（用户要求固定宽）。
+    // 栅格容量按 panelWidth 计算，最宽行天然 ≤ 容量，不会溢出。
+    let width = panelWidth
     // 消息条（有未读且开关开时）占一行 24pt（胶囊高 20 + 上下间距 4）。
     // 高度账：头部 32 + 头部间距 8 + 消息条 24 + 卡片行 120 + 底边距 8，
     // 常数 48 = 32+8+8；之前 52+30 比实际内容多 10pt，全部沉成底部大空隙。
@@ -109,7 +105,9 @@ struct DashboardCardSpec {
 /// 卡片宽度格数（用户设置，缺省按卡片类型）
 @MainActor func dashboardSpan(for id: String) -> Int {
     let spans = Defaults[.dashboardCardSpans]
-    let defaults = ["music": 2, "weather": 1, "pomodoro": 1, "device": 1, "calendar": 2]
+    let defaults = ["music": 2, "weather": 1, "pomodoro": 1, "device": 1, "calendar": 2,
+                    "frontapp": 2]
+    // 1 格是合法配置：内容超宽靠「按宽度换行」消化，不抬格数
     return min(max(spans[id] ?? defaults[id] ?? 2, 1), 4)
 }
 
@@ -126,12 +124,24 @@ struct DashboardCardSpec {
         Defaults[.enablePomodoro] ? "pomodoro" : nil,
         Defaults[.enableDeviceCard] ? "device" : nil,
         Defaults[.showCalendar] ? "calendar" : nil,
+        Defaults[.showFrontAppCard] ? "frontapp" : nil,
     ].compactMap { $0 }
 
     var order = savedOrder.filter { enabled.contains($0) }
+    // 已删卡片的残留键一次性清出存储（todo 独立卡已并入日历卡），
+    // 否则排序/格数数组里的死键会永久占位
+    let knownCards = ["music", "weather", "pomodoro", "device", "calendar", "frontapp"]
+    let staleOrder = savedOrder.contains { !knownCards.contains($0) }
+    let staleSpans = spans.contains { !knownCards.contains($0.key) }
+    if staleOrder || staleSpans {
+        Defaults[.dashboardCardOrder] = savedOrder.filter { knownCards.contains($0) }
+        Defaults[.dashboardCardSpans] = spans.filter { knownCards.contains($0.key) }
+    }
     for id in enabled where !order.contains(id) {
         order.append(id)
     }
+    // 按格数预算打包：4 格一行。4×1格 必然一行；内容窄版由各卡自适应
+    // （音乐 <190 紧凑行、日历 <250 单列切换）
     var rows: [[String]] = [[]]
     var used = 0
     for id in order {

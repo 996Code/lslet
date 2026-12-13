@@ -23,6 +23,8 @@ class CalendarManager: ObservableObject {
     @Published var selectedCalendarIDs: Set<String> = []
     @Published var calendarAuthorizationStatus: EKAuthorizationStatus = .notDetermined
     @Published var reminderAuthorizationStatus: EKAuthorizationStatus = .notDetermined
+    /// 今日待办（逾期 + 今天到期 + 无截止日期，封顶 8 条），提醒事项授权后才有值
+    @Published var openTodos: [EventModel] = []
     private var selectedCalendars: [CalendarModel] = []
     private let calendarService = CalendarService()
 
@@ -131,6 +133,34 @@ class CalendarManager: ObservableObject {
         }
     }
         
+
+    // MARK: - 待办（提醒事项）
+
+    private var todosLoading = false
+    private var lastTodosRefreshAt: TimeInterval = 0
+
+    /// 刷新今日待办。无权限时静默清空（卡片自己展示授权引导）。
+    /// 10s 节流——卡片 2s 定时器会反复调，别每次都全量扫提醒事项。
+    func refreshTodos(force: Bool = false) async {
+        guard !todosLoading else { return }
+        let now = Date().timeIntervalSinceReferenceDate
+        guard force || now - lastTodosRefreshAt >= 10 else { return }
+        todosLoading = true
+        defer { todosLoading = false }
+        lastTodosRefreshAt = now
+        guard reminderAuthorizationStatus == .fullAccess else {
+            if !openTodos.isEmpty { openTodos = [] }
+            return
+        }
+        openTodos = await calendarService.openReminders(limit: 8)
+    }
+
+    /// 勾选完成——写回系统提醒事项并从列表移除。
+    func completeTodo(_ todo: EventModel) async {
+        await calendarService.setReminderCompleted(reminderID: todo.id, completed: true)
+        openTodos.removeAll { $0.id == todo.id }
+    }
+
 
     func updateSelectedCalendars() {
         // Populate selectedCalendarIDs based on Defaults calendar selection state

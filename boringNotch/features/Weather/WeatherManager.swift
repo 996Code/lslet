@@ -158,16 +158,27 @@ final class WeatherManager: NSObject, ObservableObject {
 
     private func fetchOpenMeteo(latitude: Double, longitude: Double) async throws -> WeatherSnapshot {
         let provider = OpenMeteoProvider(endpoint: Defaults[.weatherOpenMeteoEndpoint])
+        // AQI 与天气并行拉取；它失败只影响自己这一行读数
+        async let aqi = provider.airQuality(latitude: latitude, longitude: longitude)
         var snapshot = try await provider.weather(
             latitude: latitude,
             longitude: longitude,
             days: forecastDays
+        )
+        snapshot = WeatherSnapshot(
+            current: snapshot.current,
+            daily: snapshot.daily,
+            visibility: snapshot.visibility,
+            aqi: await aqi,
+            source: snapshot.source,
+            locationName: snapshot.locationName
         )
         if !cityName.isEmpty {
             snapshot = WeatherSnapshot(
                 current: snapshot.current,
                 daily: snapshot.daily,
                 visibility: snapshot.visibility,
+                aqi: snapshot.aqi,
                 source: snapshot.source,
                 locationName: cityName
             )

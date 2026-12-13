@@ -14,6 +14,10 @@ protocol CalendarServiceProviding {
     func requestAccess(to type: EKEntityType) async throws -> Bool
     func calendars() async -> [CalendarModel]
     func events(from start: Date, to end: Date, calendars: [String]) async -> [EventModel]
+    /// 未完成的提醒事项（逾期在前、今天其次、无截止日期殿后）。
+    func openReminders(limit: Int) async -> [EventModel]
+    /// 勾选/取消完成——真实写回系统提醒事项（iCloud 清单会同步到手机）。
+    func setReminderCompleted(reminderID: String, completed: Bool) async
 }
 
 class CalendarService: CalendarServiceProviding {
@@ -107,6 +111,23 @@ class CalendarService: CalendarServiceProviding {
         }
     }
     
+    func openReminders(limit: Int) async -> [EventModel] {
+        guard hasAccess(to: .reminder) else { return [] }
+        return await withCheckedContinuation { continuation in
+            // 全量谓词（不按日期过滤——要包含无截止日期的待办）
+            store.fetchReminders(matching: store.predicateForReminders(in: nil)) { reminders in
+                let models = (reminders ?? []).filter { !$0.isCompleted }
+                let dated = models.compactMap { EventModel(fromOpenReminder: $0) }
+                    .filter { $0.start != .distantFuture }
+                    .sorted { $0.start < $1.start }
+                let undated = models.compactMap { EventModel(fromOpenReminder: $0) }
+                    .filter { $0.start == .distantFuture }
+                // 逾期/今天按日期升序，无截止日期的殿后
+                continuation.resume(returning: Array((dated + undated).prefix(limit)))
+            }
+        }
+    }
+
     func setReminderCompleted(reminderID: String, completed: Bool) async {
         guard let reminder = store.calendarItem(withIdentifier: reminderID) as? EKReminder else { return }
         reminder.isCompleted = completed
@@ -167,6 +188,31 @@ extension EventModel {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = components.timeZone ?? .current
         return calendar.date(from: components)
+    }
+
+    /// 待办条目：不强制要求截止日期（无日期的排到最后）。完成状态走 type。
+    init?(fromOpenReminder reminder: EKReminder) {
+        guard let calendar = reminder.calendar else { return nil }
+        var due: Date?
+        if let comps = reminder.dueDateComponents, let date = Self.date(from: comps) {
+            due = date
+        }
+        self.init(
+            id: reminder.calendarItemIdentifier,
+            start: due ?? .distantFuture,
+            end: due ?? .distantFuture,
+            title: reminder.title ?? "",
+            location: nil,
+            notes: nil,
+            url: nil,
+            isAllDay: true,
+            type: .reminder(completed: reminder.isCompleted),
+            calendar: .init(from: calendar),
+            participants: [],
+            timeZone: nil,
+            hasRecurrenceRules: reminder.hasRecurrenceRules,
+            priority: .init(from: reminder.priority)
+        )
     }
 
     init?(from reminder: EKReminder) {

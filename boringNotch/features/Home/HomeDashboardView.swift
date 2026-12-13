@@ -29,6 +29,7 @@ struct HomeDashboardView: View {
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.enableDeviceCard) private var enableDeviceCard
     @Default(.showCalendar) private var showCalendar
+    @Default(.showFrontAppCard) private var showFrontAppCard
     @Default(.enableQuickLaunch) private var enableQuickLaunch
     @Default(.compactWidgetBar) private var compactWidgetBar
     @Default(.widgetBarShowIdleFace) private var widgetBarShowIdleFace
@@ -135,6 +136,8 @@ struct HomeDashboardView: View {
                 moduleRow("timer", "Pomodoro", enablePomodoro, .enablePomodoro)
                 IsletDivider()
                 moduleRow("calendar", "Calendar", showCalendar, .showCalendar)
+                IsletDivider()
+                moduleRow("macwindow.on.rectangle", "Front app", showFrontAppCard, .showFrontAppCard)
                 IsletDivider()
                 moduleRow("cpu", "Device", enableDeviceCard, .enableDeviceCard)
                 IsletDivider()
@@ -412,13 +415,23 @@ struct HomeDashboardView: View {
     private func cardCell(id: String, width: CGFloat, height: CGFloat) -> some View {
         let isSelected = selectedCard == id
         let group = WidgetGroupID(rawValue: id)
-        return IslandCardPreview(
-            group: group ?? .device,
-            meta: group.map { metaText(for: $0) } ?? nil,
-            readings: group.map { WidgetGroupValues.readings(for: $0) } ?? [],
-            width: width,
-            height: height
-        )
+        // frontapp 不在 WidgetGroupID 里，单独渲染（兜底会错画成设备卡）
+        let preview = Group {
+            if id == "frontapp" {
+                FrontAppCardView()
+                    .frame(width: width, height: height)
+                    .dashboardCardStyle()
+            } else {
+                IslandCardPreview(
+                    group: group ?? .device,
+                    meta: group.map { metaText(for: $0) } ?? nil,
+                    readings: group.map { WidgetGroupValues.readings(for: $0) } ?? [],
+                    width: width,
+                    height: height
+                )
+            }
+        }
+        return preview
         .overlay(
             RoundedRectangle(cornerRadius: IsletRadius.card + 2, style: .continuous)
                 .strokeBorder(isSelected ? Color.effectiveAccent : Color.white.opacity(0.06), lineWidth: 2)
@@ -513,6 +526,7 @@ struct HomeDashboardView: View {
         case "pomodoro": return enablePomodoro
         case "device": return enableDeviceCard
         case "calendar": return showCalendar
+        case "frontapp": return showFrontAppCard
         default: return true
         }
     }

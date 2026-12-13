@@ -75,6 +75,7 @@ enum WidgetMetricID: String, CaseIterable, Identifiable, Defaults.Serializable {
     case humidity
     case precipitation
     case pressure
+    case aqi
     case uvIndex
     case sunrise
     case sunset
@@ -108,7 +109,7 @@ enum WidgetMetricID: String, CaseIterable, Identifiable, Defaults.Serializable {
              .download, .upload, .dailyTraffic:
             return .device
         case .temperature, .apparent, .humidity, .precipitation, .pressure,
-             .uvIndex, .sunrise, .sunset, .visibility, .windSpeed:
+             .aqi, .uvIndex, .sunrise, .sunset, .visibility, .windSpeed:
             return .weather
         case .remaining, .phase, .round, .pomodoroTotal:
             return .pomodoro
@@ -134,6 +135,7 @@ enum WidgetMetricID: String, CaseIterable, Identifiable, Defaults.Serializable {
         case .humidity: return "Humidity"
         case .precipitation: return "Precipitation"
         case .pressure: return "Pressure"
+        case .aqi: return "AQI"
         case .uvIndex: return "UV index"
         case .sunrise: return "Sunrise"
         case .sunset: return "Sunset"
@@ -171,6 +173,7 @@ enum WidgetMetricID: String, CaseIterable, Identifiable, Defaults.Serializable {
         case .humidity: return "humidity.fill"
         case .precipitation: return "cloud.rain.fill"
         case .pressure: return "gauge.with.dots.needle.33percent"
+        case .aqi: return "aqi.medium"
         case .uvIndex: return "sun.max.fill"
         case .sunrise: return "sunrise.fill"
         case .sunset: return "sunset.fill"
@@ -197,7 +200,7 @@ enum WidgetMetricID: String, CaseIterable, Identifiable, Defaults.Serializable {
     /// 只给「占用率」类指标画条，纯文本读数不画。
     var supportsBar: Bool {
         switch self {
-        case .cpu, .memory, .gpu, .disk, .battery, .humidity, .precipitation, .uvIndex:
+        case .cpu, .memory, .gpu, .disk, .battery, .humidity, .precipitation, .uvIndex, .aqi:
             return true
         default:
             return false

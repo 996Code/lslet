@@ -64,6 +64,9 @@ struct DashboardView: View {
         case "calendar":
             DashboardCalendarCardView()
                 .dashboardCardStyle()
+        case "frontapp":
+            FrontAppCardView()
+                .dashboardCardStyle()
         default:
             EmptyView()
         }
@@ -84,6 +87,10 @@ struct DashboardCalendarCardView: View {
     /// 在系统设置里重新开启时 manager 无法感知）——分支判定用实时值，
     /// 非授权态下轮询自愈，状态变化即同步 manager 重载日历
     @State private var liveAuth = EKEventStore.authorizationStatus(for: .event)
+    /// 提醒事项授权（待办列）——与日历授权相互独立
+    @State private var liveReminderAuth = EKEventStore.authorizationStatus(for: .reminder)
+    /// 1 格宽时的单列模式：0=日程 1=待办
+    @State private var compactTab = 0
 
     private var calendar: Calendar { Calendar.current }
 
@@ -106,47 +113,263 @@ struct DashboardCalendarCardView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(todayTitle)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-
-            switch liveAuth {
-            case .fullAccess:
-                if calendarManager.calendarAuthorizationStatus == .fullAccess {
-                    if todayEvents.isEmpty {
-                        IsletEmptyState(
-                            icon: "calendar",
-                            title: "No events today",
-                            tint: .white.opacity(0.4),
-                            iconSize: 16
-                        )
-                        .frame(maxHeight: .infinity)
-                    } else {
-                        eventList
-                    }
-                } else {
-                    // 权限已开、manager 还在补载日历——紧凑一行加载态
+        GeometryReader { geo in
+            if geo.size.width >= 250 {
+                // 2 格+：大日期 + 日程|待办 双列
+                VStack(alignment: .leading, spacing: 5) {
                     HStack(spacing: 6) {
-                        ProgressView().controlSize(.mini)
-                        Text("Loading calendar…")
-                            .font(.system(size: 10))
-                            .foregroundStyle(.gray)
+                        Text(todayTitle)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        if liveReminderAuth == .fullAccess, !calendarManager.openTodos.isEmpty {
+                            Text("待办 \(calendarManager.openTodos.count)")
+                                .font(.system(size: 9, weight: .medium).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.5))
+                        }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                    HStack(alignment: .top, spacing: 10) {
+                        // 日程列（日历授权）
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("日程")
+                                .font(.system(size: 9, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.45))
+                            eventsSwitch
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+
+                        Rectangle()
+                            .fill(Color.white.opacity(0.08))
+                            .frame(width: 1)
+
+                        // 待办列（提醒事项授权，独立 TCC）
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
+                                Text("待办")
+                                    .font(.system(size: 9, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.45))
+                                Spacer(minLength: 0)
+                                // 添加走原生提醒事项：那边有自然语言日期/清单选择等完整体验
+                                Button {
+                                    if let url = NSWorkspace.shared.urlForApplication(
+                                        withBundleIdentifier: "com.apple.reminders") {
+                                        NSWorkspace.shared.open(url)
+                                    }
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .font(.system(size: 10))
+                                        .foregroundStyle(.white.opacity(0.6))
+                                }
+                                .buttonStyle(.plain)
+                                .help("在提醒事项中添加")
+                            }
+                            todosContent
+                        }
+                        .frame(width: 118, alignment: .topLeading)
+                    }
                 }
-            default:
-                // 权限被拒/未决/受限：区分于「今天没有日程」，引导去系统设置开启
-                permissionGuide
+            } else {
+                // 1 格：单行紧凑头（数字日期 + 分段 tab）+ 所选列表
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(spacing: 6) {
+                        Text(compactDateTitle)
+                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        // 自绘紧凑分段：系统 segmented 的胶囊内边距太肥（两个
+                        // 段 ~95pt），1 格 125pt 净宽里日期会被挤成省略号。
+                        // 视觉保持「选中灰底胶囊」，宽度砍半（~66pt）
+                        HStack(spacing: 2) {
+                            ForEach(compactTabs, id: \.key) { tab in
+                                Button {
+                                    compactTab = tab.key
+                                } label: {
+                                    Text("\(tab.label)\(tab.count)")
+                                        .font(.system(size: 9, weight: compactTab == tab.key ? .semibold : .regular))
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                        .foregroundStyle(
+                                            compactTab == tab.key ? .white : .white.opacity(0.45)
+                                        )
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 2)
+                                        .background(
+                                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                                .fill(
+                                                    compactTab == tab.key
+                                                        ? Color.white.opacity(0.14)
+                                                        : Color.clear
+                                                )
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    if compactTab == 0 {
+                        eventsSwitch
+                    } else {
+                        todosContent
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onAppear { syncAuthIfNeeded() }
+        .onAppear {
+            syncAuthIfNeeded()
+            syncReminderAuthIfNeeded()
+            Task { await calendarManager.refreshTodos() }
+        }
         .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
             syncAuthIfNeeded()
+            syncReminderAuthIfNeeded()
         }
     }
+
+
+    /// 1 格紧凑模式：纯数字日期。周几在这里放不下（日期 60 + 双 tab 70
+    /// 超出 125pt 净宽），数量显示优先级更高；2 格+的大日期带周几
+    private var compactDateTitle: String {
+        let month = calendar.component(.month, from: Date())
+        let day = calendar.component(.day, from: Date())
+        return String(format: "%02d/%02d", month, day)
+    }
+
+    /// 紧凑切换标签：数量多的在前；平级时待办在前（更能催人动手）
+    private var compactTabs: [(key: Int, label: String, count: Int)] {
+        let tabs = [(0, "日程", todayEvents.count), (1, "待办", calendarManager.openTodos.count)]
+        return tabs.sorted { a, b in
+            if a.2 != b.2 { return a.2 > b.2 }
+            return a.0 > b.0
+        }
+    }
+
+    /// 日程列内容（原单列逻辑收进列容器）。
+    @ViewBuilder private var eventsSwitch: some View {
+        switch liveAuth {
+        case .fullAccess:
+            if calendarManager.calendarAuthorizationStatus == .fullAccess {
+                if todayEvents.isEmpty {
+                    Text(String(localized: "No events today"))
+                        .font(.system(size: 9))
+                        .foregroundStyle(.white.opacity(0.4))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else {
+                    eventList
+                }
+            } else {
+                // 权限已开、manager 还在补载日历——紧凑一行加载态
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    Text("Loading calendar…")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.gray)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        default:
+            permissionGuide
+        }
+    }
+
+    /// 待办列内容：未完成待办（逾期优先）+ 快速添加。
+    @ViewBuilder private var todosContent: some View {
+        switch liveReminderAuth {
+        case .fullAccess:
+            if calendarManager.openTodos.isEmpty {
+                Text(String(localized: "Nothing due today"))
+                    .font(.system(size: 9))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(calendarManager.openTodos.prefix(4)) { todo in
+                            todoRow(todo)
+                        }
+                        if calendarManager.openTodos.count > 4 {
+                            Text("+\(calendarManager.openTodos.count - 4)")
+                                .font(.system(size: 9, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.4))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: .infinity)
+            }
+        case .denied, .restricted:
+            Text(String(localized: "Reminders access denied — enable it in System Settings"))
+                .font(.system(size: 9))
+                .foregroundStyle(.white.opacity(0.45))
+        default:
+            // 未决：点一下才弹系统授权框
+            Button {
+                Task {
+                    await calendarManager.checkReminderAuthorization()
+                    liveReminderAuth = EKEventStore.authorizationStatus(for: .reminder)
+                    await calendarManager.refreshTodos(force: true)
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "checklist")
+                        .font(.system(size: 10))
+                    Text(String(localized: "Grant"))
+                        .font(.system(size: 10, weight: .medium))
+                }
+                .foregroundStyle(Color.effectiveAccent)
+            }
+            .buttonStyle(.plain)
+            .help("授权读取系统提醒事项")
+        }
+    }
+
+    /// 待办行：点圈完成——写回系统提醒事项（iCloud 同步到手机）。
+    private func todoRow(_ todo: EventModel) -> some View {
+        Button {
+            Task {
+                await calendarManager.completeTodo(todo)
+                await calendarManager.refreshTodos(force: true)
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "circle")
+                    .font(.system(size: 11, weight: .light))
+                    .foregroundStyle(Color.effectiveAccent)
+                Text(todo.title.isEmpty ? "—" : todo.title)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if todo.start != .distantFuture, todo.start < Date() {
+                    // 逾期标橙
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .font(.system(size: 8))
+                        .foregroundStyle(Color.isletStatusWarning)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("点击完成（同步回提醒事项）")
+    }
+
+    /// 提醒事项授权与缓存不一致（或刚授权）时校准。
+    private func syncReminderAuthIfNeeded() {
+        let status = EKEventStore.authorizationStatus(for: .reminder)
+        guard status != liveReminderAuth else { return }
+        liveReminderAuth = status
+        if status == .fullAccess {
+            Task {
+                await calendarManager.checkReminderAuthorization()
+                await calendarManager.refreshTodos(force: true)
+            }
+        }
+    }
+
 
     /// 实时状态与缓存不一致（或刚授权）时同步 manager。只在状态变化时触发，
     /// 避免轮询期间反复弹权限申请

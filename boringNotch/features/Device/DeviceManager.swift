@@ -277,7 +277,7 @@ final class DeviceManager: ObservableObject {
     ) -> Double? {
         guard connection != 0 else { return nil }
         for key in keys {
-            if let value = smcTemperature(key: key, connection: connection),
+            if let value = smcReading(key: key, connection: connection),
                value >= 20, value <= 110 {
                 return value
             }
@@ -298,8 +298,8 @@ final class DeviceManager: ObservableObject {
         return connection
     }
 
-    /// 读取一个 SMC 温度键（支持 sp78 / flt 两种编码）。
-    nonisolated private static func smcTemperature(key: String, connection: io_connect_t) -> Double? {
+    /// 读取一个 SMC 温度键（支持 sp78/fp88、flt 两种编码）。
+    nonisolated private static func smcReading(key: String, connection: io_connect_t) -> Double? {
         guard key.count == 4 else { return nil }
         var input = SMCParamStruct()
         input.key = SMCParamStruct.packKey(key)

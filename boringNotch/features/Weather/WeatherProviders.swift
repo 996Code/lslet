@@ -93,6 +93,41 @@ struct OpenMeteoProvider {
     ///   - latitude: 纬度
     ///   - longitude: 经度
     ///   - days: 预报天数
+    /// 欧洲空气质量指数（独立接口，拉取失败返回 nil，不拖累天气快照）。
+    func airQuality(latitude: Double, longitude: Double) async -> Double? {
+        guard var components = URLComponents(string: "https://air-quality-api.open-meteo.com/v1/air-quality") else {
+            return nil
+        }
+        components.queryItems = [
+            URLQueryItem(name: "latitude", value: String(latitude)),
+            URLQueryItem(name: "longitude", value: String(longitude)),
+            URLQueryItem(name: "current", value: "european_aqi"),
+            URLQueryItem(name: "timezone", value: "auto"),
+        ]
+        guard let url = components.url else { return nil }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 10
+        // 与天气同一套「直连优先、失败走系统代理」
+        let candidates: [URLSession] = session === WeatherNetworking.directSession
+            ? [WeatherNetworking.directSession, URLSession.shared]
+            : [session]
+        for currentSession in candidates {
+            if let (data, response) = try? await currentSession.data(for: request),
+               let http = response as? HTTPURLResponse, http.statusCode == 200,
+               let decoded = try? JSONDecoder().decode(AirQualityResponse.self, from: data) {
+                return decoded.current.european_aqi
+            }
+        }
+        return nil
+    }
+
+    struct AirQualityResponse: Decodable {
+        struct Current: Decodable {
+            let european_aqi: Double?
+        }
+        let current: Current
+    }
+
     func weather(latitude: Double, longitude: Double, days: Int = 3) async throws -> WeatherSnapshot {
         guard var components = URLComponents(string: endpoint) else {
             throw WeatherError.invalidURL
@@ -190,6 +225,7 @@ struct OpenMeteoProvider {
             ),
             daily: daily,
             visibility: visibility,
+            aqi: nil,
             source: .openMeteo,
             locationName: nil
         )

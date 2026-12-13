@@ -89,9 +89,16 @@ struct WidgetGroupCardDarkView: View {
     }
 
     /// 阈值告警色只给占用率语义的指标；天气类永远中性白。
+    /// 电池语义相反：满电是好状态，只有低电量才告警（≤10% 红 / ≤20% 橙）——
+    /// 否则 100% 满电图标变红，突兀。
     private func iconColor(_ metric: WidgetMetricID, _ reading: WidgetReading) -> Color {
         guard let fraction = reading.fraction else { return .white.opacity(0.55) }
         guard metric.isUsageMetric else { return .white.opacity(0.55) }
+        if metric == .battery {
+            if fraction <= 0.1 { return .isletStatusCritical }
+            if fraction <= 0.2 { return .isletStatusWarning }
+            return .white.opacity(0.55)
+        }
         if fraction >= 0.9 { return .isletStatusCritical }
         if fraction >= 0.8 { return .isletStatusWarning }
         return .white.opacity(0.55)

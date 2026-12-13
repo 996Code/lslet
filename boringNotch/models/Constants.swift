@@ -291,7 +291,15 @@ extension Defaults.Keys {
     static let pomodoroCountDate = Key<String>("pomodoroCountDate", default: "")
     static let pomodoroStreak = Key<Int>("pomodoroStreak", default: 0)
 
-    // MARK: Todo
+    // MARK: Todo（并入日历卡，独立卡片开关已删）
+
+
+    // MARK: Front app
+    /// 是否显示「前台应用」卡（当前 App + 今日使用时长）
+    static let showFrontAppCard = Key<Bool>("showFrontAppCard", default: false)
+    /// 今日使用时长（bundleID → 秒），按 frontAppUsageDate 跨天清零
+    static let frontAppUsage = Key<[String: Double]>("frontAppUsage", default: [:])
+    static let frontAppUsageDate = Key<String>("frontAppUsageDate", default: "")
 
     // MARK: Health reminders
     static let enableWaterReminder = Key<Bool>("enableWaterReminder", default: false)

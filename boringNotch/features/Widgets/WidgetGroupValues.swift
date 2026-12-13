@@ -160,6 +160,10 @@ enum WidgetGroupValues {
         case .pressure:
             guard let value = WeatherManager.shared.snapshot?.current.pressure else { return WidgetReading("—") }
             return WidgetReading(String(format: "%.1f", value))
+        case .aqi:
+            guard let value = WeatherManager.shared.snapshot?.aqi else { return WidgetReading("—") }
+            // 欧洲 AQI 0~100+，>150 已严重污染；比例条封顶 150
+            return WidgetReading("\(Int(value.rounded()))", fraction: min(value / 150, 1))
         case .uvIndex:
             guard let value = WeatherManager.shared.snapshot?.daily.first?.uvIndexMax else {
                 return WidgetReading("—")
