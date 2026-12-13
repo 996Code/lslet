@@ -103,13 +103,17 @@ struct SettingsView: View {
                             Button {
                                 selectedTab = item.id
                             } label: {
+                                // 撑满整行 + contentShape：命中区=整行，
+                                // 点行内空白也能切换（不只点文字/图标）
                                 HStack {
                                     Label {
                                         Text(item.title)
                                     } icon: {
                                         SidebarIcon(systemName: item.icon, tint: item.tint)
                                     }
+                                    Spacer(minLength: 0)
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -853,12 +857,8 @@ struct About: View {
         VStack {
             IsletSettingsForm(title: "About") {
                 Section {
-                    HStack {
-                        Text("Release name")
-                        Spacer()
-                        Text(Defaults[.releaseName])
-                            .foregroundStyle(.secondary)
-                    }
+                    // 只保留一行版本号：上游的「发布名」（Defaults[.releaseName]，
+                    // 写死 "Islet 1.0"）与真实版本号 0.3.0 语义重复，已删
                     HStack {
                         Text("Version")
                         Spacer()
