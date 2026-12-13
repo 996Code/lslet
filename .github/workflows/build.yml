@@ -48,7 +48,9 @@ jobs:
 
       - name: Build (ad-hoc signed, no cert needed)
         run: |
-          set -euo pipefail
+          set -o pipefail
+          # 完整日志落盘；失败时把报错行转成 ::error:: 注解——
+          # 匿名 API 读 check-runs annotations 就能拿到真实编译错误（无 token 也能诊断）
           xcodebuild build \
             -project "$PROJECT_NAME.xcodeproj" \
             -scheme "$PROJECT_NAME" \
@@ -59,7 +61,20 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM="" \
             ONLY_ACTIVE_ARCH=NO \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: On failure, surface compile errors
+        if: failure()
+        run: |
+          if [[ -f build.log ]]; then
+            grep -E "error:" build.log | sort -u | head -30 | while read -r line; do
+              echo "::error::${line:0:250}"
+              echo "$line" >> "$GITHUB_STEP_SUMMARY"
+            done
+            tail -40 build.log >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Verify app bundle
         run: |
