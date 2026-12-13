@@ -12,7 +12,9 @@ import SwiftUI
 let downloadSneakSize: CGSize = .init(width: 65, height: 1)
 let batterySneakSize: CGSize = .init(width: 160, height: 1)
 
-let shadowPadding: CGFloat = 20
+/// 底缘阴影留白：SwiftUI .shadow 在含动态内容的视图上反复重栅格化
+/// 会产生 1Hz 底缘闪烁（无解），去掉阴影后不需要预留透明区
+let shadowPadding: CGFloat = 0
 /// 基线展开尺寸（效率卡片全部关闭时的回落值，与上游一致）
 let openNotchSize: CGSize = .init(width: 640, height: 190)
 let windowSize: CGSize = .init(width: openNotchSize.width, height: openNotchSize.height + shadowPadding)

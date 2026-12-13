@@ -646,7 +646,8 @@ struct IslandCardPreview: View {
 }
 
 
-/// 组件读数勾选（主页卡片上的 popover 内容）。
+/// 组件读数勾选 + 顺序调整（主页卡片上的 popover 内容）。
+/// 上面是已勾选的读数（岛上的显示顺序），↑↓ 调整；下面是未勾选的可补选。
 private struct WidgetMetricEditor: View {
     let group: WidgetGroupID
     @State private var selected: [WidgetMetricID] = []
@@ -658,36 +659,25 @@ private struct WidgetMetricEditor: View {
                 .foregroundStyle(Color.isletLabel)
                 .padding(.bottom, IsletSpacing.s)
 
-            ForEach(WidgetMetricID.metrics(in: group)) { metric in
-                let isOn = selected.contains(metric)
-                let full = !isOn && selected.count >= WidgetGroupStore.metricLimit
-
-                Button {
-                    WidgetGroupStore.toggle(metric, in: group)
-                    selected = WidgetGroupStore.metrics(for: group)
-                    NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                } label: {
-                    HStack(spacing: IsletSpacing.s) {
-                        Image(systemName: metric.icon)
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.isletLabelTertiary)
-                            .frame(width: 16)
-                        Text(metric.label)
-                            .font(.system(size: IsletFont.footnote))
-                            .foregroundStyle(full ? Color.isletLabelTertiary : Color.isletLabel)
-                        Spacer(minLength: 0)
-                        if full {
-                            Text("Full")
-                                .font(.system(size: IsletFont.caption))
-                                .foregroundStyle(Color.isletLabelTertiary)
-                        }
-                        IsletCheckbox(isOn: isOn)
+            // 已勾选：岛上的显示顺序，↑↓ 调整
+            ForEach(selected.indices, id: \.self) { index in
+                let metric = selected[index]
+                metricRow(metric) {
+                    HStack(spacing: IsletSpacing.xs) {
+                        orderButton("arrow.up", metric, -1)
+                        orderButton("arrow.down", metric, 1)
                     }
-                    .padding(.vertical, IsletSpacing.xs)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .disabled(full)
+            }
+
+            if !selected.isEmpty {
+                Divider()
+                    .padding(.vertical, IsletSpacing.xs)
+            }
+
+            // 未勾选：补选
+            ForEach(unselected, id: \.self) { metric in
+                metricRow(metric) { EmptyView() }
             }
 
             Text("Up to 4 readings")
@@ -698,6 +688,70 @@ private struct WidgetMetricEditor: View {
         .padding(IsletSpacing.xxl)
         .frame(width: 252)
         .onAppear { selected = WidgetGroupStore.metrics(for: group) }
+    }
+
+    /// 未勾选的读数（自然顺序），补选用。
+    private var unselected: [WidgetMetricID] {
+        WidgetMetricID.metrics(in: group).filter { !selected.contains($0) }
+    }
+
+    /// 一行读数：图标 + 标签 + 尾部控件（勾选 + 可选的排序按钮）。
+    private func metricRow(
+        _ metric: WidgetMetricID,
+        @ViewBuilder trailing: () -> some View
+    ) -> some View {
+        let isOn = selected.contains(metric)
+        let full = !isOn && selected.count >= WidgetGroupStore.metricLimit
+
+        return Button {
+            WidgetGroupStore.toggle(metric, in: group)
+            selected = WidgetGroupStore.metrics(for: group)
+            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
+        } label: {
+            HStack(spacing: IsletSpacing.s) {
+                Image(systemName: metric.icon)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(isOn ? Color.isletLabel : Color.isletLabelTertiary)
+                    .frame(width: 16)
+                Text(metric.label)
+                    .font(.system(size: IsletFont.footnote))
+                    .foregroundStyle(full ? Color.isletLabelTertiary : Color.isletLabel)
+                Spacer(minLength: 0)
+                if full {
+                    Text("Full")
+                        .font(.system(size: IsletFont.caption))
+                        .foregroundStyle(Color.isletLabelTertiary)
+                }
+                trailing()
+                IsletCheckbox(isOn: isOn)
+            }
+            .padding(.vertical, IsletSpacing.xs)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(full)
+    }
+
+    /// 排序按钮：点击上移/下移一条（到边界自动禁用）。
+    private func orderButton(
+        _ icon: String,
+        _ metric: WidgetMetricID,
+        _ offset: Int
+    ) -> some View {
+        let index = selected.firstIndex(of: metric) ?? 0
+        let enabled = selected.indices.contains(index + offset)
+        return Button {
+            WidgetGroupStore.move(metric, in: group, offset: offset)
+            selected = WidgetGroupStore.metrics(for: group)
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(enabled ? Color.isletLabelSecondary : Color.isletLabelTertiary.opacity(0.4))
+                .frame(width: 14, height: 14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
     }
 }
 

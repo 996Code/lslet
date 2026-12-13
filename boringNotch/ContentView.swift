@@ -111,16 +111,6 @@ struct ContentView: View {
                     .padding([.horizontal, .bottom], vm.notchState == .open ? 8 : 0)
                     .background(.black)
                     .clipShape(currentNotchShape)
-                    .overlay(alignment: .top) {
-                        Rectangle()
-                            .fill(.black)
-                            .frame(height: 1)
-                            .padding(.horizontal, topCornerRadius)
-                    }
-                    .shadow(
-                        color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
-                            ? .black.opacity(0.7) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
-                    )
                     // 收起态歌词弹幕：渲染在刘海形状下方的透明区域（对标 Nook X 左下角弹幕）
                     .overlay(alignment: .top) {
                         if closedDanmakuVisible {
@@ -292,7 +282,9 @@ struct ContentView: View {
                 .allowsHitTesting(false)
             }
         }
-        .compositingGroup()
+        // 不用 compositingGroup：它把整个岛身压成单层，任何子视图重绘
+        // （读数 1Hz 刷新）都会连带重算 .shadow 阴影 → 底缘阴影 1Hz 闪烁。
+        // 去掉后各视图独立合成，阴影层只随形状/开关变化重绘。
         .scaleEffect(
             x: gestureScale,
             y: gestureScale,

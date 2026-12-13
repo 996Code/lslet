@@ -71,9 +71,20 @@ enum WidgetGroupStore {
             current.remove(at: index)
         } else {
             guard current.count < metricLimit else { return }
-            // 保持「指标在分组内的自然顺序」，不按勾选先后
-            current = WidgetMetricID.metrics(in: group).filter { current.contains($0) || $0 == metric }
+            // 新勾的排在末尾——显示顺序由「编辑器里的 ↑↓」决定，不按
+            // 自然顺序重排（用户要的是可配置的显示顺序）
+            current.append(metric)
         }
+        setMetrics(group, current)
+    }
+
+    /// 上移/下移一条读数（编辑器的 ↑↓ 按钮）。offset 为 -1 上移、+1 下移。
+    static func move(_ metric: WidgetMetricID, in group: WidgetGroupID, offset: Int) {
+        var current = metrics(for: group)
+        guard let index = current.firstIndex(of: metric) else { return }
+        let target = index + offset
+        guard current.indices.contains(target) else { return }
+        current.swapAt(index, target)
         setMetrics(group, current)
     }
 }

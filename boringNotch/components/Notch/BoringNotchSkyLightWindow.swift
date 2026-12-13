@@ -59,6 +59,8 @@ class BoringNotchSkyLightWindow: NSPanel {
         backgroundColor = .clear
         isMovable = false
         level = .mainMenu + 3
+        // 原生阴影会在窗口轮廓边缘产生可见的暗色描边（透明面板顶部
+        // 变成一条"边框线"），改用 SwiftUI .shadow 并消除内容高频重绘
         hasShadow = false
         isReleasedWhenClosed = false
         

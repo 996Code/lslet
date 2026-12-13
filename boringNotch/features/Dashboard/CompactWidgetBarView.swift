@@ -99,9 +99,9 @@ struct WidgetBarActivity: Equatable {
 enum BarMetrics {
     static let clock: CGFloat = 64
     static let music: CGFloat = 26
-    static let weather: CGFloat = 54
+    static let weather: CGFloat = 56
     static let pomodoro: CGFloat = 52
-    static let network: CGFloat = 42
+    static let network: CGFloat = 46
     static let notification: CGFloat = 40
     static let itemSpacing: CGFloat = 8
     static let hPadding: CGFloat = 10
@@ -357,7 +357,7 @@ struct CompactWidgetBarView: View {
         }
     }
 
-    // MARK: - 天气块（图标 + 温度大字 + 位置小字）
+    // MARK: - 天气块（图标 + 温度大字；位置小字定宽截断，不挤温度）
 
     private func weatherBlock(_ snapshot: WeatherSnapshot) -> some View {
         HStack(spacing: 5) {
@@ -370,12 +370,18 @@ struct CompactWidgetBarView: View {
                         .font(.system(size: 8))
                         .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(1)
+                        .truncationMode(.tail)
+                        // 定宽：地名长短不齐，不约束会把整块撑出右翼
+                        // 固定宽度，把温度挤没了（温度是这块的主要信息）
+                        .frame(width: 28, alignment: .leading)
                 }
                 Text("\(Int(snapshot.current.temperature.rounded()))°")
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
+                    .fixedSize()
             }
         }
+        .frame(width: BarMetrics.weather, alignment: .leading)
     }
 
     // MARK: - 番茄钟块（阶段小字着色 + 倒计时大字）
@@ -440,7 +446,7 @@ struct CompactWidgetBarView: View {
         }
     }
 
-    // MARK: - 网速块（上下分割两行）
+    // MARK: - 网速块（上下分割两行；数值定宽，避免把天气挤没）
 
     private var networkBlock: some View {
         VStack(alignment: .leading, spacing: 1) {
@@ -452,6 +458,7 @@ struct CompactWidgetBarView: View {
                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             HStack(spacing: 3) {
                 Image(systemName: "arrow.up")
@@ -461,8 +468,10 @@ struct CompactWidgetBarView: View {
                     .font(.system(size: 9, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
         }
+        .frame(width: BarMetrics.network, alignment: .leading)
     }
 }
 

@@ -19,8 +19,9 @@ import Defaults
 /// 与设置窗里的浅色版同一套排版，只换配色。
 /// 行高 15 + 行距 4 + 头 16：4 行读数 + 头 = 92pt，恰好装进看板行的 98pt 净高。
 ///
-/// 窄卡自适应：卡宽不足时自动退到「无比例条」的窄行，
-/// 数值列优先（layoutPriority），避免「图标+标签+条」把数值挤成省略号。
+/// 行内**不画比例条**（用户要求：设备那块只显示数值，别要进度条）。
+/// 数值列给足宽度：内存/磁盘等分数型读数完整显示 used/total
+/// （"19.7G/128G"），窄到放不下时才砍掉分母，绝不出现省略号。
 struct WidgetGroupCardDarkView: View {
     let group: WidgetGroupID
     var meta: String?
@@ -47,17 +48,19 @@ struct WidgetGroupCardDarkView: View {
 
             ForEach(readings, id: \.0) { metric, reading in
                 ViewThatFits(in: .horizontal) {
-                    wideRow(metric: metric, reading: reading)
-                    narrowRow(metric: metric, reading: reading)
+                    row(metric: metric, reading: reading, fullValue: true)
+                    row(metric: metric, reading: reading, fullValue: false)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// 宽卡行：图标 + 标签 + 固定宽比例条 + 数值。
+    /// 一行读数：图标 + 标签 + 数值（右侧对齐）。
+    /// `fullValue` = 保留完整 used/total（如 "19.7G/128G"）；false = 砍掉分母的
+    /// 短值（最窄卡的兜底，防止数值列挤成省略号）。
     @ViewBuilder
-    private func wideRow(metric: WidgetMetricID, reading: WidgetReading) -> some View {
+    private func row(metric: WidgetMetricID, reading: WidgetReading, fullValue: Bool) -> some View {
         HStack(spacing: IsletSpacing.s) {
             Image(systemName: metric.icon)
                 .font(.system(size: 9, weight: .medium))
@@ -68,39 +71,7 @@ struct WidgetGroupCardDarkView: View {
                 .foregroundStyle(.white.opacity(0.55))
                 .frame(width: 46, alignment: .leading)
                 .lineLimit(1)
-            if let fraction = reading.fraction {
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.14))
-                    Capsule().fill(barColor(metric, fraction))
-                        .frame(width: max(2, (40 - 4) * min(max(fraction, 0), 1)))
-                }
-                .frame(width: 40, height: 3)
-            }
-            Text(reading.text)
-                .font(.system(size: 10, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.8))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .frame(height: 15)
-    }
-
-    /// 窄卡行：不画条。
-    @ViewBuilder
-    private func narrowRow(metric: WidgetMetricID, reading: WidgetReading) -> some View {
-        HStack(spacing: IsletSpacing.s) {
-            Image(systemName: metric.icon)
-                .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(iconColor(metric, reading))
-                .frame(width: 12)
-            Text(metric.label)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.white.opacity(0.55))
-                .frame(width: 46, alignment: .leading)
-                .lineLimit(1)
-            Text(shortValue(reading.text))
+            Text(fullValue ? reading.text : shortValue(reading.text))
                 .font(.system(size: 10, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.8))
@@ -118,13 +89,6 @@ struct WidgetGroupCardDarkView: View {
     }
 
     /// 阈值告警色只给占用率语义的指标；天气类永远中性白。
-    private func barColor(_ metric: WidgetMetricID, _ fraction: Double) -> Color {
-        guard metric.isUsageMetric else { return .white.opacity(0.7) }
-        if fraction >= 0.9 { return .isletStatusCritical }
-        if fraction >= 0.8 { return .isletStatusWarning }
-        return .white.opacity(0.7)
-    }
-
     private func iconColor(_ metric: WidgetMetricID, _ reading: WidgetReading) -> Color {
         guard let fraction = reading.fraction else { return .white.opacity(0.55) }
         guard metric.isUsageMetric else { return .white.opacity(0.55) }
@@ -142,8 +106,12 @@ struct WidgetGroupCardDarkView: View {
 struct WidgetGroupCardHost: View {
     let group: WidgetGroupID
 
+    // 只观察有勾选指标的分组的数据源：NetworkSpeedManager 每 2s 发布
+    // download/upload，设备卡不含网速指标时观察它 = 无效重绘（整棵树
+    // 连带重算 → 底缘阴影 1Hz 闪烁）。
+    // 注意：去掉网速指标的 @ObservedObject 后，如果后续勾选了网速类
+    // 指标，数值不会实时更新（只在设备卡因 CPU/内存变化重绘时顺带刷新）。
     @ObservedObject private var deviceManager = DeviceManager.shared
-    @ObservedObject private var networkManager = NetworkSpeedManager.shared
     @ObservedObject private var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject private var weatherManager = WeatherManager.shared
     @ObservedObject private var pomodoroManager = PomodoroManager.shared
