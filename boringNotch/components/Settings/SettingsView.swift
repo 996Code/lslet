@@ -109,6 +109,9 @@ struct SettingsView: View {
                 }
             }
             .listStyle(SidebarListStyle())
+            // 底部留白：高级/关于排在最后，没有余量时点选会触发
+            // List 的自动滚动到选中项 → 滚动条跳一下
+            .padding(.bottom, 24)
             .searchable(text: $sidebarSearch, placement: .sidebar, prompt: Text("Search"))
             .tint(.effectiveAccent)
             .toolbar(removing: .sidebarToggle)
