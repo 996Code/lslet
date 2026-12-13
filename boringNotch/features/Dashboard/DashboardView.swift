@@ -133,9 +133,24 @@ struct DashboardCalendarCardView: View {
                     HStack(alignment: .top, spacing: 10) {
                         // 日程列（日历授权）
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("日程")
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.45))
+                            HStack(spacing: 4) {
+                                Text("日程")
+                                    .font(.system(size: 9, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.45))
+                                Spacer(minLength: 0)
+                                Button {
+                                    if let url = NSWorkspace.shared.urlForApplication(
+                                        withBundleIdentifier: "com.apple.iCal") {
+                                        NSWorkspace.shared.open(url)
+                                    }
+                                } label: {
+                                    Image(systemName: "plus.circle.fill")
+                                        .font(.system(size: 10))
+                                        .foregroundStyle(.white.opacity(0.6))
+                                }
+                                .buttonStyle(.plain)
+                                .help("在日历中添加")
+                            }
                             eventsSwitch
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -215,6 +230,21 @@ struct DashboardCalendarCardView: View {
                     } else {
                         todosContent
                     }
+                    // 新增入口：调原生 App（日历/提醒事项），跟当前 tab 对应
+                    Button {
+                        openNativeApp(forTab: compactTab)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 9))
+                            Text(compactTab == 0 ? "新增日程" : "新增待办")
+                                .font(.system(size: 9, weight: .medium))
+                        }
+                        .foregroundStyle(.white.opacity(0.5))
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.plain)
+                    .help(compactTab == 0 ? "在日历中添加" : "在提醒事项中添加")
                 }
             }
         }
@@ -355,6 +385,14 @@ struct DashboardCalendarCardView: View {
         }
         .buttonStyle(.plain)
         .help("点击完成（同步回提醒事项）")
+    }
+
+    /// 打开对应的原生 App（新增入口——原生有自然语言日期/清单/受邀人等完整体验）
+    private func openNativeApp(forTab tab: Int) {
+        let bundleID = tab == 0 ? "com.apple.iCal" : "com.apple.reminders"
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     /// 提醒事项授权与缓存不一致（或刚授权）时校准。
