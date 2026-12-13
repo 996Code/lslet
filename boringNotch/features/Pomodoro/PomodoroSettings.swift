@@ -81,8 +81,12 @@ struct PomodoroSettings: View {
                             .foregroundStyle(.red)
                     }
                     Button("Open notification settings") {
+                        // 深链到本 App 的通知子页（实测 ?id= 有效；
+                        // 上游的 com.apple.preference.security?Privacy_Notifications
+                        // 打开的是「隐私与安全性」，通知从来不在那个页面）
+                        let id = Bundle.main.bundleIdentifier ?? "com.islet.app"
                         if let url = URL(
-                            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Notifications"
+                            string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)"
                         ) {
                             NSWorkspace.shared.open(url)
                         }
