@@ -134,7 +134,12 @@ final class MenuBarAvoidMonitor: ObservableObject {
 
         // 刘海占位区不参与：指针进刘海本体是「开岛」意图，别抢成收翼
         let menuBarHeight = max(barHeight, top - screen.visibleFrame.maxY)
-        let inBand = mouse.y >= top - menuBarHeight
+        // 必须带上沿钳制：多屏**上下排列**时，邻屏（本屏正上/正下）的鼠标
+        // y 会越过本屏顶沿，只查下沿的话整个邻屏都落进本屏的让位带
+        // （真机踩过：鼠标在上屏中部横移，下屏主岛的两翼跟着收起）。
+        // 钳进 [top - menuBarHeight, top] 后，让位带严格落在本屏帧内，
+        // 屏与屏的帧不重叠，跨屏误触发即消失。
+        let inBand = mouse.y >= top - menuBarHeight && mouse.y <= top
 
         let inLeftZone = inBand
             && mouse.x >= centerX - notchWidth / 2 - activity.leftWidth - margin
