@@ -26,6 +26,17 @@ struct ApprovalBannerView: View {
         hub.remainingSeconds(for: request)
     }
 
+    /// 摘要的紧凑展示：路径类内容压缩中段，保留文件名（尾部最有用）；
+    /// 全文放在 .help 里悬停可见。
+    private var compactDetail: String {
+        let detail = request.detail
+        guard detail.hasPrefix("/") || detail.hasPrefix("~") else { return detail }
+        let parts = detail.split(separator: "/").map(String.init)
+        guard parts.count > 3 else { return detail }
+        let head = detail.hasPrefix("~") ? "~" : "/" + parts[0]
+        return head + "/…/" + parts.suffix(2).joined(separator: "/")
+    }
+
     private var accent: Color {
         remaining <= 10 ? .isletStatusCritical
             : (remaining <= 20 ? .isletStatusWarning : .white.opacity(0.72))
@@ -61,16 +72,14 @@ struct ApprovalBannerView: View {
                     Text("· \(request.tool)")
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.55))
-                    Text(request.projectName)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.38))
                         .lineLimit(1)
+                        .truncationMode(.tail)
                 }
-                Text(request.detail.isEmpty ? String(localized: "Wants to run a tool") : request.detail)
+                Text(compactDetail)
                     .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.66))
                     .lineLimit(1)
-                    .truncationMode(.middle)
+                    .truncationMode(.tail)
             }
 
             Spacer(minLength: 4)
