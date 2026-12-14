@@ -2,14 +2,15 @@
 //  ApprovalHookBridge.swift
 //  Islet · AI 审批
 //
-//  桥接层只做两件事：
+//  桥接层做三件事：
 //
 //  1. 把 hook 脚本写进 ~/.islet/bin/islet-hook（自己的目录，无害、幂等）。
 //  2. **只读**各工具的配置文件，判断「hook 有没有接上」，并生成用户可以
 //     自己粘贴的配置片段。
-//
-//  这里刻意**不写**任何第三方工具的配置文件——设置页只做告知，
-//  改不改 ~/.zcode、~/.claude、~/.codex 由用户自己决定.
+//  3. **一键接入/断开**（2026-12-14 用户拍板加入）：用户在设置页点按钮，
+//     Islet 才替他改工具配置——只动 hooks 段里指向 Islet 的条目、写前
+//     必备份、写后校验；绝不是 AI 或 App 擅自改（AI 改配置 = AI 给自己
+//     发授权）。手动粘贴片段的路径保留，作为不想授权写入时的替代。
 //
 
 import Foundation
@@ -122,6 +123,139 @@ enum ApprovalHookBridge {
         }
         return text
     }
+
+    // MARK: - 一键接入 / 断开（用户在设置页点击触发）
+
+    enum HookConfigError: Error {
+        /// 配置文件存在但不是合法 JSON 对象——绝不能把它覆盖掉
+        case existingConfigUnreadable
+    }
+
+    /// 接入：把 Islet 的 hook 条目写进工具配置（幂等，重复点不会叠多条）。
+    static func connect(_ agent: ApprovalAgent) throws {
+        try setConnected(true, agent: agent, configFile: configURL(agent))
+    }
+
+    /// 断开：只摘除指向 Islet 脚本的条目，其他 hook 一概不动。
+    static func disconnect(_ agent: ApprovalAgent) throws {
+        try setConnected(false, agent: agent, configFile: configURL(agent))
+    }
+
+    private static func configURL(_ agent: ApprovalAgent) -> URL {
+        switch agent {
+        case .zcode: return ApprovalPaths.zcodeConfig
+        case .claude: return ApprovalPaths.claudeSettings
+        case .codex: return ApprovalPaths.codexHooks
+        }
+    }
+
+    /// 核心写入。边界（用户拍板的产品行为）：
+    /// - 只增删「指向 Islet 脚本」的条目，hooks 里的其他条目与其他顶层键
+    ///   （mcpServers、API key 等）原样保留；
+    /// - 每次写入前先把原文件备份成 `<名字>.islet-backup-<时间戳>.json`；
+    /// - 序列化后先回读校验再落盘；配置已损坏（非 JSON）时直接抛错不覆盖。
+    static func setConnected(_ connected: Bool, agent: ApprovalAgent, configFile: URL) throws {
+        let fm = FileManager.default
+        var root: [String: Any] = [:]
+        if fm.fileExists(atPath: configFile.path) {
+            let data = try Data(contentsOf: configFile)
+            guard let parsed = try? JSONSerialization.jsonObject(with: data),
+                  let object = parsed as? [String: Any]
+            else { throw HookConfigError.existingConfigUnreadable }
+            root = object
+        }
+
+        var hooks = root["hooks"] as? [String: Any] ?? [:]
+        let event = agent.hookEvent
+
+        switch agent {
+        case .zcode:
+            // ZCode 布局：hooks.enabled（整体开关）+ hooks.events.<事件>
+            if connected { hooks["enabled"] = true }
+            var events = hooks["events"] as? [String: Any] ?? [:]
+            var list = events[event] as? [[String: Any]] ?? []
+            list = list.filter { !isOurs($0) }
+            if connected {
+                list.append(matcherEntry(agent))
+                events[event] = list
+            } else if list.isEmpty {
+                events.removeValue(forKey: event)
+            } else {
+                events[event] = list
+            }
+            if events.isEmpty {
+                hooks.removeValue(forKey: "events")
+            } else {
+                hooks["events"] = events
+            }
+        case .claude, .codex:
+            // Claude / Codex 布局：hooks.<事件>
+            var list = hooks[event] as? [[String: Any]] ?? []
+            list = list.filter { !isOurs($0) }
+            if connected {
+                list.append(matcherEntry(agent))
+                hooks[event] = list
+            } else if list.isEmpty {
+                hooks.removeValue(forKey: event)
+            } else {
+                hooks[event] = list
+            }
+            if hooks.isEmpty { root.removeValue(forKey: "hooks") }
+        }
+        if !hooks.isEmpty || agent == .zcode { root["hooks"] = hooks }
+
+        // 序列化 → 回读校验 → 原子落盘（写坏了宁可抛错，不留半个文件）
+        let data = try JSONSerialization.data(
+            withJSONObject: root,
+            options: [.prettyPrinted, .sortedKeys]
+        )
+        guard (try? JSONSerialization.jsonObject(with: data)) != nil else {
+            throw HookConfigError.existingConfigUnreadable
+        }
+
+        try fm.createDirectory(
+            at: configFile.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        if fm.fileExists(atPath: configFile.path) {
+            let stamp = Self.backupFormatter.string(from: Date())
+            let backupURL = configFile.deletingPathExtension()
+                .appendingPathExtension("islet-backup-\(stamp)")
+                .appendingPathExtension(configFile.pathExtension)
+            try? fm.removeItem(at: backupURL) // 同秒重试不至 copy 失败
+            try fm.copyItem(at: configFile, to: backupURL)
+        }
+        try data.write(to: configFile, options: .atomic)
+    }
+
+    /// 我们的 hook 条目（与 configSnippet 生成的片段同源，别让两处分叉）。
+    private static func matcherEntry(_ agent: ApprovalAgent) -> [String: Any] {
+        let handler: [String: Any]
+        switch agent {
+        case .zcode:
+            // ZCode 的 process 类型走 argv（不经 shell），最稳
+            handler = [
+                "type": "process",
+                "command": scriptPath,
+                "args": [agent.scriptFormat],
+                "timeoutMs": zcodeHookTimeoutMs,
+            ]
+        case .claude, .codex:
+            // Claude Code / Codex 的 timeout 单位是秒
+            handler = [
+                "type": "command",
+                "command": "\(scriptPath) \(agent.scriptFormat)",
+                "timeout": shellHookTimeoutSec,
+            ]
+        }
+        return ["matcher": agent.matcher, "hooks": [handler]]
+    }
+
+    private static let backupFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return formatter
+    }()
 
     // MARK: - 读取工具配置
 

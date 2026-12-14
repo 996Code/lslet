@@ -2,14 +2,16 @@
 //  ApprovalSettingsView.swift
 //  Islet · AI 审批
 //
-//  设置侧栏里的独立页。这个页面的定位是**告知**，不是操作台：
+//  设置侧栏里的独立页。定位是「告知 + 用户点按钮才动配置」：
 //
 //  打开页面时扫一遍本机装了哪些 AI 编码工具，然后对每个工具回答三个问题：
 //     ① 检测到装了吗？          → 状态徽章
 //     ② 装了能不能直接用？      → 能力说明
-//     ③ 要不要配 hook？配在哪？ → 接入说明 + 可复制的配置片段
+//     ③ 要不要配 hook？配在哪？ → 一键接入/断开（用户点击触发，写前备份）
+//                                 + 可复制片段（不想授权写入时自己贴）
 //
-//  Islet 不替用户改任何第三方工具的配置文件——那动作留给用户自己粘贴。
+//  Islet 绝不擅自改第三方工具的配置：写入只发生在用户点「一键接入」时，
+//  AI 也无权代劳（AI 改配置 = AI 给自己发授权）。
 //
 
 import Defaults
@@ -25,6 +27,8 @@ struct ApprovalSettingsView: View {
     @State private var scanning = true
     /// 展开了配置片段的工具
     @State private var expandedSnippet: ApprovalAgent?
+    /// 一键接入/断开的操作反馈（按工具记）
+    @State private var actionNotes: [ApprovalAgent: String] = [:]
 
     var body: some View {
         IsletSettingsPage(
@@ -222,6 +226,26 @@ struct ApprovalSettingsView: View {
             }
 
             HStack(spacing: IsletSpacing.l) {
+                // 一键接入/断开：只动 hooks 段里指向 Islet 的条目，
+                // 写前备份原配置（AI/App 都不得擅自改，必须用户点这里）
+                Button {
+                    toggleConnection(detection)
+                } label: {
+                    Text(detection.connected ? "断开接入" : "一键接入")
+                        .font(.system(size: IsletFont.footnote, weight: .semibold))
+                        .foregroundStyle(detection.connected ? Color.isletLabelSecondary : Color.black)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 3)
+                        .background(
+                            Capsule().fill(
+                                detection.connected
+                                    ? Color.isletFill.opacity(0.8)
+                                    : Color.white.opacity(0.92)
+                            )
+                        )
+                }
+                .buttonStyle(.plain)
+
                 Button {
                     expandedSnippet = expanded ? nil : agent
                 } label: {
@@ -239,6 +263,14 @@ struct ApprovalSettingsView: View {
                 .buttonStyle(.borderless)
 
                 Spacer(minLength: 0)
+            }
+
+            // 操作反馈（verbatim：含路径插值，不走本地化表）
+            if let note = actionNotes[agent] {
+                Text(note)
+                    .font(.system(size: IsletFont.caption))
+                    .foregroundStyle(Color.isletLabelTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if expanded {
@@ -280,6 +312,27 @@ struct ApprovalSettingsView: View {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(ApprovalHookBridge.configSnippet(agent), forType: .string)
+    }
+
+    /// 一键接入/断开。写入必须由用户点这个按钮触发（AI/App 都不擅自改
+    /// 第三方配置）；核心逻辑在 ApprovalHookBridge.setConnected——
+    /// 只动 hooks 段里指向 Islet 的条目、写前备份、写后校验。
+    private func toggleConnection(_ detection: AgentDetection) {
+        let agent = detection.agent
+        do {
+            if detection.connected {
+                try ApprovalHookBridge.disconnect(agent)
+                actionNotes[agent] = "已从 \(agent.configPath) 摘除（原配置已备份），重启 \(agent.displayName) 后生效。"
+            } else {
+                try ApprovalHookBridge.connect(agent)
+                actionNotes[agent] = "已写入 \(agent.configPath)（原配置已备份），重启 \(agent.displayName) 后生效。"
+            }
+        } catch ApprovalHookBridge.HookConfigError.existingConfigUnreadable {
+            actionNotes[agent] = "\(agent.configPath) 不是合法 JSON，未改动——请先手动修复那个文件再接入。"
+        } catch {
+            actionNotes[agent] = "写入失败，配置保持原样。"
+        }
+        scan()
     }
 
     // MARK: - always allow
