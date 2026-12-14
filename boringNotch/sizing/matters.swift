@@ -214,7 +214,7 @@ struct DashboardCardSpec {
     let noticeRow: CGFloat = (Defaults[.notificationsOnIsland] && NotificationHub.shared.hasUnread) ? 24 : 0
     var height = max(currentViewContentSize().height - noticeRow, 0)
     if ApprovalHub.shared.pending.contains(where: { $0.isQuestion }) {
-        height = max(height, getClosedNotchSize().height + 8 + 208 + 8)
+        height = max(height, getClosedNotchSize().height + 8 + 248 + 8)
     }
     return height
 }
