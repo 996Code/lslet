@@ -230,7 +230,7 @@ struct ApprovalBannerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .frame(width: 560, height: 208)
+        .frame(width: 440, height: 224)
         .background(cardBackground)
     }
 
