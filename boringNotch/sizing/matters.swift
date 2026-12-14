@@ -201,6 +201,16 @@ struct DashboardCardSpec {
     max(dashboardContentSize().height, mirrorExpandedHeight)
 }
 
+/// 收起态窗口高度：**扣掉展开面板专属的「消息条」行**。
+/// 该行（24pt）只在打开态渲染，但 `dashboardLayout()` 把它算进了高度——
+/// 结果每来/清一个未读提醒，收起态窗口就跟着长/短 24pt，触发一次无谓的
+/// 窗口 resize；若与 SwiftUI 侧的应然高度不同步，还会出现内容被居中、
+/// 组件条整体下移的错位。收起态没有这一行，窗口高度就不该受未读数影响。
+@MainActor func collapsedWindowHeight() -> CGFloat {
+    let noticeRow: CGFloat = (Defaults[.notificationsOnIsland] && NotificationHub.shared.hasUnread) ? 24 : 0
+    return max(currentViewContentSize().height - noticeRow, 0)
+}
+
 // MARK: - 物理刘海几何
 
 /// 物理刘海的中心 x 与宽度（屏幕坐标系，x 从屏幕左沿起算）。

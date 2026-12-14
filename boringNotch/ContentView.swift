@@ -46,14 +46,10 @@ struct ContentView: View {
     @Default(.enablePomodoro) private var enablePomodoro
     @Default(.showCalendar) private var showCalendar
 
-    /// 窗口的完整内容尺寸。
-    /// 打开态取「统一打开高度」（所有 tab 里最高者），让根视图铺满整个窗口、岛身按
-    /// 当前 tab 的高度顶部对齐绘制——这样切 tab 只换内容不改窗口尺寸。收起态回落到
-    /// 当前视图尺寸。
-    var fullContentSize: CGSize {
-        let width = currentViewContentSize().width
-        let height = vm.notchState == .open ? openWindowHeight() : currentViewContentSize().height
-        return CGSize(width: width, height: height + shadowPadding)
+    /// 内容宽度（恒等于窗口宽 640）：根视图已改为铺满窗口（见下方 frame 注释），
+    /// 只有「铺满整窗的浮层」需要这个宽度，高度不再由 SwiftUI 决定。
+    var fullContentWidth: CGFloat {
+        currentViewContentSize().width
     }
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
@@ -244,9 +240,17 @@ struct ContentView: View {
             }
         }
         .padding(.bottom, 8)
+        // **必须铺满窗口**，不能用「应然高度」作为 maxHeight。
+        // 那是 SwiftUI 侧算出的「应然高度」，但窗口高度由 AppDelegate 直接
+        // 读 Defaults/NotificationHub 算出、会先落地；而本视图不观察 hub，
+        // 未读数变化时不会重算 body —— 于是出现「窗口 192 / 内容 168」的
+        // 高度差，根视图被**居中**放进窗口，收起态组件条整体下移 12pt、
+        // 悬在菜单栏下方（用户截图：有未读提醒时黑条掉下来一截）。
+        // 铺满窗口 + 顶对齐后，任何一侧的高度差都只表现为底部透明区，
+        // 岛身/组件条永远贴住屏幕顶边。
         .frame(
-            maxWidth: fullContentSize.width,
-            maxHeight: fullContentSize.height,
+            maxWidth: .infinity,
+            maxHeight: .infinity,
             alignment: .top
         )
         // 收起态组件条（对标 Nook X）：画在窗口透明两翼，黑色岛身贴住物理刘海。
@@ -260,7 +264,7 @@ struct ContentView: View {
                     notchWidth: vm.closedNotchSize.width,
                     screenUUID: vm.screenUUID
                 )
-                .frame(width: fullContentSize.width)
+                .frame(width: fullContentWidth)
                 // 组件条内部自己管理命中：黑带/时钟/网速等全部穿透，
                 // 只有最右侧的未读槽位可点击（打开未读最多的 App）。
                 // 这里不能再挂 allowsHitTesting(false)——父级一旦禁用，
@@ -291,7 +295,7 @@ struct ContentView: View {
                         .fill(Color.black.opacity(0.95))
                 )
                 .offset(y: vm.effectiveClosedNotchHeight + 8)
-                .frame(width: fullContentSize.width, alignment: .top)
+                .frame(width: fullContentWidth, alignment: .top)
                 .allowsHitTesting(false)
             }
         }

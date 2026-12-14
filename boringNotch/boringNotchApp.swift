@@ -383,7 +383,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let windowVM = viewModels.first(where: { $0.value === window })?.value ?? vm
             let height = windowVM.notchState == .open
                 ? openHeight
-                : currentViewContentSize().height
+                : collapsedWindowHeight()
             let target = CGSize(width: contentWidth, height: height + shadowPadding)
             guard let screen = window.screen ?? NSScreen.main else { continue }
             let screenFrame = screen.frame
