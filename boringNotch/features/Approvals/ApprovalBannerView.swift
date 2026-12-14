@@ -91,6 +91,7 @@ struct ApprovalBannerView: View {
                         .foregroundStyle(.white.opacity(0.55))
                         .lineLimit(1)
                         .truncationMode(.tail)
+                    concurrencyChips
                 }
 
                 if isPathDetail {
@@ -166,6 +167,7 @@ struct ApprovalBannerView: View {
                 Text(request.agent)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
+                concurrencyChips
                 Spacer(minLength: 4)
                 Text("\(remaining)")
                     .font(.system(size: 11, weight: .medium))
@@ -253,6 +255,32 @@ struct ApprovalBannerView: View {
     /// 提问卡要对齐的可见岛身（组件条）尺寸与位移。
     private var questionBarMetrics: IslandBarMetrics {
         collapsedIslandBarMetrics(screenUUID: screenUUID)
+    }
+
+    /// 队列位次 + 会话短标识：多个会话同时有待处理时，让用户知道
+    /// 这是第几张（答完自动顶下一张）、是哪个会话发的。
+    /// 只在并发（>1）时出现，避免平时添噪。
+    @ViewBuilder
+    private var concurrencyChips: some View {
+        if hub.pending.count > 1 {
+            Text("\(hub.queuePosition(for: request))/\(hub.pending.count)")
+                .font(.system(size: 9, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.85))
+                .padding(.horizontal, 5)
+                .padding(.vertical, 1)
+                .background(Capsule().fill(Color.white.opacity(0.16)))
+
+            if let tag = request.sessionTag {
+                Text(tag)
+                    .font(.system(size: 9, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(0.5))
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Color.white.opacity(0.10)))
+            }
+        }
     }
 
     /// 一个选项按钮（点一下就选中/取消）。

@@ -53,13 +53,19 @@ struct ContentView: View {
         currentViewContentSize().width
     }
 
-    /// 审批卡纵向位置：收起态贴刘海下沿；展开态贴当前 tab 内容底缘
-    /// （窗口在打开态固定为最高 tab 的高度，直接贴窗口底会浮在透明区里）。
+    /// 审批卡纵向位置：收起态贴刘海下沿；展开态贴**当前 tab 内容底缘之下**——
+    /// 窗口打开态恒为最高 tab 高（updateWindowSize），面板下方有大片透明区，
+    /// 卡放那里既不盖看板内容、也不用改窗口尺寸。只有镜子（内容=窗口高、
+    /// 下方没有透明区）才回落到「内容底缘内 64pt」的旧摆位。
     private var approvalBannerY: CGFloat {
         guard vm.notchState == .open else {
             return vm.effectiveClosedNotchHeight + 8
         }
         let contentHeight = currentViewContentSize().height
+        let roomBelow = openWindowHeight() - contentHeight
+        if roomBelow >= 80 {
+            return contentHeight + 8
+        }
         return max(vm.effectiveClosedNotchHeight + 8, contentHeight - 64)
     }
 

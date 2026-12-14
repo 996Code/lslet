@@ -26,6 +26,8 @@ struct ApprovalRequest: Identifiable, Equatable {
     /// 一行摘要（Bash 命令 / 文件路径 / 搜索词）
     let detail: String
     let risk: String?
+    /// 发起方会话标识（同一工具开多个会话时，用来在卡上区分是谁在问）
+    var session: String? = nil
     let receivedAt: Date
     /// 超时时间点：到点自动拒绝（安全侧默认）
     let deadline: Date
@@ -36,6 +38,13 @@ struct ApprovalRequest: Identifiable, Equatable {
     var projectName: String {
         let name = URL(fileURLWithPath: project).lastPathComponent
         return name.isEmpty ? project : name
+    }
+
+    /// 会话短标识（取 id 尾 4 位），多会话并发时放在卡上区分
+    var sessionTag: String? {
+        guard let session, !session.isEmpty else { return nil }
+        let trimmed = session.hasPrefix("sess_") ? String(session.dropFirst(5)) : session
+        return String(trimmed.suffix(4))
     }
 
     var remainingSeconds: Int {

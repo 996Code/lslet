@@ -123,6 +123,7 @@ final class ApprovalHub: ObservableObject {
             tool: tool,
             detail: payload.detail ?? "",
             risk: payload.risk?.isEmpty == false ? payload.risk : nil,
+            session: payload.session?.isEmpty == false ? payload.session : nil,
             receivedAt: Date(),
             deadline: Date().addingTimeInterval(Self.decisionTimeout),
             questions: nil
@@ -162,6 +163,7 @@ final class ApprovalHub: ObservableObject {
             tool: tool,
             detail: questions.first?.question ?? "",
             risk: nil,
+            session: payload.session?.isEmpty == false ? payload.session : nil,
             receivedAt: Date(),
             deadline: Date().addingTimeInterval(Self.decisionTimeout),
             questions: questions
@@ -221,6 +223,11 @@ final class ApprovalHub: ObservableObject {
     /// 该题「其他」里已经手打的内容（供卡片渲染）。
     func text(for request: ApprovalRequest, index: Int) -> String {
         questionProgress[request.id]?.text(in: index) ?? ""
+    }
+
+    /// 该请求在待处理队列里的位次（1 起）——多会话并发时卡上的「1/3」角标。
+    func queuePosition(for request: ApprovalRequest) -> Int {
+        (pending.firstIndex { $0.id == request.id } ?? 0) + 1
     }
 
     /// 当前该答第几题。
