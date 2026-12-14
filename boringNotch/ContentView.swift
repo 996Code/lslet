@@ -516,7 +516,11 @@ struct ContentView: View {
                 .transition(
                     .scale(scale: 0.8, anchor: .top)
                     .combined(with: .opacity)
-                    .animation(.smooth(duration: 0.35))
+                    // 内容过渡不再自带 .animation(.smooth(0.35))：那是个独立于
+                    // 外层弹簧的第二套时钟——开岛瞬间黑底先弹到位、内容还要
+                    // 慢慢淡入缩放，顶部就露出一截没有内容的黑板（用户反馈
+                    // 「展开一瞬间顶部空白」）。去掉后过渡由外层 notchState
+                    // 弹簧统一驱动，底与内容同步伸缩。
                 )
                 .zIndex(1)
                 .allowsHitTesting(vm.notchState == .open)
