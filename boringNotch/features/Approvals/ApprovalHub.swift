@@ -197,8 +197,30 @@ final class ApprovalHub: ObservableObject {
             progress.selections[questionIndex] = picked
         } else {
             progress.selections[questionIndex] = [optionValue]
+            // 单选与「其他」手输互斥：选了某个选项就清掉手打文字
+            progress.texts[questionIndex] = nil
         }
         questionProgress[requestId] = progress
+    }
+
+    /// 「其他」手打输入（AskUserQuestion 自动带的那一项）。
+    /// 单选时与选项互斥（写入文字即清空该题选项）；多选时可与选项并存。
+    func setText(requestId: String, questionIndex: Int, text: String) {
+        guard var progress = questionProgress[requestId],
+              let request = pending.first(where: { $0.id == requestId }),
+              let question = request.questions?.safe(questionIndex)
+        else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        progress.texts[questionIndex] = trimmed.isEmpty ? nil : trimmed
+        if !trimmed.isEmpty && !question.multiSelect {
+            progress.selections[questionIndex] = []
+        }
+        questionProgress[requestId] = progress
+    }
+
+    /// 该题「其他」里已经手打的内容（供卡片渲染）。
+    func text(for request: ApprovalRequest, index: Int) -> String {
+        questionProgress[request.id]?.text(in: index) ?? ""
     }
 
     /// 当前该答第几题。
@@ -222,6 +244,7 @@ final class ApprovalHub: ObservableObject {
 
     /// ✓：还有下一题就翻页，最后一题才提交。
     func advanceOrSubmit(requestId: String) {
+        ApprovalTextPrompt.shared.dismiss()
         guard let request = pending.first(where: { $0.id == requestId }) else { return }
         if hasMoreQuestions(request) {
             var progress = questionProgress[requestId] ?? ApprovalQuestionProgress(requestId: requestId)
@@ -234,6 +257,7 @@ final class ApprovalHub: ObservableObject {
 
     /// ✗：拒答。工具那边看到的是「被拒绝」而不是一个空答案。
     func denyQuestion(requestId: String) {
+        ApprovalTextPrompt.shared.dismiss()
         guard let continuation = continuations.removeValue(forKey: requestId) else { return }
         timeoutTasks.removeValue(forKey: requestId)?.cancel()
         let request = pending.first(where: { $0.id == requestId })
@@ -251,6 +275,7 @@ final class ApprovalHub: ObservableObject {
 
     /// 答完所有题 → 回填答案给 hook。
     func resolveQuestion(id: String, answers: [String: String]) {
+        ApprovalTextPrompt.shared.dismiss()
         guard let continuation = continuations.removeValue(forKey: id) else { return }
         timeoutTasks.removeValue(forKey: id)?.cancel()
 
@@ -282,17 +307,29 @@ final class ApprovalHub: ObservableObject {
     /// selected option label」，ZCode 的 schema 同样是 keyed by question text）。
     func answerMap(for request: ApprovalRequest) -> [String: String] {
         guard let questions = request.questions else { return [:] }
-        let picked = questionProgress[request.id]?.selections ?? [:]
+        let progress = questionProgress[request.id]
         var result: [String: String] = [:]
         for (index, question) in questions.enumerated() {
-            let values = picked[index] ?? []
-            guard !values.isEmpty else { continue }
+            let values = progress?.selected(in: index) ?? []
             let labels = question.options
                 .filter { values.contains($0.value) }
                 .map { $0.label }
                 .sorted()
-            guard !labels.isEmpty else { continue }
-            result[question.question] = labels.joined(separator: ", ")
+            // 「其他」手打文字：单选直接作为答案；多选与已选标签拼接
+            let typed = (progress?.text(in: index) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+            if question.multiSelect {
+                var parts = labels
+                if !typed.isEmpty { parts.append(typed) }
+                guard !parts.isEmpty else { continue }
+                result[question.question] = parts.joined(separator: ", ")
+            } else {
+                if !typed.isEmpty {
+                    result[question.question] = typed
+                } else if let first = labels.first {
+                    result[question.question] = first
+                }
+            }
         }
         return result
     }
@@ -305,6 +342,7 @@ final class ApprovalHub: ObservableObject {
         remember: Bool = false,
         reason: String? = nil
     ) {
+        ApprovalTextPrompt.shared.dismiss()
         guard let continuation = continuations.removeValue(forKey: id) else { return }
         timeoutTasks.removeValue(forKey: id)?.cancel()
 

@@ -26,6 +26,8 @@ struct ApprovalBannerView: View {
     @ObservedObject var hub: ApprovalHub
     /// 所在屏幕（提问卡按该屏可见岛身宽度对齐；nil 按主屏）
     var screenUUID: String? = nil
+    /// 「其他」输入小窗的宿主：观察 activeToken，编辑中的那一行要显示选中态
+    @ObservedObject private var textPrompt = ApprovalTextPrompt.shared
 
     private var remaining: Int {
         hub.remainingSeconds(for: request)
@@ -36,10 +38,12 @@ struct ApprovalBannerView: View {
             : (remaining <= 20 ? .isletStatusWarning : .white.opacity(0.72))
     }
 
-    /// 摘要是不是一条裸路径（Edit / Write / Read 的 file_path 长这样）
+    /// 摘要是不是一条裸路径（Edit / Write / Read 的 file_path 长这样）。
+    /// 只看是否以 / 或 ~ 开头：路径里可能带空格（如 "Islet 小岛"），
+    /// 不能再拿「有没有空格」当判断，否则带空格的路径会被当成普通文本截断。
     private var isPathDetail: Bool {
         let detail = request.detail
-        return (detail.hasPrefix("/") || detail.hasPrefix("~")) && !detail.contains(" ")
+        return detail.hasPrefix("/") || detail.hasPrefix("~")
     }
 
     /// 路径的目录部分：家目录缩成 ~，完整显示（放不下换行，不省略）。
@@ -94,19 +98,23 @@ struct ApprovalBannerView: View {
                     Text(detailDirectory)
                         .font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.45))
-                        .lineLimit(2)
+                        .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(detailFileName)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.85))
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    // 命令/文本类：换行到两行
+                    // 命令/文本类：完整换行，不省略关键参数。
+                    // （命令可能很长——cd/管道/多个 && ——按行换行铺满，不截断；
+                    //   极端巨大的脚本仍有上限，避免卡片无限高盖住整个屏。）
                     Text(request.detail.isEmpty ? String(localized: "Wants to run a tool") : request.detail)
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.66))
-                        .lineLimit(2)
+                        .lineLimit(10)
                         .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
                 }
             }
 
@@ -130,7 +138,7 @@ struct ApprovalBannerView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .frame(width: 360)
+        .frame(width: 460)
         .background(cardBackground)
         .contextMenu {
             Button("Always allow \(request.tool) in \(request.projectName)") {
@@ -190,6 +198,9 @@ struct ApprovalBannerView: View {
                                 optionButton(option, question: current.question, index: current.index)
                             }
                         }
+
+                        // 「其他」：AskUserQuestion 客户端自动带的自由输入项
+                        otherOptionRow(current)
 
                         // 多题时给个进度
                         if let questions = request.questions, questions.count > 1 {
@@ -268,7 +279,8 @@ struct ApprovalBannerView: View {
                     Text(option.label)
                         .font(.system(size: 11, weight: picked ? .semibold : .regular))
                         .foregroundStyle(picked ? Color.white : .white.opacity(0.8))
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Spacer(minLength: 0)
                 }
@@ -292,6 +304,56 @@ struct ApprovalBannerView: View {
                     .strokeBorder(
                         picked ? Color.white.opacity(0.35) : Color.white.opacity(0.10),
                         lineWidth: 0.5
+                    )
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// 「其他（手动输入）」一行：点开在岛下方弹一个可聚焦的小输入框。
+    /// 岛窗口 canBecomeKey=false（永不抢焦点），输入框在岛里收不到键盘，
+    /// 所以点它时另开一个 key 得上的小窗，输完回车写回。
+    private func otherOptionRow(_ current: (index: Int, question: ApprovalQuestion)) -> some View {
+        let text = hub.text(for: request, index: current.index)
+        let picked = !text.isEmpty
+        // 输入小窗正开着、且开的就是这一行 → 显示「正在编辑」选中态
+        let token = "\(request.id)#\(current.index)"
+        let active = textPrompt.activeToken == token
+        let highlighted = active || picked
+        return Button {
+            ApprovalTextPrompt.shared.present(token: token, initial: text) { newText in
+                hub.setText(requestId: request.id, questionIndex: current.index, text: newText)
+                // 单题 + 单选：回车就当最终答案直接提交，省得再点「其他/提交」
+                let typed = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+                if (request.questions?.count ?? 0) <= 1, !current.question.multiSelect, !typed.isEmpty {
+                    hub.advanceOrSubmit(requestId: request.id)
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: active ? "square.and.pencil"
+                      : (picked ? "checkmark.circle.fill" : "square.and.pencil"))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(highlighted ? Color.isletStatusNormal : .white.opacity(0.45))
+                Text(picked ? text : "其他（手动输入）")
+                    .font(.system(size: 11, weight: highlighted ? .semibold : .regular))
+                    .foregroundStyle(highlighted ? Color.white : .white.opacity(0.6))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(highlighted ? Color.white.opacity(0.16) : Color.white.opacity(0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(
+                        active ? Color.isletStatusNormal.opacity(0.7)
+                            : (picked ? Color.white.opacity(0.35) : Color.white.opacity(0.10)),
+                        lineWidth: active ? 1 : 0.5
                     )
             )
             .contentShape(Rectangle())
@@ -325,5 +387,129 @@ struct ApprovalBannerView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - 「其他」手打输入小窗
+//
+// 岛窗口 canBecomeKey=false（用户定的「永不抢焦点」），SwiftUI TextField
+// 放在岛里永远拿不到键盘焦点。所以点「其他」时另开一个独立的 borderless
+// keyable 小窗（只有用户主动点了才出现，才短暂激活 App），回车提交、Esc 取消。
+final class ApprovalTextPrompt: NSObject, ObservableObject {
+    static let shared = ApprovalTextPrompt()
+
+    /// 当前正在编辑的那一行（"requestId#题号"）；非 nil 时对应行显示选中态。
+    /// SwiftUI 侧 @ObservedObject 它，实时点亮「其他」行。
+    @Published private(set) var activeToken: String?
+
+    private var window: NSWindow?
+    private var field: NSTextField?
+    private var onCommit: ((String) -> Void)?
+    private var escMonitor: Any?
+
+    private final class KeyableWindow: NSWindow {
+        override var canBecomeKey: Bool { true }
+        override var canBecomeMain: Bool { false }
+    }
+
+    @MainActor
+    func present(token: String, initial: String, onCommit: @escaping (String) -> Void) {
+        // 已经开着就先把上一次的提交掉，避免叠加
+        if window != nil { commitAndClose(commit: true) }
+        self.onCommit = onCommit
+        self.activeToken = token
+
+        let width: CGFloat = 320, height: CGFloat = 40
+        let w = KeyableWindow(
+            contentRect: NSRect(x: 0, y: 0, width: width, height: height),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        w.isOpaque = false
+        w.backgroundColor = .clear
+        w.hasShadow = true
+        // 岛窗口是 .mainMenu+3，输入框必须比它高，否则会被岛/卡片压到后面
+        w.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 4)
+        // 不要 .transient：transient 窗口在 App 失活时会自动消失
+        w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+
+        let content = NSView(frame: NSRect(x: 0, y: 0, width: width, height: height))
+        content.wantsLayer = true
+        content.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.95).cgColor
+        content.layer?.cornerRadius = 10
+        content.layer?.borderWidth = 0.5
+        content.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
+
+        let tf = NSTextField(frame: NSRect(x: 12, y: 9, width: width - 24, height: 22))
+        tf.stringValue = initial
+        tf.isBordered = false
+        tf.isBezeled = false
+        tf.drawsBackground = false
+        tf.textColor = .white
+        tf.focusRingType = .none
+        tf.font = .systemFont(ofSize: 13)
+        tf.placeholderString = "输入答案，回车确认"
+        tf.target = self
+        tf.action = #selector(commitAction)
+        content.addSubview(tf)
+        w.contentView = content
+
+        window = w
+        field = tf
+
+        position(w)
+        w.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        w.makeFirstResponder(tf)
+        // 光标停在已填内容末尾
+        tf.currentEditor()?.selectedRange = NSRange(location: tf.stringValue.count, length: 0)
+
+        escMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] ev in
+            if ev.keyCode == 53 { // Esc
+                self?.commitAndClose(commit: false)
+                return nil
+            }
+            return ev
+        }
+    }
+
+    @objc private func commitAction() { commitAndClose(commit: true) }
+
+    private func commitAndClose(commit: Bool) {
+        let text = field?.stringValue ?? ""
+        let cb = onCommit
+        teardown()
+        if commit { cb?(text) }
+    }
+
+    private func teardown() {
+        if let m = escMonitor { NSEvent.removeMonitor(m); escMonitor = nil }
+        window?.orderOut(nil)
+        window = nil
+        field = nil
+        onCommit = nil
+        // 收窗即熄灭「正在编辑」选中态
+        activeToken = nil
+    }
+
+    /// 外部主动收起（超时/切下一题/请求结束），不提交、不回调。
+    func dismiss() { teardown() }
+
+    /// 贴在提问卡正下方居中（卡宽/水平位移与组件条同源），不跟鼠标乱跑。
+    @MainActor
+    private func position(_ w: NSWindow) {
+        let frame = NSScreen.main?.frame ?? .zero
+        let size = w.frame.size
+        let notch = getClosedNotchSize()
+        let bar = collapsedIslandBarMetrics()
+        let cardTop = frame.maxY - (notch.height + 8)   // 卡片顶缘（贴刘海下方 8pt）
+        let cardBottom = cardTop - 224                  // 卡片高度常量（与 ApprovalBannerView 一致）
+        let centerX = frame.midX + bar.offsetX
+        var x = centerX - size.width / 2
+        x = min(max(x, frame.minX + 8), frame.maxX - size.width - 8)
+        var y = cardBottom - size.height - 6            // 卡底下方 6pt
+        y = max(y, frame.minY + 8)
+        w.setFrameOrigin(NSPoint(x: x, y: y))
     }
 }

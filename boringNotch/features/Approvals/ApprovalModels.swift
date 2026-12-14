@@ -68,14 +68,17 @@ struct ApprovalQuestion: Codable, Equatable, Identifiable {
     var id: String { question }
 }
 
-/// 提问的进度：现在第几题、每题选了什么。
+/// 提问的进度：现在第几题、每题选了什么、可以自由输入什么。
 struct ApprovalQuestionProgress: Equatable {
     let requestId: String
     var questionIndex: Int = 0
     /// 题号 → 选中的选项 value
     var selections: [Int: Set<String>] = [:]
+    /// 题号 → 「其他」里手打的文字（AskUserQuestion 的自动 Other 项）
+    var texts: [Int: String] = [:]
 
     func selected(in index: Int) -> Set<String> { selections[index] ?? [] }
+    func text(in index: Int) -> String { texts[index] ?? "" }
 }
 
 /// 回给 hook 的结论。
