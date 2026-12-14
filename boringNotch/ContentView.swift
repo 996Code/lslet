@@ -291,6 +291,23 @@ struct ContentView: View {
                 // 子视图无法重新打开，通知槽位就点不了了。
             }
         }
+        // 开合形态衔接：展开期间在「组件条整体轮廓」处垫一块纯黑。
+        // 收起态的黑色剪影是整条宽刘海（含两翼），岛身本体却是从窄药丸
+        // 长大的——不垫这一块，展开第一帧剪影骤缩成最小刘海，读起来
+        // 就是「重新绘制」。垫上后剪影从整条刘海连续长成面板；展开到位
+        // 后它被面板黑底完全盖住，收起时随状态同帧移除（岛身黑底同帧
+        // 开始收缩，无可见跳变）。不挂任何过渡：外层无 notchState 作用域
+        // 的 .animation，插拔即瞬时，正合「第一帧就是整条」的诉求。
+        // 必须放 .background（内容下层）：挂 overlay 会盖住面板头部 tab。
+        .background(alignment: .top) {
+            if vm.notchState == .open {
+                let barMetrics = collapsedIslandBarMetrics(screenUUID: vm.screenUUID)
+                Color.black
+                    .frame(width: barMetrics.width, height: vm.effectiveClosedNotchHeight)
+                    .offset(x: barMetrics.offsetX)
+                    .allowsHitTesting(false)
+            }
+        }
         // 岛上通知横幅：刘海正下方的紧凑居中胶囊（番茄钟/健康提醒/置物架反馈触发）
         .overlay(alignment: .top) {
             if coordinator.expandingView.show,
@@ -677,9 +694,12 @@ struct ContentView: View {
         if coordinator.expandingView.show {
             coordinator.expandingView.show = false
         }
-        withAnimation(animationSpring) {
-            vm.open()
-        }
+        // 不再包 withAnimation：岛身的开合动画统一交给 mainLayout 上的
+        // .animation(value: notchState) 一套时钟驱动。此前点击/悬停路径用
+        // 隐式动画事务再套一层，与 .animation(value:) 双驱动，展开瞬间的
+        // 插拔/重排被第二套时钟接管，出现「顶部空白 + 卡一下」；启动路径
+        // （-openNotch）没有这层事务、渲染正常，实锤差异就在这里。
+        vm.open()
     }
 
     // MARK: - Hover Management
@@ -734,6 +754,8 @@ struct ContentView: View {
                         && !self.isHovering
                         && !self.vm.isBatteryPopoverActive
                         && !SharingStateManager.shared.preventNotchClose {
+                        // 收起动画同样走 .animation(value: notchState) 单时钟
+                        //（与 doOpen 的开方向对称，见该处注释）
                         self.vm.close()
                     }
                 }
