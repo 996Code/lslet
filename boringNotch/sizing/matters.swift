@@ -21,8 +21,6 @@ let windowSize: CGSize = .init(width: openNotchSize.width, height: openNotchSize
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 
 /// 展开尺寸的取值边界
-/// 启动台标签的紧凑展开高度（头部 + Dock 横条）
-let launcherExpandedHeight: CGFloat = 150
 /// 镜子页：640×480 与前摄 4:3 完全同比例——填满模式下零裁切
 let mirrorExpandedHeight: CGFloat = 480
 
@@ -178,6 +176,31 @@ struct DashboardCardSpec {
     return dashboardContentSize()
 }
 
+/// 当前视图的内容尺寸（**窗口尺寸与 SwiftUI 内容尺寸的唯一来源**）。
+///
+/// 之前窗口用 `expandedSize()`（镜子 480）而 ContentView 的内容上限用
+/// `dashboardContentSize()`（看板高度，约 168）——两者不一致：进镜子时
+/// 内容被 168 裁掉下半截，而 NSHostingController 又按 168 的拟合高度把
+/// 窗口（已按 480 顶边对齐）以「保持底边」的方式缩回 → 顶边下移 312pt，
+/// 即「整体错位 + 显示不全」。两处都改用本函数后尺寸同源，不再打架。
+@MainActor func currentViewContentSize() -> CGSize {
+    var size = expandedSize()
+    switch BoringViewCoordinator.shared.currentView {
+    case .mirror: size.height = mirrorExpandedHeight
+    // 启动台与主页/置物架同高（用户：快捷启动高度应和前面两个 tab 一样，
+    // 不要比它们矮一截导致切过去时窗口要缩一下、闪一下）
+    case .launcher, .home, .shelf: break
+    }
+    return size
+}
+
+/// 打开态窗口统一高度：所有 tab 里最高的那个（看板高度 vs 镜子 480）。
+/// 窗口在「打开态」保持这个高度不变，切 tab（含镜子↔其它）时不再改窗口尺寸，
+/// 只让 SwiftUI 内层内容在同一个窗口里切换——避免窗口缩放导致整体重渲染/闪一下。
+@MainActor func openWindowHeight() -> CGFloat {
+    max(dashboardContentSize().height, mirrorExpandedHeight)
+}
+
 // MARK: - 物理刘海几何
 
 /// 物理刘海的中心 x 与宽度（屏幕坐标系，x 从屏幕左沿起算）。
@@ -206,9 +229,9 @@ struct PhysicalNotchGeometry {
     physicalNotchGeometry(for: screen) != nil
 }
 
-/// 窗口总尺寸 = 展开尺寸 + 底部阴影缓冲（窗口始终全尺寸，收起态内容画小药丸，其余透明）
+/// 窗口总尺寸 = 当前视图内容尺寸 + 底部阴影缓冲（窗口始终全尺寸，收起态内容画小药丸，其余透明）
 @MainActor func fullWindowSize() -> CGSize {
-    let size = expandedSize()
+    let size = currentViewContentSize()
     return CGSize(width: size.width, height: size.height + shadowPadding)
 }
 

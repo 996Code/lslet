@@ -151,11 +151,9 @@ class BoringViewModel: NSObject, ObservableObject {
         }
         // 效率卡片面板启用时用用户设置的可调尺寸，否则保持基线的 640x190
         self.notchSize = expandedSize()
-        // 启动台标签只需要 Dock 横条高度
-        switch BoringViewCoordinator.shared.currentView {
-        case .launcher: self.notchSize.height = launcherExpandedHeight
-        case .mirror: self.notchSize.height = mirrorExpandedHeight
-        default: break
+        // 只有镜子是更高的独立尺寸；启动台与主页/置物架同高
+        if BoringViewCoordinator.shared.currentView == .mirror {
+            self.notchSize.height = mirrorExpandedHeight
         }
         self.notchState = .open
 
@@ -173,6 +171,7 @@ class BoringViewModel: NSObject, ObservableObject {
             return
         }
         let wasLauncher = coordinator.currentView == .launcher
+        let wasMirror = coordinator.currentView == .mirror
         self.notchSize = getClosedNotchSize(screenUUID: self.screenUUID)
         self.closedNotchSize = self.notchSize
         self.notchState = .closed
@@ -182,14 +181,18 @@ class BoringViewModel: NSObject, ObservableObject {
 
         // Set the current view to shelf if it contains files and the user enables openShelfByDefault
         // Otherwise, if the user has not enabled openLastShelfByDefault, set the view to home
-    if !ShelfStateViewModel.shared.isEmpty && Defaults[.openShelfByDefault] {
+        // 镜子/启动台是临时页，收起后一律回主页：否则窗口尺寸仍按 480 计算
+        // （currentView 仍是 .mirror），收起态会挂着一个 480 高的透明窗口。
+        if wasMirror || wasLauncher {
+            coordinator.currentView = .home
+        } else if !ShelfStateViewModel.shared.isEmpty && Defaults[.openShelfByDefault] {
             coordinator.currentView = .shelf
         } else if !coordinator.openLastTabByDefault {
             coordinator.currentView = .home
         }
 
-        // 启动台收窄过的窗口要在收起时恢复全高，否则下次展开内容被旧窗口高度裁切
-        if wasLauncher {
+        // 启动台/镜子收窄过的窗口要在收起时恢复看板高度，否则下次展开内容被旧窗口高度裁切
+        if wasLauncher || wasMirror {
             NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
         }
     }

@@ -20,7 +20,6 @@ struct MirrorSettingsView: View {
             // 用户从系统设置授权回来后状态即可推离「已拒绝」
             Section {
                 Toggle("Flip video", isOn: $isMirrored)
-                Toggle("Flip video", isOn: $isMirrored)
             } header: {
                 IsletFormSectionHeader("Flip video")
             } footer: {

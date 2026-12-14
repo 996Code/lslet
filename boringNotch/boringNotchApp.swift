@@ -281,14 +281,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.disableSkyLight()
         }
 
-        let hostingView = NSHostingView(
+        // contentViewController：承载 SwiftUI 内容。**禁用 sizingOptions**——
+        // 否则宿主会按内容拟合高度自动改写窗口尺寸（且以「保持底边」方式，
+        // 高度一变顶边就往下掉）。窗口尺寸/位置完全由 updateWindowSize 统一
+        // 以「顶边钉菜单栏」的方式管理，宿主不得插手。
+        let hostingController = NSHostingController(
             rootView: ContentView()
                 .environmentObject(viewModel)
         )
-        // 窗口只跟随内容理想尺寸（镜子页 480）：默认的 min/max 极值维护
-        // 会用启动时的 contentRect 高度把窗口拽回去（镜子页被截断成 168）
-        hostingView.sizingOptions = [.intrinsicContentSize]
-        window.contentView = hostingView
+        hostingController.sizingOptions = []
+        window.contentViewController = hostingController
+        // 禁用 sizingOptions 后宿主不再提供 preferredContentSize，显式把窗口
+        // 设为全尺寸，避免赋值 controller 时窗口被压成 0。
+        window.setContentSize(NSSize(width: fullSize.width, height: fullSize.height))
 
         window.orderFrontRegardless()
         NotchSpaceManager.shared.notchSpace.windows.insert(window)
@@ -318,16 +323,21 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return window
     }
 
-    /// 把窗口水平方向重新锚回物理刘海中心（有刘海屏）；无刘海屏锚屏幕正中。
+    /// 把窗口重新锚回「顶边贴菜单栏 + 水平对齐物理刘海中心」。
+    /// 只改 origin（不改尺寸），不会触发 didResize，无回环。
     @MainActor
     func reanchorWindow(_ window: NSWindow) {
         guard let screen = window.screen ?? NSScreen.main else { return }
-        let anchorX = physicalNotchGeometry(for: screen)?.centerX ?? screen.frame.midX
+        let screenFrame = screen.frame
+        let anchorX = physicalNotchGeometry(for: screen)?.centerX ?? screenFrame.midX
         let targetX = anchorX - window.frame.width / 2
+        let targetY = screenFrame.origin.y + screenFrame.height - window.frame.height
         // 半像素内不折腾，避免与布局系统互相拉扯
-        if abs(window.frame.origin.x - targetX) > 0.5 {
+        if abs(window.frame.origin.x - targetX) > 0.5
+            || abs(window.frame.origin.y - targetY) > 0.5 {
             var frame = window.frame
             frame.origin.x = targetX
+            frame.origin.y = targetY
             window.setFrameOrigin(frame.origin)
         }
     }
@@ -350,8 +360,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.alphaValue = 1
     }
 
-    /// 展开尺寸或效率模块开关变化后，同步窗口大小与打开态的内容尺寸。
-    /// 窗口保持顶边居中位置不变，只调整宽高。
+    /// 视图切换 / 展开尺寸或效率模块开关变化后，同步窗口尺寸与内层内容尺寸。
+    /// **一次原子 setFrame**：宽高与「顶边贴菜单栏、水平对齐刘海中心」同时落定，
+    /// 不再先 setContentSize（保持底边→顶边溢出）再延迟 0.15s 补丁。
     @MainActor func updateWindowSize() {
         var targets: [NSWindow] = []
         if Defaults[.showOnAllDisplays] {
@@ -360,57 +371,45 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             targets = [window]
         }
 
+        // 关键：窗口「打开态」高度固定为所有 tab 里最高的那个（看板 vs 镜子取 max），
+        // 不再随当前 tab 变化。这样在打开态里切 tab（含 镜子↔其它）**完全不会改窗口
+        // 尺寸**——只是 SwiftUI 内层内容在同一个窗口里换，和主页↔置物架一样平滑，
+        // 不会「整体重新渲染」。多出来的是窗口下方的透明区（岛身仍按当前 tab 高度画），
+        // 打开期间鼠标离开岛身即自动收起，透明区不常驻、不挡日常点击。
+        // 收起态窗口缩回贴近药丸的小尺寸（只是透明区变小，视觉上看不出变化）。
+        let contentWidth = currentViewContentSize().width
+        let openHeight = openWindowHeight()
         for window in targets {
-            // 该窗口自己的 viewmodel 决定开合状态——多屏架构每屏一个实例，
-            // 用 AppDelegate 的单一实例判断会让真实窗口的高度分支被跳过
-            // （镜子页卡在 168 的根因）
             let windowVM = viewModels.first(where: { $0.value === window })?.value ?? vm
-            var fullSize = fullWindowSize()
-            if windowVM.notchState == .open {
-                switch BoringViewCoordinator.shared.currentView {
-                case .launcher: fullSize.height = launcherExpandedHeight + shadowPadding
-                case .mirror: fullSize.height = mirrorExpandedHeight + shadowPadding
-                default: break
-                }
-            }
-            window.setContentSize(NSSize(width: fullSize.width, height: fullSize.height))
-            // NSHostingView 的固有尺寸维护以「保持底边」方式缩放窗口，会把
-            // 顶边拉离菜单栏（镜子页 480 掉下去的错位）；0.15s 后把尺寸与
-            // 顶边一起钉回（刘海窗口永远顶边贴菜单栏、水平对齐刘海中心）
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                let screenFrame = (window.screen ?? NSScreen.main)?.frame ?? NSScreen.main?.frame
-                let anchorX = physicalNotchGeometry(for: window.screen)?.centerX
-                    ?? screenFrame?.midX ?? window.frame.midX
-                var f = window.frame
-                f.size = NSSize(width: fullSize.width, height: fullSize.height)
-                if let screenFrame {
-                    f.origin.y = screenFrame.origin.y + screenFrame.height - fullSize.height
-                    f.origin.x = anchorX - fullSize.width / 2
-                }
-                if window.frame != f {
-                    window.setFrame(f, display: true)
-                }
-            }
-            if let screen = window.screen ?? NSScreen.main {
-                positionWindow(window, on: screen)
+            let height = windowVM.notchState == .open
+                ? openHeight
+                : currentViewContentSize().height
+            let target = CGSize(width: contentWidth, height: height + shadowPadding)
+            guard let screen = window.screen ?? NSScreen.main else { continue }
+            let screenFrame = screen.frame
+            let anchorX = physicalNotchGeometry(for: screen)?.centerX ?? screenFrame.midX
+            let frame = NSRect(
+                x: anchorX - target.width / 2,
+                y: screenFrame.origin.y + screenFrame.height - target.height,
+                width: target.width,
+                height: target.height
+            )
+            if window.frame != frame {
+                window.setFrame(frame, display: true)
             }
         }
 
-        // 打开状态下的视图立即使用新尺寸（启动台标签保持 Dock 横条高度）
-        if vm.notchState == .open {
-            vm.notchSize = expandedSize()
-            switch BoringViewCoordinator.shared.currentView {
-            case .launcher: vm.notchSize.height = launcherExpandedHeight
-            case .mirror: vm.notchSize.height = mirrorExpandedHeight
-            default: break
-            }
+        // 打开态视图的内层高度与窗口尺寸同源（内容 frame 用 notchSize 撑满）。
+        // **仅在确有变化时才赋值**：@Published 每次 set 都会让 ContentView 整棵重算，
+        // 之前 onChange 已设过一次、这里再无条件赋等值会触发第二次整树刷新，
+        // 表现为切 tab 时「好像整体重新渲染了一下」。
+        let contentSize = currentViewContentSize()
+        if vm.notchState == .open, vm.notchSize != contentSize {
+            vm.notchSize = contentSize
         }
         for viewModel in viewModels.values where viewModel.notchState == .open {
-            viewModel.notchSize = expandedSize()
-            switch BoringViewCoordinator.shared.currentView {
-            case .launcher: viewModel.notchSize.height = launcherExpandedHeight
-            case .mirror: viewModel.notchSize.height = mirrorExpandedHeight
-            default: break
+            if viewModel.notchSize != contentSize {
+                viewModel.notchSize = contentSize
             }
         }
     }

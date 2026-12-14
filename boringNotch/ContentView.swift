@@ -47,11 +47,13 @@ struct ContentView: View {
     @Default(.showCalendar) private var showCalendar
 
     /// 窗口的完整内容尺寸。
-    /// NSHostingView 会把 NSPanel 的尺寸适配到 SwiftUI 内容的声明尺寸，
-    /// 所以这个 frame 必须恒等于 fullWindowSize（与展开/收起状态无关），
-    /// 否则窗口会在状态切换时被系统来回改写（表现为刘海反复展开收起）。
+    /// 打开态取「统一打开高度」（所有 tab 里最高者），让根视图铺满整个窗口、岛身按
+    /// 当前 tab 的高度顶部对齐绘制——这样切 tab 只换内容不改窗口尺寸。收起态回落到
+    /// 当前视图尺寸。
     var fullContentSize: CGSize {
-        CGSize(width: dashboardContentSize().width, height: dashboardContentSize().height + shadowPadding)
+        let width = currentViewContentSize().width
+        let height = vm.notchState == .open ? openWindowHeight() : currentViewContentSize().height
+        return CGSize(width: width, height: height + shadowPadding)
     }
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
@@ -183,32 +185,22 @@ struct ContentView: View {
                         }
                     }
                     .onChange(of: coordinator.currentView) { _, newView in
-                        // 启动台只需要 Dock 横条高度，切换标签时岛身同步收窄/恢复
+                        // 收起状态点摄像头 tab：自动展开刘海直接进镜子大画面（480），
+                        // 否则镜子页会挤进收起态组件条窗口（错位+截断）
+                        if newView == .mirror, vm.notchState != .open {
+                            vm.open()
+                        }
                         guard vm.notchState == .open else { return }
-                        let targetHeight = newView == .launcher
-                            ? launcherExpandedHeight
-                            : newView == .mirror
-                                ? mirrorExpandedHeight
-                                : expandedSize().height
+                        // 内层内容高度：镜子 480 / 其余（主页/置物架/快捷启动）同高。
+                        // 只改高度、不做整树动画——避免切 tab 时看起来「全部重新渲染」。
+                        let targetHeight = currentViewContentSize().height
                         if abs(vm.notchSize.height - targetHeight) > 1 {
                             vm.notchSize.height = targetHeight
-                            NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                         }
-                        // 带动画的视图切换：动画事务里 NSHostingView 的极值更新
-                        // 会拿旧高度把窗口钉回去——动画结束后再同步一次窗口尺寸
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                            if vm.notchState == .open {
-                                let target = BoringViewCoordinator.shared.currentView == .mirror
-                                    ? mirrorExpandedHeight
-                                    : BoringViewCoordinator.shared.currentView == .launcher
-                                        ? launcherExpandedHeight
-                                        : expandedSize().height
-                                if abs(vm.notchSize.height - target) > 1 {
-                                    vm.notchSize.height = target
-                                }
-                                NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
-                            }
-                        }
+                        // 无条件通知窗口按当前视图重算尺寸并「顶边钉回菜单栏」。
+                        // 之前只在高度变化时才发，且窗口尺寸可能被宿主拟合高度缩回
+                        // 造成整体下移——现在窗口与内容同源，一次原子重排即可。
+                        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                     }
                     .onChange(of: vm.notchState) { _, newState in
                         if newState == .closed && isHovering {
@@ -216,6 +208,10 @@ struct ContentView: View {
                                 isHovering = false
                             }
                         }
+                        // 展开/收起都通知窗口按「打开态统一高度 / 收起小尺寸」重排。
+                        // 打开时窗口一次长到统一高度（多出来的是透明区，视觉无变化），
+                        // 之后在打开态里切 tab 就不再改窗口尺寸 → 不会整体重渲染。
+                        NotificationCenter.default.post(name: .expandedSizeChanged, object: nil)
                     }
                     .onChange(of: vm.isBatteryPopoverActive) {
                         if !vm.isBatteryPopoverActive && !isHovering && vm.notchState == .open && !SharingStateManager.shared.preventNotchClose {

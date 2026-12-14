@@ -30,28 +30,23 @@ struct MirrorBoardView: View {
 
             content
         }
-        // 显式尺寸：640 面板 - 左右留边 16 = 624 宽；480 - tab 行(28) - 上下留边 10 = 444 高。
-        // 不用 .infinity 弹性帧——无界内容会让 NSHostingView 的窗口极值测量
-        // 拿到歧义值，把窗口按旧高度（168）钉死（镜子错位根因）
-        .frame(width: 624, height: 444)
+        // 填满岛身内区（ContentView 已给出四周留边/圆角），不再写死 624×444。
+        // 之前写死宽度 → 624+16 加上外层横向留边后总宽 > 640 窗口，圆角被窗口
+        // 裁掉（用户看到的「外侧一个长方形框子把整体框住、超出去的被裁掉」）；
+        // 高度 444+留边又超过可用高度 → 视频底部被裁。现在窗口尺寸完全由
+        // updateWindowSize 控制、宿主 sizingOptions 已禁用，弹性帧安全。
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: IsletRadius.card, style: .continuous))
-        // 内嵌卡片式：顶部让出 tab 行，四周留边——与看板卡同一设计语言，
-        // 不做全出血（全出血会把预览顶到 tab 行背后）
-        .padding(.top, 2)
-        .padding([.horizontal, .bottom], 8)
         .onAppear {
             // 先无条件 refresh（对齐上游设置页的恢复阀门）：用户从系统设置
             // 授权回来后，只有 refresh 能把状态推离「已拒绝」卡死
             camera.refresh()
-            switch camera.state {
-            case .permissionDenied, .unavailable:
-                break  // 引导态由 content 呈现
-            default:
-                // startSession 内部会走授权流程（未决则弹窗并置
-                // startAfterAuthorization，通过后模型自动续启）
-                if camera.cameraAvailable || camera.state == .permissionRequired {
-                    camera.startSession()
-                }
+            // 首次打开时 availableCameras 可能还没被 refresh 的异步事件填好，
+            // 之前用 cameraAvailable 做门禁会「第一次点开是黑的、第二次才有画面」。
+            // 改为：只要已授权/未决就 startSession —— 内部在设备尚未发现时
+            // 先置 isIntendedRunning，设备事件到达后自动续启。
+            if camera.authorizationStatus == .authorized || camera.authorizationStatus == .notDetermined {
+                camera.startSession()
             }
         }
         .onDisappear {
@@ -64,13 +59,22 @@ struct MirrorBoardView: View {
         switch camera.state {
         case .running:
             if let session = camera.activeSession {
-                CameraPreviewLayerView(
-                    session: session,
-                    isMirrored: isMirrored,
-                    fillFrame: mirrorFill
-                )
-                .scaleEffect(zoom)
-                .clipped()
+                // 用 GeometryReader 给预览一个**确定的**非零尺寸。
+                // NSViewRepresentable 没有固有尺寸：若只靠 ZStack 的弹性布局，
+                // 首次出现时宿主可能给它 0×0（系统会打印 “view ... zero height
+                // or width” 警告），AVCaptureVideoPreviewLayer 以零尺寸建连接后
+                // 永远黑屏，只有重建视图（第二次打开）才拿到尺寸 —— 即用户反馈
+                // 「第一次黑、第二次才显示」。这里显式喂尺寸即可根治。
+                GeometryReader { geo in
+                    CameraPreviewLayerView(
+                        session: session,
+                        isMirrored: isMirrored,
+                        fillFrame: mirrorFill
+                    )
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .scaleEffect(zoom)
+                    .clipped()
+                }
             } else {
                 ProgressView().controlSize(.small)
             }
