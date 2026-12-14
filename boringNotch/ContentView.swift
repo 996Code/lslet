@@ -282,6 +282,9 @@ struct ContentView: View {
                     screenUUID: vm.screenUUID
                 )
                 .frame(width: fullContentWidth)
+                // 开合瞬间随刘海形态直接出现/消失：默认的透明度过渡会让
+                // 收起态组件条在展开动画里滞留几帧，和长大的面板叠在一起
+                .transition(.identity)
                 // 组件条内部自己管理命中：黑带/时钟/网速等全部穿透，
                 // 只有最右侧的未读槽位可点击（打开未读最多的 App）。
                 // 这里不能再挂 allowsHitTesting(false)——父级一旦禁用，
@@ -513,15 +516,11 @@ struct ContentView: View {
                         MirrorBoardView()
                     }
                 }
-                .transition(
-                    .scale(scale: 0.8, anchor: .top)
-                    .combined(with: .opacity)
-                    // 内容过渡不再自带 .animation(.smooth(0.35))：那是个独立于
-                    // 外层弹簧的第二套时钟——开岛瞬间黑底先弹到位、内容还要
-                    // 慢慢淡入缩放，顶部就露出一截没有内容的黑板（用户反馈
-                    // 「展开一瞬间顶部空白」）。去掉后过渡由外层 notchState
-                    // 弹簧统一驱动，底与内容同步伸缩。
-                )
+                // 不挂可见性过渡（.identity）：外层 .animation(value: notchState)
+                // 会给结构性插拔套默认的透明度过渡——开岛瞬间卡片整体淡入，
+                // 刘海条与半透明卡片叠一帧，顶部看着像空白（连拍帧实锤）。
+                // .identity 后内容从第一帧就在最终位置，随岛身弹簧直接长大。
+                .transition(.identity)
                 .zIndex(1)
                 .allowsHitTesting(vm.notchState == .open)
                 .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
