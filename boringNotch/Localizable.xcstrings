@@ -5248,6 +5248,246 @@
           }
         }
       }
+    },
+    "AI approvals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 审批"
+          }
+        }
+      }
+    },
+    "Detected tools" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到的工具"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已接入"
+          }
+        }
+      }
+    },
+    "Needs hook" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要配置 hook"
+          }
+        }
+      }
+    },
+    "Veto only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能否决"
+          }
+        }
+      }
+    },
+    "Not installed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装"
+          }
+        }
+      }
+    },
+    "Not supported" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持"
+          }
+        }
+      }
+    },
+    "Hook is registered." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hook 已注册。"
+          }
+        }
+      }
+    },
+    "Scanning for installed tools…" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在扫描已安装的工具…"
+          }
+        }
+      }
+    },
+    "Detected on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在这台 Mac 上检测到。"
+          }
+        }
+      }
+    },
+    "Not detected on this Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 上没有检测到。"
+          }
+        }
+      }
+    },
+    "Install the tool first, then come back — Islet only talks to tools it can find." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先装上这个工具再回来——Islet 只跟找得到的工具打交道。"
+          }
+        }
+      }
+    },
+    "Ready. Permission requests show up on the island instead of the terminal." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已就绪。权限请求会出现在岛上，不用切回终端。"
+          }
+        }
+      }
+    },
+    "Its command-line program isn't on PATH, so the agent can't be started from a terminal here. The hook still works for the app's own sessions." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的命令行程序不在 PATH 里，这里没法从终端启动这个 agent。应用自己的会话里 hook 仍然有效。"
+          }
+        }
+      }
+    },
+    "Works as-is once the hook is registered: the island replaces the terminal's permission prompt." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注册 hook 后即可使用：岛会接管终端的权限提示。"
+          }
+        }
+      }
+    },
+    "Connected, but this tool can only be blocked here — it still asks for approval in its own terminal." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已接入，但这个工具只能从岛上拦截——它自己的终端里仍然会弹授权。"
+          }
+        }
+      }
+    },
+    "This tool can only block requests from the island; it keeps asking for approval in its own terminal." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个工具只能从岛上拦截请求，它自己的终端里仍然会弹授权。"
+          }
+        }
+      }
+    },
+    "This tool has no hook channel that can carry a decision." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个工具没有能传递决定的 hook 通道。"
+          }
+        }
+      }
+    },
+    "Optional. Add a `BeforeTool` hook in %@ to block risky calls from here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选。在 %@ 里加一个 `BeforeTool` hook，就能从岛上拦下风险操作。"
+          }
+        }
+      }
+    },
+    "One step needed: add a `%1$@` hook in %2$@, then the island takes over." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还差一步：在 %2$@ 里加一个 `%1$@` hook，之后就由岛接管。"
+          }
+        }
+      }
+    },
+    "One more step: trust the hook" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还差一步：信任这个 hook"
+          }
+        }
+      }
+    },
+    "One more step: trust the folder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还差一步：信任这个文件夹"
+          }
+        }
+      }
+    },
+    "Codex treats config hooks as untrusted until you confirm them. On the next Codex start, choose Trust all and continue in the hook review prompt — until then Codex skips the hook entirely." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 默认把配置里的 hook 当作「未信任」，要你确认过才生效。下次启动 Codex 时，在 hook 审阅提示里选「Trust all and continue」——在那之前 Codex 会直接跳过这个 hook。"
+          }
+        }
+      }
+    },
+    "Gemini CLI only runs hooks in folders you have trusted. Run /permissions in the project and raise its trust level, otherwise the hook is skipped." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini CLI 只在「已信任」的文件夹里跑 hook。在项目里运行 /permissions 把信任级别调上去，否则这个 hook 会被跳过。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

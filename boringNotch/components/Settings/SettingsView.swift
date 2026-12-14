@@ -50,12 +50,13 @@ struct SettingsView: View {
         let tint: Color
     }
 
-    /// 侧栏结构：5 组 / 19 个入口，一组一页，顺序按「从最常用到最次要」。
+    /// 侧栏结构：5 组 / 17 个入口，一组一页，顺序按「从最常用到最次要」。
     private var sidebarSections: [SidebarSection] {
         [
             SidebarSection(title: String(localized: "Island"), items: [
                 SidebarItem(id: "Home", title: String(localized: "Home"), icon: "macwindow", tint: .isletSidebarBlue),
                 SidebarItem(id: "QuickLaunch", title: String(localized: "Quick launch"), icon: "square.grid.2x2", tint: .isletSidebarTeal),
+                SidebarItem(id: "AIApprovals", title: String(localized: "AI approvals"), icon: "sparkles", tint: .isletSidebarPurple),
             ]),
             SidebarSection(title: String(localized: "Media"), items: [
                 SidebarItem(id: "Media", title: String(localized: "Media"), icon: "play.laptopcomputer", tint: .isletSidebarPink),
@@ -155,6 +156,8 @@ struct SettingsView: View {
                     HealthReminderSettings()
                 case "QuickLaunch":
                     QuickLaunchSettings()
+                case "AIApprovals":
+                    ApprovalSettingsView()
                 case "Calendar":
                     CalendarSettings()
                 case "HUD":

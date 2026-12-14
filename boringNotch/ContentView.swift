@@ -25,6 +25,7 @@ struct ContentView: View {
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var weatherManager = WeatherManager.shared
     @ObservedObject var pomodoroManager = PomodoroManager.shared
+    @ObservedObject var approvalHub = ApprovalHub.shared
     @ObservedObject var fullscreenMonitor = FullscreenMonitor.shared
     @State private var hoverTask: Task<Void, Never>?
     /// 最近一次打开岛身的时刻：展开动画中鼠标移出边界是常见路径，
@@ -50,6 +51,16 @@ struct ContentView: View {
     /// 只有「铺满整窗的浮层」需要这个宽度，高度不再由 SwiftUI 决定。
     var fullContentWidth: CGFloat {
         currentViewContentSize().width
+    }
+
+    /// 审批卡纵向位置：收起态贴刘海下沿；展开态贴当前 tab 内容底缘
+    /// （窗口在打开态固定为最高 tab 的高度，直接贴窗口底会浮在透明区里）。
+    private var approvalBannerY: CGFloat {
+        guard vm.notchState == .open else {
+            return vm.effectiveClosedNotchHeight + 8
+        }
+        let contentHeight = currentViewContentSize().height
+        return max(vm.effectiveClosedNotchHeight + 8, contentHeight - 64)
     }
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
@@ -277,7 +288,8 @@ struct ContentView: View {
                (coordinator.expandingView.type == .pomodoro
                 || coordinator.expandingView.type == .health
                 || coordinator.expandingView.type == .shelf),
-               vm.notchState == .closed, Defaults[.islandNotifications] {
+               vm.notchState == .closed, Defaults[.islandNotifications],
+               approvalHub.pending.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: coordinator.expandingView.icon)
                         .font(.system(size: 15, weight: .medium))
@@ -297,6 +309,17 @@ struct ContentView: View {
                 .offset(y: vm.effectiveClosedNotchHeight + 8)
                 .frame(width: fullContentWidth, alignment: .top)
                 .allowsHitTesting(false)
+            }
+        }
+        // AI 审批卡：AI 编码工具要执行敏感操作时浮出来，用户点 ✓/✗ 即可
+        // 替代终端弹窗。**不自动开岛、不抢焦点**——你多半正在别的 App 里。
+        // 收起态贴刘海下方；展开态浮在面板内容底缘，避免盖住头部信息。
+        .overlay(alignment: .top) {
+            if let request = approvalHub.pending.first {
+                ApprovalBannerView(request: request, hub: approvalHub)
+                    .offset(y: approvalBannerY)
+                    .frame(width: fullContentWidth, alignment: .top)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         // 不用 compositingGroup：它把整个岛身压成单层，任何子视图重绘

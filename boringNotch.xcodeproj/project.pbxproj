@@ -164,6 +164,12 @@
 		9B9770DBEE1CED6D3E7442A0 /* MirrorBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3245AE391808B1A0A6C33BDA /* MirrorBoardView.swift */; };
 		04654BFA37616F7C8F3AFDEB /* WebcamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ACC3C1BE93527C132F07379 /* WebcamView.swift */; };
 		E57EBFE63FFE1A3F2C8D9BC2 /* MirrorSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E42170C038691E1EDB2130 /* MirrorSettingsView.swift */; };
+		26337472240C0DEDC71BE00D /* ApprovalBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63FFE304538CA57E44E66BF6 /* ApprovalBannerView.swift */; };
+		9C7F84B24355EA80EA62EDD5 /* ApprovalHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3558F118D548DB153D36F3C9 /* ApprovalHub.swift */; };
+		9F4A29795DBE829CAFD00F6F /* ApprovalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 703321D96029258C40098A5B /* ApprovalModels.swift */; };
+		27740CD1A8A255B41D6E631F /* ApprovalServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F63362271E98981BC42CF09 /* ApprovalServer.swift */; };
+		E83A282812F86F8437E77594 /* ApprovalSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5811ECDEE64793AC6B43F740 /* ApprovalSettingsView.swift */; };
+		15D5E5F0E0959A9DBACC4496 /* ApprovalHookBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C977C06D6574CFEFF64E0049 /* ApprovalHookBridge.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -357,6 +363,12 @@
 		3245AE391808B1A0A6C33BDA /* MirrorBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorBoardView.swift; sourceTree = "<group>"; };
 		1ACC3C1BE93527C132F07379 /* WebcamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebcamView.swift; sourceTree = "<group>"; };
 		09E42170C038691E1EDB2130 /* MirrorSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorSettingsView.swift; sourceTree = "<group>"; };
+		63FFE304538CA57E44E66BF6 /* ApprovalBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalBannerView.swift; sourceTree = "<group>"; };
+		3558F118D548DB153D36F3C9 /* ApprovalHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalHub.swift; sourceTree = "<group>"; };
+		703321D96029258C40098A5B /* ApprovalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalModels.swift; sourceTree = "<group>"; };
+		8F63362271E98981BC42CF09 /* ApprovalServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalServer.swift; sourceTree = "<group>"; };
+		5811ECDEE64793AC6B43F740 /* ApprovalSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalSettingsView.swift; sourceTree = "<group>"; };
+		C977C06D6574CFEFF64E0049 /* ApprovalHookBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApprovalHookBridge.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -875,6 +887,7 @@
 		63B28EA8227A25B71C009C7E /* features */ = {
 			isa = PBXGroup;
 			children = (
+				86407A24FE59DE514BA1B376 /* Approvals */,
 				BBAF6E10E5501F3ADE7CF5A3 /* Mirror */,
 				84CCD314A49F66B60919096D /* FrontApp */,
 				8FADC09EA9CA75A6C88BE934 /* Todo */,
@@ -953,6 +966,19 @@
 				1ACC3C1BE93527C132F07379 /* WebcamView.swift */,
 			);
 			path = Webcam;
+			sourceTree = "<group>";
+		};
+		86407A24FE59DE514BA1B376 /* Approvals */ = {
+			isa = PBXGroup;
+			children = (
+				63FFE304538CA57E44E66BF6 /* ApprovalBannerView.swift */,
+				3558F118D548DB153D36F3C9 /* ApprovalHub.swift */,
+				703321D96029258C40098A5B /* ApprovalModels.swift */,
+				8F63362271E98981BC42CF09 /* ApprovalServer.swift */,
+				5811ECDEE64793AC6B43F740 /* ApprovalSettingsView.swift */,
+				C977C06D6574CFEFF64E0049 /* ApprovalHookBridge.swift */,
+			);
+			path = Approvals;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1094,6 +1120,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				15D5E5F0E0959A9DBACC4496 /* ApprovalHookBridge.swift in Sources */,
+				E83A282812F86F8437E77594 /* ApprovalSettingsView.swift in Sources */,
+				26337472240C0DEDC71BE00D /* ApprovalBannerView.swift in Sources */,
+				9C7F84B24355EA80EA62EDD5 /* ApprovalHub.swift in Sources */,
+				9F4A29795DBE829CAFD00F6F /* ApprovalModels.swift in Sources */,
+				27740CD1A8A255B41D6E631F /* ApprovalServer.swift in Sources */,
 				E57EBFE63FFE1A3F2C8D9BC2 /* MirrorSettingsView.swift in Sources */,
 				9B9770DBEE1CED6D3E7442A0 /* MirrorBoardView.swift in Sources */,
 				04654BFA37616F7C8F3AFDEB /* WebcamView.swift in Sources */,

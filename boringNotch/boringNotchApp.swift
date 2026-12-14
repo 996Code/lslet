@@ -476,6 +476,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        // AI 审批本地服务：总开关开着才起。关着时发现文件不存在，
+        // hook 脚本读不到端口就回落终端原生弹窗，不干扰任何流程。
+        ApprovalHookBridge.ensureScript()
+        ApprovalHub.shared.startIfEnabled()
+
         // Use closure-based observers for DistributedNotificationCenter and keep tokens for removal
         screenLockedObserver = DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name(rawValue: "com.apple.screenIsLocked"),

@@ -270,6 +270,13 @@ extension Defaults.Keys {
     /// 固定列表用——取消勾选的 App 行必须还在，否则勾不回来
     static let notificationKnownApps = Key<[String]>("notificationKnownApps", default: [])
 
+    // MARK: AI 审批（AI 编码工具的权限弹窗上岛）
+
+    /// 总开关：关掉则完全不启动本地审批服务，hook 脚本自动回落终端弹窗
+    static let aiApprovalsEnabled = Key<Bool>("aiApprovalsEnabled", default: false)
+    /// 「总是允许」规则（"项目路径|工具名"；命中后不再打扰，直接放行）
+    static let aiApprovalAlwaysAllow = Key<[String]>("aiApprovalAlwaysAllow", default: [])
+
     // MARK: 组件分组（一个主题 = 一张组合卡）
     /// 哪些组件分组启用（key = WidgetGroupID.rawValue）
     static let widgetGroupsEnabled = Key<[String: Bool]>("widgetGroupsEnabled", default: [:])
