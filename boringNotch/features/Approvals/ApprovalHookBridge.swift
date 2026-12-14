@@ -190,6 +190,11 @@ enum ApprovalHookBridge {
     //   再把答案通过 `updatedInput` 写回工具入参（ZCode / Claude Code 都支持）。
     // - 读 stdin 的 hook JSON → 汇总成一行摘要 → POST 到 Islet
     // - 只读命令直接放行，不打扰用户（各家工具都会对每次工具调用触发 hook）
+    // - **完全访问/自治模式不拦截**：ZCode 源码核实，yolo/guarded 模式下
+    //   权限服务本来就直接 allow；hook 在 PreToolUse 抢先 allow/deny 等于
+    //   在用户放权后又卡一层（用户反馈「太鸡肋」）。事件带 mode=yolo/
+    //   guarded（Claude 的 bypassPermissions 同义）→ 脚本不输出、exit 0，
+    //   决定权交还工具原生流程。提问不受影响（答案必须人给）。
     // - Islet 不在 / 没开 / 任何异常：**什么都不输出、exit 0**，
     //   harness 自然回落到它自己的授权提示（fail-open 到原生流程，
     //   不是 fail-open 到放行）
@@ -347,6 +352,22 @@ def main():
 
     tool = str(event.get("tool_name") or event.get("toolName") or "Tool")
     tool_input = event.get("tool_input") or event.get("toolInput") or {}
+
+    # 完全访问 / 自治模式不表态：交给工具自己的权限层。
+    # ZCode 源码核实（zcode.cjs checkPermission）：mode=yolo/guarded 时
+    # 权限服务直接 allow（"Yolo mode bypasses permission prompts"）。
+    # 而 PreToolUse hook 的 allow/deny 先于这套流程生效——在用户明确
+    # 放权的模式里再卡一层审批，就是「完全访问还被拦」的根源。
+    # 这里读到 yolo/guarded 就什么都不输出、exit 0，回落原生流程。
+    # 提问（AskUserQuestion）不受此影响：答案必须人给，照常上岛。
+    mode = str(
+        event.get("mode")
+        or event.get("permission_mode")
+        or event.get("permissionMode")
+        or ""
+    ).strip().lower()
+    if tool not in QUESTION_TOOLS and mode in ("yolo", "guarded", "bypasspermissions"):
+        sys.exit(0)
 
     # 只读命令直接放行：让用户只为「有后果」的操作被打扰
     if tool in SHELL_TOOLS and isinstance(tool_input, dict):
