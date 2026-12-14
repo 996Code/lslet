@@ -506,3 +506,36 @@ private struct BlinkingFaceView: View {
             .scaleEffect(y: blinking ? 0.2 : 1, anchor: .center)
     }
 }
+
+// MARK: - 可见岛身宽度（供审批卡「和上面的刘海一样宽」对齐）
+
+/// 收起态屏幕上真正可见的黑色岛身宽度：**左翼 + 物理刘海 + 右翼**。
+///
+/// 组件条启用且有内容时，它比物理刘海宽得多（时钟/天气/网速排在两翼），
+/// 这就是用户眼里的「上面的刘海」。审批卡要跟它同宽，就必须用同一份
+/// 快照与避让逻辑来算，而不是拿物理刘海宽度（185）了事。
+/// 组件条没显示时，可见岛身回落到物理刘海宽度。
+struct IslandBarMetrics {
+    var width: CGFloat
+    /// 相对窗口中心的水平位移。组件条把「刘海占位」钉在屏幕正中，
+    /// 整条按 (右翼 − 左翼)/2 平移，所以视觉中心不等于窗口中心——
+    /// 审批卡要跟它严丝合缝对齐，必须带上同样的位移。
+    var offsetX: CGFloat
+}
+
+@MainActor
+func collapsedIslandBarMetrics(screenUUID: String? = nil) -> IslandBarMetrics {
+    let notch = getClosedNotchSize(screenUUID: screenUUID).width
+    guard Defaults[.compactWidgetBar] else { return IslandBarMetrics(width: notch, offsetX: 0) }
+    // 与 ContentView.widgetBarHasContent 同口径：无内容时组件条不渲染
+    let music = MusicManager.shared.isPlaying || !MusicManager.shared.isPlayerIdle
+    let weather = Defaults[.enableWeather] && WeatherManager.shared.snapshot != nil
+    let pomodoro = Defaults[.enablePomodoro] && PomodoroManager.shared.isRunning
+    guard music || weather || pomodoro else { return IslandBarMetrics(width: notch, offsetX: 0) }
+
+    let activity = WidgetBarActivity.current()
+    let sides = MenuBarAvoidMonitor.shared.collapsedSides(on: screenUUID)
+    let left = sides.left ? 0 : activity.leftWidth
+    let right = sides.right ? 0 : activity.rightWidth
+    return IslandBarMetrics(width: left + notch + right, offsetX: (right - left) / 2)
+}

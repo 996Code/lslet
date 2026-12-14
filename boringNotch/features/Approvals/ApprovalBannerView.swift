@@ -24,6 +24,8 @@ import SwiftUI
 struct ApprovalBannerView: View {
     let request: ApprovalRequest
     @ObservedObject var hub: ApprovalHub
+    /// 所在屏幕（提问卡按该屏可见岛身宽度对齐；nil 按主屏）
+    var screenUUID: String? = nil
 
     private var remaining: Int {
         hub.remainingSeconds(for: request)
@@ -145,9 +147,10 @@ struct ApprovalBannerView: View {
 
     /// AI 反过来问用户：把题目和选项摆出来，选完回填给工具。
     /// 中间内容放进固定高度里的滚动区——题多/选项长时滚一滚，不出卡也不被裁。
+    /// 宽度与岛身（刘海）同宽——卡片像从刘海垂下来的下拉，不是一块悬浮板。
     private var questionCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // 头部：谁在问 + 倒计时
+            // 头部：谁在问 + 倒计时（提问只来自 AskUserQuestion，气泡图标已示意，不再重复工具名）
             HStack(spacing: 5) {
                 Image(systemName: "questionmark.bubble.fill")
                     .font(.system(size: 11, weight: .semibold))
@@ -155,10 +158,6 @@ struct ApprovalBannerView: View {
                 Text(request.agent)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white)
-                Text("· \(request.tool)")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .lineLimit(1)
                 Spacer(minLength: 4)
                 Text("\(remaining)")
                     .font(.system(size: 11, weight: .medium))
@@ -230,12 +229,24 @@ struct ApprovalBannerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .frame(width: 440, height: 224)
+        // 与「上面的刘海」严丝合缝：宽度取组件条同款公式（左翼+物理刘海+右翼），
+        // 水平位移也照搬它的 (右−左)/2 —— 组件条把刘海钉在屏幕正中、
+        // 整条向右偏，卡片不跟着偏就会左右错开一截。
+        .frame(width: questionBarMetrics.width, height: 224)
         .background(cardBackground)
+        // offset 放最后：连背景一起平移。若放在 background 之前，背景会
+        // 留在居中位置而文字被挪走（背景/内容是两套坐标）。
+        .offset(x: questionBarMetrics.offsetX)
+    }
+
+    /// 提问卡要对齐的可见岛身（组件条）尺寸与位移。
+    private var questionBarMetrics: IslandBarMetrics {
+        collapsedIslandBarMetrics(screenUUID: screenUUID)
     }
 
     /// 一个选项按钮（点一下就选中/取消）。
-    /// 宽度够：标签 + 说明同一行，一行一个选项。
+    /// 卡片收窄到岛身同宽后说明放不下同一行：标签一行，说明换行排在标签下
+    /// （与标签左缘对齐），放不下自动折行——不省略。
     private func optionButton(
         _ option: ApprovalOption,
         question: ApprovalQuestion,
@@ -246,26 +257,29 @@ struct ApprovalBannerView: View {
         return Button {
             hub.toggleSelection(requestId: request.id, questionIndex: index, optionValue: option.value)
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: picked
-                      ? (question.multiSelect ? "checkmark.square.fill" : "largecircle.fill.circle")
-                      : (question.multiSelect ? "square" : "circle"))
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(picked ? Color.isletStatusNormal : .white.opacity(0.45))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Image(systemName: picked
+                          ? (question.multiSelect ? "checkmark.square.fill" : "largecircle.fill.circle")
+                          : (question.multiSelect ? "square" : "circle"))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(picked ? Color.isletStatusNormal : .white.opacity(0.45))
 
-                Text(option.label)
-                    .font(.system(size: 11, weight: picked ? .semibold : .regular))
-                    .foregroundStyle(picked ? Color.white : .white.opacity(0.8))
-                    .lineLimit(1)
+                    Text(option.label)
+                        .font(.system(size: 11, weight: picked ? .semibold : .regular))
+                        .foregroundStyle(picked ? Color.white : .white.opacity(0.8))
+                        .lineLimit(1)
+
+                    Spacer(minLength: 0)
+                }
 
                 if let description = option.description, !description.isEmpty {
                     Text(description)
                         .font(.system(size: 9))
                         .foregroundStyle(.white.opacity(0.42))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 16) // 与标签左缘对齐（指示器 10 + 间距 6）
                 }
-                Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)

@@ -316,7 +316,7 @@ struct ContentView: View {
         // 收起态贴刘海下方；展开态浮在面板内容底缘，避免盖住头部信息。
         .overlay(alignment: .top) {
             if let request = approvalHub.pending.first {
-                ApprovalBannerView(request: request, hub: approvalHub)
+                ApprovalBannerView(request: request, hub: approvalHub, screenUUID: vm.screenUUID)
                     .offset(y: approvalBannerY)
                     .frame(width: fullContentWidth, alignment: .top)
                     .transition(.opacity.combined(with: .move(edge: .top)))
