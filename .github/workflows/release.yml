@@ -104,7 +104,13 @@ jobs:
           下载 DMG 后将 Islet 拖入「应用程序」文件夹。首次打开如遇 Gatekeeper 拦截：
           系统设置 → 隐私与安全性 → 仍要打开。"
 
-          FLAGS=(--title "Islet ${TAG}" --notes "$NOTES")
+          FLAGS=(--title "Islet ${TAG}")
+          # 有版本说明文件（ReleaseNotes/<tag>.md）就用它发布，否则回落通用说明
+          if [[ -f "ReleaseNotes/${TAG}.md" ]]; then
+            FLAGS+=(--notes-file "ReleaseNotes/${TAG}.md")
+          else
+            FLAGS+=(--notes "$NOTES")
+          fi
           if [[ "$IS_PRERELEASE" == "true" ]]; then
             FLAGS+=(--prerelease)
           fi
