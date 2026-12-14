@@ -217,11 +217,16 @@ final class ApprovalServer {
         Task { @MainActor [weak self] in
             guard let self else { return }
             let decision = await self.hub.submit(payload)
-            self.respond(connection, status: 200, body: [
+            var body: [String: Any] = [
                 "decision": decision.allow ? "allow" : "deny",
                 "reason": decision.reason,
                 "remember": decision.remember,
-            ])
+            ]
+            // 提问场景：把答案一起带回去（hook 用它填 updatedInput）
+            if let answers = decision.answers {
+                body["answers"] = answers
+            }
+            self.respond(connection, status: 200, body: body)
         }
     }
 

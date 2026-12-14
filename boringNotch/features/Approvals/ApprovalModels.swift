@@ -2,8 +2,11 @@
 //  ApprovalModels.swift
 //  Islet · AI 审批
 //
-//  AI 编码工具（ZCode / Claude Code / Codex / Gemini CLI）要执行敏感操作时，
+//  AI 编码工具（ZCode / Claude Code / Codex CLI）要执行敏感操作时，
 //  把权限弹窗委托到岛上：本地 hook → 本地 socket → 岛上卡片 → 用户点允许/拒绝 → 回传 hook。
+//
+//  同一条链路还承接「AI 反过来问用户问题」：AskUserQuestion 的选择题
+//  （单选/多选）也搬到岛上答，答案通过 hook 的 updatedInput 写回工具入参。
 //
 //  这里只描述「协议与本机现状」，不替用户改任何工具的配置文件：
 //  设置页负责告知（装没装 / 能不能直接用 / 要不要配 hook），配置片段由用户自己粘贴。
@@ -14,11 +17,11 @@ import Foundation
 /// 本地审批服务收到的一次请求。
 struct ApprovalRequest: Identifiable, Equatable {
     let id: String
-    /// 哪个工具发起（ZCode / Claude Code / Codex / Gemini CLI）
+    /// 哪个工具发起（ZCode / Claude Code / Codex CLI）
     let agent: String
     /// 工作目录（按项目记忆「总是允许」的键）
     let project: String
-    /// 工具名（Bash / Write / Edit …）
+    /// 工具名（Bash / Write / Edit / AskUserQuestion …）
     let tool: String
     /// 一行摘要（Bash 命令 / 文件路径 / 搜索词）
     let detail: String
@@ -26,6 +29,8 @@ struct ApprovalRequest: Identifiable, Equatable {
     let receivedAt: Date
     /// 超时时间点：到点自动拒绝（安全侧默认）
     let deadline: Date
+    /// 非空 = 这是「提问」而不是「要授权」：带题目与选项，让用户选完再回填
+    let questions: [ApprovalQuestion]?
 
     /// 项目名（路径最后一段），卡片上比全路径好读
     var projectName: String {
@@ -36,6 +41,41 @@ struct ApprovalRequest: Identifiable, Equatable {
     var remainingSeconds: Int {
         max(0, Int(ceil(deadline.timeIntervalSinceNow)))
     }
+
+    var isQuestion: Bool { !(questions?.isEmpty ?? true) }
+}
+
+/// 一次提问里的一个选项。
+struct ApprovalOption: Codable, Equatable, Identifiable {
+    /// 选项标识（ZCode / Claude 的选项只有 label，value 直接用 label）
+    let value: String
+    let label: String
+    let description: String?
+
+    var id: String { value }
+}
+
+/// 一次提问（一题多选，或多题各自选）。
+struct ApprovalQuestion: Codable, Equatable, Identifiable {
+    /// 题干（同时用作 answers 字典的键）
+    let question: String
+    /// 短标签（题目上方的小 chip）
+    let header: String?
+    let options: [ApprovalOption]
+    /// 能不能多选
+    let multiSelect: Bool
+
+    var id: String { question }
+}
+
+/// 提问的进度：现在第几题、每题选了什么。
+struct ApprovalQuestionProgress: Equatable {
+    let requestId: String
+    var questionIndex: Int = 0
+    /// 题号 → 选中的选项 value
+    var selections: [Int: Set<String>] = [:]
+
+    func selected(in index: Int) -> Set<String> { selections[index] ?? [] }
 }
 
 /// 回给 hook 的结论。
@@ -43,6 +83,8 @@ struct ApprovalDecision {
     let allow: Bool
     let reason: String
     let remember: Bool
+    /// 提问场景：题号 → 选中的标签（多选用 ", " 连起来，与 Claude Code / ZCode 一致）
+    var answers: [String: String]? = nil
 }
 
 /// hook 脚本 POST 上来的 JSON。字段可缺省——不同 harness 的事件结构不完全一样。
@@ -54,6 +96,8 @@ struct ApprovalPayload: Codable {
     var tool: String?
     var detail: String?
     var risk: String?
+    /// 提问时带上：题目 + 选项
+    var questions: [ApprovalQuestion]?
 
     init(
         id: String? = nil,
@@ -62,7 +106,8 @@ struct ApprovalPayload: Codable {
         project: String? = nil,
         tool: String? = nil,
         detail: String? = nil,
-        risk: String? = nil
+        risk: String? = nil,
+        questions: [ApprovalQuestion]? = nil
     ) {
         self.id = id
         self.agent = agent
@@ -71,6 +116,7 @@ struct ApprovalPayload: Codable {
         self.tool = tool
         self.detail = detail
         self.risk = risk
+        self.questions = questions
     }
 }
 
@@ -103,21 +149,19 @@ enum ApprovalPaths {
         FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".codex/hooks.json")
     }
-
-    static var geminiSettings: URL {
-        FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".gemini/settings.json")
-    }
 }
 
 // MARK: - 主流 AI 编码工具
 
 /// 接入的主流 AI 编码工具。设置页会扫描本机安装情况并按工具显示不同状态。
+///
+/// 收录标准：**hook 能把结论带回岛上才算数**。
+/// Gemini CLI 的 `BeforeTool` 只能否决、放不了行（它的 `allow` 不映射成权限，
+/// 终端照样弹窗），接进来等于摆设——按「不支持就不放进来」已移出本列表。
 enum ApprovalAgent: String, CaseIterable, Identifiable {
     case zcode
     case claude
     case codex
-    case gemini
 
     var id: String { rawValue }
 
@@ -127,7 +171,6 @@ enum ApprovalAgent: String, CaseIterable, Identifiable {
         case .zcode: return "ZCode"
         case .claude: return "Claude Code"
         case .codex: return "Codex CLI"
-        case .gemini: return "Gemini CLI"
         }
     }
 
@@ -139,25 +182,6 @@ enum ApprovalAgent: String, CaseIterable, Identifiable {
         case .zcode: return "sparkles"
         case .claude: return "chevron.left.forwardslash.chevron.right"
         case .codex: return "terminal"
-        case .gemini: return "diamond"
-        }
-    }
-
-    /// 审批通道的能力等级。
-    ///
-    /// - `.full`：hook 能返回 allow/deny，**代替**工具自己的授权提示（ZCode / Claude Code / Codex）
-    /// - `.veto`：hook 只能否决，工具自己的授权提示仍会出现在原处（Gemini CLI）
-    /// - `.none`：没有可用的 hook 通道
-    enum Capability {
-        case full
-        case veto
-        case none
-    }
-
-    var capability: Capability {
-        switch self {
-        case .zcode, .claude, .codex: return .full
-        case .gemini: return .veto
         }
     }
 
@@ -166,7 +190,6 @@ enum ApprovalAgent: String, CaseIterable, Identifiable {
         switch self {
         case .zcode, .claude: return "PreToolUse"
         case .codex: return "PermissionRequest"
-        case .gemini: return "BeforeTool"
         }
     }
 
@@ -176,19 +199,29 @@ enum ApprovalAgent: String, CaseIterable, Identifiable {
         case .zcode: return "~/.zcode/cli/config.json"
         case .claude: return "~/.claude/settings.json"
         case .codex: return "~/.codex/hooks.json"
-        case .gemini: return "~/.gemini/settings.json"
         }
     }
 
-    /// hook 匹配的工具名（只拦写操作和执行命令，读操作不打扰）。
+    /// hook 匹配的工具名（只拦写操作、执行命令和提问，读操作不打扰）。
     var matcher: String {
         switch self {
         case .zcode, .claude:
-            return "Bash|Write|Edit|MultiEdit|NotebookEdit|ApplyPatch"
+            return "Bash|Write|Edit|MultiEdit|NotebookEdit|ApplyPatch|AskUserQuestion"
         case .codex:
             return "Bash|apply_patch|Write|Edit"
-        case .gemini:
-            return "run_shell_command|write_file|replace"
+        }
+    }
+
+    /// 能不能把「向用户提问」（单选/多选）也搬到岛上回答。
+    ///
+    /// - ZCode / Claude Code：有 `AskUserQuestion` 工具，且 `PreToolUse` 的
+    ///   `updatedInput` 能把答案写回工具入参 → 弹窗可以被岛接管。
+    /// - Codex：答案走 app-server 的 `item/tool/requestUserInput` RPC，
+    ///   **不在 hook 体系内** → hook 只能看见问题，代答不了。
+    var supportsQuestions: Bool {
+        switch self {
+        case .zcode, .claude: return true
+        case .codex: return false
         }
     }
 
@@ -196,18 +229,12 @@ enum ApprovalAgent: String, CaseIterable, Identifiable {
     ///
     /// - Codex：配置里的 hook 默认是「未信任」的，Codex 启动时会弹一次
     ///   hook 审阅确认；不点信任，handler 直接被跳过（Islet 收不到请求）。
-    /// - Gemini：hook 只在「已信任的文件夹」里生效，未信任的目录会直接禁用。
     var extraStep: (title: String, detail: String)? {
         switch self {
         case .codex:
             return (
                 "One more step: trust the hook",
                 "Codex treats config hooks as untrusted until you confirm them. On the next Codex start, choose Trust all and continue in the hook review prompt — until then Codex skips the hook entirely."
-            )
-        case .gemini:
-            return (
-                "One more step: trust the folder",
-                "Gemini CLI only runs hooks in folders you have trusted. Run /permissions in the project and raise its trust level, otherwise the hook is skipped."
             )
         case .zcode, .claude:
             return nil
@@ -218,23 +245,24 @@ enum ApprovalAgent: String, CaseIterable, Identifiable {
 /// 一个工具在本机的检测结果。
 struct AgentDetection: Identifiable {
     let agent: ApprovalAgent
-    /// 检测到工具本身（命令程序或它的配置目录）
+    /// 工具本身在不在（命令程序能跑，或 GUI 应用在）
     let installed: Bool
     /// 命令行程序能直接调用
     let cliAvailable: Bool
     /// hook 已经接上（配置文件里已指向 Islet 的脚本）
     let connected: Bool
+    /// 工具没装，但留下了配置目录（残迹，不能当成「装过」）
+    let leftoverConfig: Bool
 
     var id: String { agent.rawValue }
 }
 
 /// 安装检测：GUI App 拿不到用户 shell 的 PATH（通常只有 /usr/bin:/bin），
-/// 所以「常见目录直查 + 登录 shell 补一刀」两步走。
+/// 所以「常见目录直查」这一条路。
 enum AgentDetector {
     private static let agentBinNames: [ApprovalAgent: String] = [
         .claude: "claude",
         .codex: "codex",
-        .gemini: "gemini",
     ]
 
     static func detectAll() -> [AgentDetection] {
@@ -243,29 +271,34 @@ enum AgentDetector {
                 agent: agent,
                 installed: isInstalled(agent),
                 cliAvailable: cliAvailable(agent),
-                connected: ApprovalHookBridge.isConnected(agent)
+                connected: ApprovalHookBridge.isConnected(agent),
+                leftoverConfig: hasLeftoverConfig(agent)
             )
         }
     }
 
+    /// 工具本身在不在。**配置目录不算数**——`~/.claude` 这种空壳目录
+    /// 常常是别的工具留下的，不能因此说「装过」。
     static func isInstalled(_ agent: ApprovalAgent) -> Bool {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-
         switch agent {
         case .zcode:
-            // 本机跑着 Islet 就等于有 ZCode；目录/应用双保险
-            return FileManager.default.fileExists(atPath: home + "/.zcode")
+            // ZCode 是 GUI 应用，自带 CLI 在包内
+            return FileManager.default.fileExists(
+                atPath: "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs")
                 || FileManager.default.fileExists(atPath: "/Applications/ZCode.app")
-        case .claude:
-            if cliAvailable(agent) { return true }
-            // 二进制不在常见目录时，配置目录存在也算用过（CLI 可能装在自定义 PATH）
-            return FileManager.default.fileExists(atPath: home + "/.claude")
-        case .codex:
-            if cliAvailable(agent) { return true }
-            return FileManager.default.fileExists(atPath: home + "/.codex")
-        case .gemini:
-            if cliAvailable(agent) { return true }
-            return FileManager.default.fileExists(atPath: home + "/.gemini")
+        case .claude, .codex:
+            return cliAvailable(agent)
+        }
+    }
+
+    /// 只有配置目录、没有程序 = 残迹。
+    static func hasLeftoverConfig(_ agent: ApprovalAgent) -> Bool {
+        guard !isInstalled(agent) else { return false }
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        switch agent {
+        case .zcode: return false
+        case .claude: return FileManager.default.fileExists(atPath: home + "/.claude")
+        case .codex: return FileManager.default.fileExists(atPath: home + "/.codex")
         }
     }
 
@@ -273,10 +306,9 @@ enum AgentDetector {
     static func cliAvailable(_ agent: ApprovalAgent) -> Bool {
         switch agent {
         case .zcode:
-            // ZCode 是 GUI 应用，自带 CLI 在包内
             return FileManager.default.fileExists(
                 atPath: "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs")
-        case .claude, .codex, .gemini:
+        case .claude, .codex:
             guard let name = agentBinNames[agent] else { return false }
             return binLocation(name) != nil
         }

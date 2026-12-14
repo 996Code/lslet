@@ -115,9 +115,7 @@ struct ApprovalSettingsView: View {
                     Text(agent.displayName)
                         .font(.system(size: IsletFont.rowTitle))
                         .foregroundStyle(Color.isletLabel)
-                    Text(detection.installed
-                         ? "Detected on this Mac."
-                         : "Not detected on this Mac.")
+                    Text(installedText(detection))
                         .font(.system(size: IsletFont.caption))
                         .foregroundStyle(Color.isletLabelSecondary)
                 }
@@ -134,6 +132,13 @@ struct ApprovalSettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, IsletSpacing.xl + 15)
 
+            // 提问能不能上岛（ZCode / Claude 能代答；Codex 的答案走应用层协议）
+            Text(questionText(detection))
+                .font(.system(size: IsletFont.caption))
+                .foregroundStyle(Color.isletLabelTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.leading, IsletSpacing.xl + 15)
+
             // ③ 要不要配 hook
             if detection.installed {
                 hookHint(detection)
@@ -143,16 +148,27 @@ struct ApprovalSettingsView: View {
         .padding(.vertical, IsletSpacing.s)
     }
 
-    /// 状态徽章：已接入 / 待配置 / 只能否决 / 未安装。
+    /// 「装没装」那一句。配置目录残留要说清楚，不能让人以为装过。
+    private func installedText(_ detection: AgentDetection) -> LocalizedStringKey {
+        if detection.installed {
+            return "Detected on this Mac."
+        }
+        if detection.leftoverConfig {
+            return "Not installed — only a leftover config folder."
+        }
+        return "Not detected on this Mac."
+    }
+
+    /// 状态徽章：已接入 / 待配置 / 未安装。
     private func statusBadge(_ detection: AgentDetection) -> some View {
         let (text, color): (LocalizedStringKey, Color) = {
-            if !detection.installed { return ("Not installed", .isletLabelTertiary) }
-            if detection.connected { return ("Connected", .isletStatusNormal) }
-            switch detection.agent.capability {
-            case .full: return ("Needs hook", .isletStatusWarning)
-            case .veto: return ("Veto only", .isletStatusWarning)
-            case .none: return ("Not supported", .isletLabelTertiary)
+            if !detection.installed {
+                return detection.leftoverConfig
+                    ? ("Config only", .isletLabelTertiary)
+                    : ("Not installed", .isletLabelTertiary)
             }
+            if detection.connected { return ("Connected", .isletStatusNormal) }
+            return ("Needs hook", .isletStatusWarning)
         }()
 
         return Text(text)
@@ -166,26 +182,25 @@ struct ApprovalSettingsView: View {
     /// ② 能不能直接用的说明。
     private func capabilityText(_ detection: AgentDetection) -> LocalizedStringKey {
         guard detection.installed else {
-            return "Install the tool first, then come back — Islet only talks to tools it can find."
+            return detection.leftoverConfig
+                ? "The program itself isn't here — only a settings folder left behind. Install the tool and come back; Islet only talks to tools it can find."
+                : "Install the tool first, then come back — Islet only talks to tools it can find."
         }
 
-        switch detection.agent.capability {
-        case .full:
-            if detection.connected {
-                return "Ready. Permission requests show up on the island instead of the terminal."
-            }
-            if !detection.cliAvailable {
-                return "Its command-line program isn't on PATH, so the agent can't be started from a terminal here. The hook still works for the app's own sessions."
-            }
-            return "Works as-is once the hook is registered: the island replaces the terminal's permission prompt."
-        case .veto:
-            if detection.connected {
-                return "Connected, but this tool can only be blocked here — it still asks for approval in its own terminal."
-            }
-            return "This tool can only block requests from the island; it keeps asking for approval in its own terminal."
-        case .none:
-            return "This tool has no hook channel that can carry a decision."
+        if detection.connected {
+            return "Ready. Permission requests show up on the island instead of the terminal."
         }
+        if !detection.cliAvailable {
+            return "Its command-line program isn't on PATH, so the agent can't be started from a terminal here. The hook still works for the app's own sessions."
+        }
+        return "Works as-is once the hook is registered: the island replaces the terminal's permission prompt."
+    }
+
+    /// 提问能不能上岛的说明。
+    private func questionText(_ detection: AgentDetection) -> LocalizedStringKey {
+        detection.agent.supportsQuestions
+            ? "Its multiple-choice questions (single/multi select) can also be answered on the island."
+            : "Only permission requests are intercepted — its own questions can't be hooked."
     }
 
     /// ③ 接入说明：写在哪、要贴什么。
@@ -199,11 +214,6 @@ struct ApprovalSettingsView: View {
                 Label("Hook is registered.", systemImage: "checkmark.circle")
                     .font(.system(size: IsletFont.caption))
                     .foregroundStyle(Color.isletStatusNormal)
-            } else if agent.capability == .veto {
-                Text("Optional. Add a `BeforeTool` hook in \(agent.configPath) to block risky calls from here.")
-                    .font(.system(size: IsletFont.caption))
-                    .foregroundStyle(Color.isletLabelTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("One step needed: add a `\(agent.hookEvent)` hook in \(agent.configPath), then the island takes over.")
                     .font(.system(size: IsletFont.caption))
@@ -211,26 +221,24 @@ struct ApprovalSettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if agent.capability != .none {
-                HStack(spacing: IsletSpacing.l) {
-                    Button {
-                        expandedSnippet = expanded ? nil : agent
-                    } label: {
-                        Text(expanded ? "Hide snippet" : "Show snippet")
-                            .font(.system(size: IsletFont.footnote, weight: .medium))
-                    }
-                    .buttonStyle(.borderless)
-
-                    Button {
-                        copySnippet(agent)
-                    } label: {
-                        Text("Copy snippet")
-                            .font(.system(size: IsletFont.footnote, weight: .medium))
-                    }
-                    .buttonStyle(.borderless)
-
-                    Spacer(minLength: 0)
+            HStack(spacing: IsletSpacing.l) {
+                Button {
+                    expandedSnippet = expanded ? nil : agent
+                } label: {
+                    Text(expanded ? "Hide snippet" : "Show snippet")
+                        .font(.system(size: IsletFont.footnote, weight: .medium))
                 }
+                .buttonStyle(.borderless)
+
+                Button {
+                    copySnippet(agent)
+                } label: {
+                    Text("Copy snippet")
+                        .font(.system(size: IsletFont.footnote, weight: .medium))
+                }
+                .buttonStyle(.borderless)
+
+                Spacer(minLength: 0)
             }
 
             if expanded {
@@ -246,14 +254,15 @@ struct ApprovalSettingsView: View {
                     )
             }
 
-            // 有些工具贴完片段还差一步（Codex 要信任 hook、Gemini 要信任文件夹）
+            // 有些工具贴完片段还差一步（Codex 要信任 hook）
             if let extra = agent.extraStep {
                 Label {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(extra.title)
+                        // extraStep 里的字符串是目录的 key，要包一层才会查表
+                        Text(LocalizedStringKey(extra.title))
                             .font(.system(size: IsletFont.caption, weight: .medium))
                             .foregroundStyle(Color.isletStatusWarning)
-                        Text(extra.detail)
+                        Text(LocalizedStringKey(extra.detail))
                             .font(.system(size: IsletFont.caption))
                             .foregroundStyle(Color.isletLabelTertiary)
                             .fixedSize(horizontal: false, vertical: true)

@@ -5488,6 +5488,226 @@
           }
         }
       }
+    },
+    "Always allow %@ in %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总是允许在 %2$@ 中使用 %1$@"
+          }
+        }
+      }
+    },
+    "Always allowed" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总是允许"
+          }
+        }
+      }
+    },
+    "Approvals" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "审批"
+          }
+        }
+      }
+    },
+    "Approve AI tool actions from the island instead of the terminal." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在岛上批准 AI 工具的操作，不用切回终端。"
+          }
+        }
+      }
+    },
+    "Config only" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有配置"
+          }
+        }
+      }
+    },
+    "Copy snippet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制片段"
+          }
+        }
+      }
+    },
+    "Deny" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒绝"
+          }
+        }
+      }
+    },
+    "Hide snippet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏片段"
+          }
+        }
+      }
+    },
+    "Not installed — only a leftover config folder." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装——只剩一个配置目录。"
+          }
+        }
+      }
+    },
+    "One step needed: add a `%@` hook in %@, then the island takes over." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还差一步：在 %2$@ 里加一个 `%1$@` hook，之后就由岛接管。"
+          }
+        }
+      }
+    },
+    "Permission requests appear here, even while the island is collapsed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限请求会出现在这里，岛身收起时也一样。"
+          }
+        }
+      }
+    },
+    "Requests stay in the terminal until this is on." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开之前，请求都会留在终端里。"
+          }
+        }
+      }
+    },
+    "Runs a local-only service on 127.0.0.1 — nothing leaves this Mac. Requests you don't answer are denied after 45 seconds. The hook script falls back to the terminal prompt whenever Islet isn't running." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在本机 127.0.0.1 上运行一个本地服务——数据不出这台 Mac。你没有回应的请求会在 45 秒后被拒绝；Islet 没在运行时，hook 脚本会回落到终端里的授权提示。"
+          }
+        }
+      }
+    },
+    "Send a test request" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送测试请求"
+          }
+        }
+      }
+    },
+    "Show AI tool approvals on the island" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在岛上显示 AI 工具审批"
+          }
+        }
+      }
+    },
+    "Show snippet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示片段"
+          }
+        }
+      }
+    },
+    "Stop always allowing this tool in this project" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不再总是允许此项目中的此工具"
+          }
+        }
+      }
+    },
+    "Submit" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交"
+          }
+        }
+      }
+    },
+    "The program itself isn't here — only a settings folder left behind. Install the tool and come back; Islet only talks to tools it can find." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "程序本体不在这台机器上——只剩一个配置文件夹。装上工具再回来；Islet 只跟找得到的工具打交道。"
+          }
+        }
+      }
+    },
+    "Wants to run a tool" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "想执行一个工具"
+          }
+        }
+      }
+    },
+    "Its multiple-choice questions (single/multi select) can also be answered on the island." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的选择题（单选/多选）也能搬到岛上回答。"
+          }
+        }
+      }
+    },
+    "Only permission requests are intercepted — its own questions can't be hooked." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只接管权限请求——它的提问走应用层协议，hook 接不到。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

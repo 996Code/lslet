@@ -9,7 +9,7 @@
 //     自己粘贴的配置片段。
 //
 //  这里刻意**不写**任何第三方工具的配置文件——设置页只做告知，
-//  改不改 ~/.zcode、~/.claude、~/.codex、~/.gemini 由用户自己决定。
+//  改不改 ~/.zcode、~/.claude、~/.codex 由用户自己决定.
 //
 
 import Foundation
@@ -19,7 +19,6 @@ enum ApprovalHookBridge {
     /// 多 10s，保证脚本总能拿到明确答复而不是被 harness 先掐断。
     static let zcodeHookTimeoutMs = 55_000
     static let shellHookTimeoutSec = 55
-    static let geminiHookTimeoutMs = 55_000
 
     static var scriptPath: String { ApprovalPaths.hookScript.path }
 
@@ -45,9 +44,6 @@ enum ApprovalHookBridge {
         case .codex:
             return entries(in: ApprovalPaths.codexHooks, event: "PermissionRequest")
                 .contains(where: isOurs)
-        case .gemini:
-            return entries(in: ApprovalPaths.geminiSettings, event: "BeforeTool")
-                .contains(where: isOurs)
         }
     }
 
@@ -71,7 +67,7 @@ enum ApprovalHookBridge {
         switch agent {
         case .zcode:
             command = scriptPath
-        case .claude, .codex, .gemini:
+        case .claude, .codex:
             command = "\(scriptPath) \(agent.scriptFormat)"
         }
 
@@ -85,26 +81,12 @@ enum ApprovalHookBridge {
                 "args": [agent.scriptFormat],
                 "timeoutMs": zcodeHookTimeoutMs,
             ]
-        case .claude:
-            // Claude Code 的 timeout 单位是秒
+        case .claude, .codex:
+            // Claude Code / Codex 的 timeout 单位是秒
             handler = [
                 "type": "command",
                 "command": command,
                 "timeout": shellHookTimeoutSec,
-            ]
-        case .codex:
-            // Codex 的 timeout 单位也是秒
-            handler = [
-                "type": "command",
-                "command": command,
-                "timeout": shellHookTimeoutSec,
-            ]
-        case .gemini:
-            // Gemini CLI 的 timeout 单位是毫秒
-            handler = [
-                "type": "command",
-                "command": command,
-                "timeout": geminiHookTimeoutMs,
             ]
         }
 
@@ -196,7 +178,7 @@ enum ApprovalHookBridge {
 
     // MARK: 脚本正文
     //
-    // - 第一个参数决定输出格式：zcode / claude / codex / gemini
+    // - 第一个参数决定输出格式：zcode / claude / codex
     //   · zcode → PreToolUse（ZCode 与 Claude Code 同款）：
     //       {"hookSpecificOutput":{"hookEventName":"PreToolUse",
     //        "permissionDecision":"allow"|"deny","permissionDecisionReason":"…"}}
@@ -204,8 +186,8 @@ enum ApprovalHookBridge {
     //   · codex → PermissionRequest：
     //       {"hookSpecificOutput":{"hookEventName":"PermissionRequest",
     //        "decision":{"behavior":"allow"|"deny","message":"…"}}}
-    //   · gemini → BeforeTool（顶层字段，没有 hookSpecificOutput）：
-    //       {"decision":"allow"} 或 {"decision":"deny","reason":"…"}
+    // - **提问场景**（AskUserQuestion）：脚本把题目和选项送去岛上，用户选完
+    //   再把答案通过 `updatedInput` 写回工具入参（ZCode / Claude Code 都支持）。
     // - 读 stdin 的 hook JSON → 汇总成一行摘要 → POST 到 Islet
     // - 只读命令直接放行，不打扰用户（各家工具都会对每次工具调用触发 hook）
     // - Islet 不在 / 没开 / 任何异常：**什么都不输出、exit 0**，
@@ -213,13 +195,16 @@ enum ApprovalHookBridge {
     //   不是 fail-open 到放行）
     private static let script = #"""
 #!/usr/bin/env python3
-"""Islet ← AI coding agent hook bridge (ZCode / Claude Code / Codex CLI / Gemini CLI).
+"""Islet ← AI coding agent hook bridge (ZCode / Claude Code / Codex CLI).
 
-Usage: islet-hook [zcode|claude|codex|gemini]
+Usage: islet-hook [zcode|claude|codex]
 
 Reads the hook JSON on stdin, asks Islet's local approval service, and prints
 the decision in the matching format. If Islet is not running, prints nothing
 and exits 0 so the harness falls back to its own permission prompt.
+
+Also handles AskUserQuestion: the questions go to the island, and the chosen
+answers are written back into the tool input via `updatedInput`.
 
 Local only: 127.0.0.1 + token from ~/.islet/approval.json (0600).
 """
@@ -238,7 +223,6 @@ AGENT_NAMES = {
     "zcode": "ZCode",
     "claude": "Claude Code",
     "codex": "Codex CLI",
-    "gemini": "Gemini CLI",
 }
 
 # 每次工具调用都会触发 hook，纯只读命令不该打扰用户：直接放行。
@@ -255,6 +239,7 @@ READ_ONLY_BASH = re.compile(
 )
 
 SHELL_TOOLS = ("Bash", "run_shell_command", "shell", "BashOutput")
+QUESTION_TOOLS = ("AskUserQuestion", "ask_user", "request_user_input")
 
 
 def summarize(tool, tool_input):
@@ -269,20 +254,52 @@ def summarize(tool, tool_input):
     return json.dumps(tool_input, ensure_ascii=False)[:400]
 
 
-def emit(decision, reason):
+def extract_questions(tool_input):
+    """把工具入参里的选择题拆成统一结构（题目 + 选项 + 能否多选）。
+
+    ZCode / Claude Code 的 AskUserQuestion：
+        questions: [{question, header, options: [{label, description?, value?}], multiSelect}]
+    返回 (原始 questions 数组, 归一化后的列表)。原始数组要原样回填给工具。
+    """
+    if not isinstance(tool_input, dict):
+        return ([], [])
+    raw = tool_input.get("questions")
+    if not isinstance(raw, list) or not raw:
+        return ([], [])
+
+    normalized = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        question = str(item.get("question") or item.get("prompt") or "")
+        if not question:
+            continue
+        options = []
+        for option in item.get("options") or []:
+            if not isinstance(option, dict):
+                continue
+            label = str(option.get("label") or option.get("value") or "")
+            if not label:
+                continue
+            options.append({
+                "value": str(option.get("value") or label),
+                "label": label,
+                "description": str(option.get("description")) if option.get("description") else None,
+            })
+        if not options:
+            continue
+        normalized.append({
+            "question": question,
+            "header": str(item.get("header")) if item.get("header") else None,
+            "options": options,
+            "multiSelect": bool(item.get("multiSelect")),
+        })
+    return (raw, normalized)
+
+
+def emit(decision, reason, updated_input=None):
     """把结论按各家 harness 的格式打印出来。"""
     allow = decision == "allow"
-
-    if FORMAT == "gemini":
-        # Gemini CLI：顶层字段，没有 hookSpecificOutput。
-        if allow:
-            print(json.dumps({"decision": "allow"}))
-        else:
-            print(json.dumps({
-                "decision": "deny",
-                "reason": reason or "Denied in Islet",
-            }))
-        sys.exit(0)
 
     if FORMAT == "codex":
         # Codex CLI：PermissionRequest 事件，decision.behavior = allow / deny。
@@ -305,15 +322,18 @@ def emit(decision, reason):
 
     # ZCode / Claude Code：PreToolUse，permissionDecision = allow / deny。
     # Claude Code 规定 deny 必须带 reason；ZCode 允许空串。
-    print(json.dumps({
+    payload = {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "allow" if allow else "deny",
             "permissionDecisionReason": reason or "",
         }
-    }))
+    }
+    if updated_input is not None:
+        # 提问场景：把答案写回工具入参，工具就不会再弹自己的选择框。
+        payload["hookSpecificOutput"]["updatedInput"] = updated_input
+    print(json.dumps(payload))
     sys.exit(0)
-
 
 
 def main():
@@ -333,6 +353,11 @@ def main():
         command = str(tool_input.get("command", ""))
         if READ_ONLY_BASH.match(command):
             emit("allow", "Read-only command")
+
+    raw_questions = []
+    questions = []
+    if tool in QUESTION_TOOLS:
+        (raw_questions, questions) = extract_questions(tool_input)
 
     try:
         with open(DISCOVERY, "r", encoding="utf-8") as handle:
@@ -362,6 +387,8 @@ def main():
         "detail": summarize(tool, tool_input),
         "risk": str(event.get("riskLevel") or event.get("risk_level") or ""),
     }
+    if questions:
+        payload["questions"] = questions
 
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = (
@@ -397,10 +424,19 @@ def main():
     except Exception:
         sys.exit(0)
 
-    if answer.get("decision") == "allow":
-        emit("allow", answer.get("reason") or "Approved in Islet")
-    else:
+    if answer.get("decision") != "allow":
         emit("deny", answer.get("reason") or "Denied in Islet")
+
+    # 提问场景：把答案写回工具入参
+    if questions:
+        answers = answer.get("answers")
+        if not isinstance(answers, dict) or not answers:
+            # 没答案（超时/拒答）：当成拒绝，别让工具拿着空答案去执行。
+            emit("deny", answer.get("reason") or "No answer given in Islet")
+        updated = {"questions": raw_questions, "answers": answers}
+        emit("allow", answer.get("reason") or "Answered in Islet", updated)
+
+    emit("allow", answer.get("reason") or "Approved in Islet")
 
 
 if __name__ == "__main__":

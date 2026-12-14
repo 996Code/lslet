@@ -5,6 +5,11 @@
 //  审批队列的唯一数据源：收请求 → 上岛 → 等用户点 → 回传。
 //  超时默认拒绝（安全侧）；「总是允许」按项目 + 工具记忆，命中后不再上岛。
 //
+//  两种请求共用一条链路：
+//  - **授权类**：AI 要执行敏感操作 → 岛上 ✓/✗ → allow/deny 给 hook
+//  - **提问类**：AI 反过来问用户（AskUserQuestion）→ 岛上列选项（单选/多选）
+//    → 答案回填进工具入参（hook 的 updatedInput）
+//
 
 import Defaults
 import Foundation
@@ -24,11 +29,18 @@ final class ApprovalHub: ObservableObject {
     @Published private(set) var tick: Int = 0
     /// 最近一次结论（设置页显示「上次：允许」这类反馈）
     @Published private(set) var lastResolution: String?
+    /// 提问的当前进度（题号 / 每题选了什么）
+    @Published private(set) var questionProgress: [String: ApprovalQuestionProgress] = [:]
 
     private var continuations: [String: CheckedContinuation<ApprovalDecision, Never>] = [:]
     private var timeoutTasks: [String: Task<Void, Never>] = [:]
     private var ticker: Timer?
     private var server: ApprovalServer?
+
+    /// 提问卡比普通卡高得多：到岛/离岛都要让窗口跟着长一截（收起态）。
+    private func notifyWindowResize() {
+        NotificationCenter.default.post(name: Notification.Name.expandedSizeChanged, object: nil)
+    }
 
     private init() {}
 
@@ -84,6 +96,17 @@ final class ApprovalHub: ObservableObject {
         let tool = (payload.tool?.isEmpty == false) ? payload.tool! : "Tool"
         let agent = payload.agent ?? "AI"
 
+        // 提问类：走另一条路（选完把答案回填，不是 allow/deny）
+        if let questions = payload.questions, !questions.isEmpty {
+            return await submitQuestion(
+                payload: payload,
+                project: project,
+                tool: tool,
+                agent: agent,
+                questions: questions
+            )
+        }
+
         // 记忆规则先命中：不打扰用户，直接放行
         if isAlwaysAllowed(project: project, agent: agent, tool: tool) {
             return ApprovalDecision(
@@ -101,7 +124,8 @@ final class ApprovalHub: ObservableObject {
             detail: payload.detail ?? "",
             risk: payload.risk?.isEmpty == false ? payload.risk : nil,
             receivedAt: Date(),
-            deadline: Date().addingTimeInterval(Self.decisionTimeout)
+            deadline: Date().addingTimeInterval(Self.decisionTimeout),
+            questions: nil
         )
 
         return await withCheckedContinuation { continuation in
@@ -118,6 +142,159 @@ final class ApprovalHub: ObservableObject {
                 )
             }
         }
+    }
+
+    // MARK: 提问
+
+    /// 提问：把题目挂上岛，等用户选完（或超时）。
+    private func submitQuestion(
+        payload: ApprovalPayload,
+        project: String,
+        tool: String,
+        agent: String,
+        questions: [ApprovalQuestion]
+    ) async -> ApprovalDecision {
+        let requestId = payload.id?.isEmpty == false ? payload.id! : UUID().uuidString
+        let request = ApprovalRequest(
+            id: requestId,
+            agent: agent,
+            project: project,
+            tool: tool,
+            detail: questions.first?.question ?? "",
+            risk: nil,
+            receivedAt: Date(),
+            deadline: Date().addingTimeInterval(Self.decisionTimeout),
+            questions: questions
+        )
+
+        return await withCheckedContinuation { continuation in
+            continuations[requestId] = continuation
+            pending.append(request)
+            questionProgress[requestId] = ApprovalQuestionProgress(requestId: requestId)
+            timeoutTasks[requestId] = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(Self.decisionTimeout * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                self?.resolveQuestion(id: requestId, answers: [:])
+            }
+            notifyWindowResize()
+        }
+    }
+
+    /// 选中/取消一个选项（单选时覆盖，多选时切换）。
+    func toggleSelection(requestId: String, questionIndex: Int, optionValue: String) {
+        guard var progress = questionProgress[requestId],
+              let request = pending.first(where: { $0.id == requestId }),
+              let question = request.questions?.safe(questionIndex)
+        else { return }
+
+        if question.multiSelect {
+            var picked = progress.selected(in: questionIndex)
+            if picked.contains(optionValue) {
+                picked.remove(optionValue)
+            } else {
+                picked.insert(optionValue)
+            }
+            progress.selections[questionIndex] = picked
+        } else {
+            progress.selections[questionIndex] = [optionValue]
+        }
+        questionProgress[requestId] = progress
+    }
+
+    /// 当前该答第几题。
+    func currentQuestionIndex(for request: ApprovalRequest) -> Int {
+        questionProgress[request.id]?.questionIndex ?? 0
+    }
+
+    /// 当前题（岛上一题一题地问；多选题时一次只摆一题）。
+    func currentQuestion(for request: ApprovalRequest) -> (index: Int, question: ApprovalQuestion)? {
+        guard let questions = request.questions, !questions.isEmpty else { return nil }
+        let index = min(currentQuestionIndex(for: request), questions.count - 1)
+        guard let question = questions.safe(index) else { return nil }
+        return (index, question)
+    }
+
+    /// 还有没有下一题。
+    func hasMoreQuestions(_ request: ApprovalRequest) -> Bool {
+        guard let questions = request.questions else { return false }
+        return currentQuestionIndex(for: request) + 1 < questions.count
+    }
+
+    /// ✓：还有下一题就翻页，最后一题才提交。
+    func advanceOrSubmit(requestId: String) {
+        guard let request = pending.first(where: { $0.id == requestId }) else { return }
+        if hasMoreQuestions(request) {
+            var progress = questionProgress[requestId] ?? ApprovalQuestionProgress(requestId: requestId)
+            progress.questionIndex += 1
+            questionProgress[requestId] = progress
+            return
+        }
+        resolveQuestion(id: requestId, answers: answerMap(for: request))
+    }
+
+    /// ✗：拒答。工具那边看到的是「被拒绝」而不是一个空答案。
+    func denyQuestion(requestId: String) {
+        guard let continuation = continuations.removeValue(forKey: requestId) else { return }
+        timeoutTasks.removeValue(forKey: requestId)?.cancel()
+        let request = pending.first(where: { $0.id == requestId })
+        pending.removeAll { $0.id == requestId }
+        questionProgress.removeValue(forKey: requestId)
+        notifyWindowResize()
+        lastResolution = "\(request?.agent ?? "AI") · \(request?.tool ?? "AskUserQuestion") — Denied"
+        continuation.resume(returning: ApprovalDecision(
+            allow: false,
+            reason: "Question denied in Islet",
+            remember: false,
+            answers: nil
+        ))
+    }
+
+    /// 答完所有题 → 回填答案给 hook。
+    func resolveQuestion(id: String, answers: [String: String]) {
+        guard let continuation = continuations.removeValue(forKey: id) else { return }
+        timeoutTasks.removeValue(forKey: id)?.cancel()
+
+        let request = pending.first(where: { $0.id == id })
+        pending.removeAll { $0.id == id }
+        questionProgress.removeValue(forKey: id)
+        notifyWindowResize()
+
+        let summary = answers.isEmpty ? "No answer" : "Answered"
+        lastResolution = "\(request?.agent ?? "AI") · \(request?.tool ?? "AskUserQuestion") — \(summary)"
+
+        continuation.resume(returning: ApprovalDecision(
+            allow: true,
+            reason: answers.isEmpty ? "No answer given" : "Answered in Islet",
+            remember: false,
+            answers: answers
+        ))
+    }
+
+    /// 当前题的选项与用户的选择（供卡片渲染）。
+    func selections(for request: ApprovalRequest) -> [Int: Set<String>] {
+        questionProgress[request.id]?.selections ?? [:]
+    }
+
+    /// 把选择汇总成 hook 要的格式：**题干 → 选中的标签**（多选用 ", " 连起来）。
+    ///
+    /// 键是题干原文，不是下标——ZCode 与 Claude Code 的 `answers` 字典
+    /// 都以问题文本为键（Claude Code 文档明确写「Maps question text to the
+    /// selected option label」，ZCode 的 schema 同样是 keyed by question text）。
+    func answerMap(for request: ApprovalRequest) -> [String: String] {
+        guard let questions = request.questions else { return [:] }
+        let picked = questionProgress[request.id]?.selections ?? [:]
+        var result: [String: String] = [:]
+        for (index, question) in questions.enumerated() {
+            let values = picked[index] ?? []
+            guard !values.isEmpty else { continue }
+            let labels = question.options
+                .filter { values.contains($0.value) }
+                .map { $0.label }
+                .sorted()
+            guard !labels.isEmpty else { continue }
+            result[question.question] = labels.joined(separator: ", ")
+        }
+        return result
     }
 
     // MARK: 决定
@@ -139,6 +316,7 @@ final class ApprovalHub: ObservableObject {
         }
 
         pending.removeAll { $0.id == id }
+        questionProgress.removeValue(forKey: id)
         if allow, remember {
             addAlwaysAllowed(project: request.project, agent: request.agent, tool: request.tool)
         }
@@ -206,5 +384,12 @@ final class ApprovalHub: ObservableObject {
         }
         RunLoop.main.add(timer, forMode: .common)
         ticker = timer
+    }
+}
+
+extension Array {
+    /// 安全取下标（越界返回 nil，而不是崩）。
+    fileprivate func safe(_ index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }
