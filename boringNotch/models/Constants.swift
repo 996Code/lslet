@@ -128,7 +128,7 @@ enum CardStyle: String, CaseIterable, Identifiable, Defaults.Serializable {
 
 extension Defaults.Keys {
     // MARK: General
-    static let menubarIcon = Key<Bool>("menubarIcon", default: true)
+    static let menubarIcon = Key<Bool>("menubarIcon", default: false)
     static let showOnAllDisplays = Key<Bool>("showOnAllDisplays", default: false)
     static let automaticallySwitchDisplay = Key<Bool>("automaticallySwitchDisplay", default: true)
     
@@ -164,9 +164,16 @@ extension Defaults.Keys {
     static let widgetBarShowIdleFace = Key<Bool>("widgetBarShowIdleFace", default: true)
 
     // MARK: 快捷启动（对标 Nook X 组件）
-    static let enableQuickLaunch = Key<Bool>("enableQuickLaunch", default: false)
+    static let enableQuickLaunch = Key<Bool>("enableQuickLaunch", default: true)
     /// 钉住的应用（bundle ID，顺序即显示顺序）
-    static let quickLaunchApps = Key<[String]>("quickLaunchApps", default: [])
+    // 默认钉住本机系统应用（2026-12-15 以用户本机配置烘焙），新装开箱即有快捷启动
+    static let quickLaunchApps = Key<[String]>("quickLaunchApps", default: [
+        "com.apple.calculator", "com.apple.TextEdit", "com.apple.Notes",
+        "com.apple.freeform", "com.apple.Photos", "com.apple.chess",
+        "com.apple.stocks", "com.apple.weather", "com.apple.Dictionary",
+        "com.apple.exposelauncher", "com.oray.sunlogin.macclient",
+        "com.apple.Stickies", "com.apple.findmy", "com.apple.Magnifier",
+    ])
     //static let openLastTabByDefault = Key<Bool>("openLastTabByDefault", default: false)
     static let showOnLockScreen = Key<Bool>("showOnLockScreen", default: false)
     static let hideFromScreenRecording = Key<Bool>("hideFromScreenRecording", default: false)
@@ -178,7 +185,7 @@ extension Defaults.Keys {
     static let enableShadow = Key<Bool>("enableShadow", default: true)
     static let cornerRadiusScaling = Key<Bool>("cornerRadiusScaling", default: true)
 
-    static let showCalendar = Key<Bool>("showCalendar", default: false)
+    static let showCalendar = Key<Bool>("showCalendar", default: true)
     static let hideCompletedReminders = Key<Bool>("hideCompletedReminders", default: true)
     static let sliderColor = Key<SliderColorEnum>(
         "sliderUseAlbumArtColor",
@@ -199,7 +206,7 @@ extension Defaults.Keys {
     static let waitInterval = Key<Double>("waitInterval", default: 3)
     /// 「显示音乐」总闸：展开音乐卡 + 收起实时活动 + 组件条音乐槽。
     /// 历史上由 coordinator 的 @AppStorage 写同名键，这里注册同一键名共用存储
-    static let musicLiveActivityEnabled = Key<Bool>("musicLiveActivityEnabled", default: true)
+    static let musicLiveActivityEnabled = Key<Bool>("musicLiveActivityEnabled", default: false)
     static let enableLyrics = Key<Bool>("enableLyrics", default: false)
     static let musicControlSlots = Key<[MusicControlButton]>(
         "musicControlSlots",
@@ -252,10 +259,15 @@ extension Defaults.Keys {
     // MARK: 设备卡片
     static let enableDeviceCard = Key<Bool>("enableDeviceCard", default: true)
 
-    /// 看板卡片显示顺序（拖拽调整，空 = 默认顺序）
-    static let dashboardCardOrder = Key<[String]>("dashboardCardOrder", default: [])
-    /// 看板卡片宽度格数（1~4 格，缺省 2 格）
-    static let dashboardCardSpans = Key<[String: Int]>("dashboardCardSpans", default: [:])
+    /// 看板卡片显示顺序（拖拽调整）。默认 = 设备/日历/天气/番茄钟 各 1 格
+    /// 排满一行（2026-12-15 用户定稿的默认刘海配置）
+    static let dashboardCardOrder = Key<[String]>(
+        "dashboardCardOrder",
+        default: ["device", "calendar", "weather", "music"])
+    /// 看板卡片宽度格数（1~4 格）；默认四卡全部 1 格
+    static let dashboardCardSpans = Key<[String: Int]>(
+        "dashboardCardSpans",
+        default: ["device": 1, "calendar": 1, "weather": 1, "pomodoro": 1, "music": 1])
     /// 收起条时钟旁的小图标序列（表情/小猫/小狗/小兔/熊猫，可多选）
     /// 收起条空闲占位的样式（音乐 logo 的空闲替身）
     /// 看板行高（90~130，滑条边界即高度上限）
@@ -263,9 +275,13 @@ extension Defaults.Keys {
     // MARK: 通知未读（Dock 角标）
 
     /// 是否在岛上显示未读提醒（关掉则完全不请求辅助功能权限）
-    static let notificationsOnIsland = Key<Bool>("notificationsOnIsland", default: false)
+    static let notificationsOnIsland = Key<Bool>("notificationsOnIsland", default: true)
     /// 未读白名单（空 = 全部 App 都显示）
-    static let notificationAppWhitelist = Key<[String]>("notificationAppWhitelist", default: [])
+    // 默认白名单为用户本机配置烘焙（国内常用 IM）
+    static let notificationAppWhitelist = Key<[String]>("notificationAppWhitelist", default: [
+        "com.tencent.xinWeChat", "com.tencent.qq",
+        "com.electron.lark", "com.electron.lark.helper",
+    ])
     /// 已见过的带角标 App（bundleID 注册表，只增不减）：设置页「监听的应用」
     /// 固定列表用——取消勾选的 App 行必须还在，否则勾不回来
     static let notificationKnownApps = Key<[String]>("notificationKnownApps", default: [])
@@ -273,7 +289,7 @@ extension Defaults.Keys {
     // MARK: AI 审批（AI 编码工具的权限弹窗上岛）
 
     /// 总开关：关掉则完全不启动本地审批服务，hook 脚本自动回落终端弹窗
-    static let aiApprovalsEnabled = Key<Bool>("aiApprovalsEnabled", default: false)
+    static let aiApprovalsEnabled = Key<Bool>("aiApprovalsEnabled", default: true)
     /// 「总是允许」规则（"项目路径|工具名"；命中后不再打扰，直接放行）
     static let aiApprovalAlwaysAllow = Key<[String]>("aiApprovalAlwaysAllow", default: [])
 
@@ -281,7 +297,11 @@ extension Defaults.Keys {
     /// 哪些组件分组启用（key = WidgetGroupID.rawValue）
     static let widgetGroupsEnabled = Key<[String: Bool]>("widgetGroupsEnabled", default: [:])
     /// 每个分组勾选了哪些指标（key = WidgetGroupID.rawValue，value = 指标 id 数组）
-    static let widgetGroupMetrics = Key<[String: [String]]>("widgetGroupMetrics", default: [:])
+    // 各卡读数默认配置（用户本机烘焙：设备四项 / 天气四项）
+    static let widgetGroupMetrics = Key<[String: [String]]>("widgetGroupMetrics", default: [
+        "device": ["cpu", "gpu", "memory", "battery"],
+        "weather": ["temperature", "apparent", "humidity", "precipitation"],
+    ])
 
     // MARK: 岛行为
     /// 健康提醒 / 番茄钟事件在岛上展开显示（全屏隐藏已是固定行为，无需开关）
@@ -317,9 +337,9 @@ extension Defaults.Keys {
     static let frontAppUsageDate = Key<String>("frontAppUsageDate", default: "")
 
     // MARK: Health reminders
-    static let enableWaterReminder = Key<Bool>("enableWaterReminder", default: false)
-    static let waterReminderInterval = Key<Int>("waterReminderInterval", default: 45)
-    static let enableStretchReminder = Key<Bool>("enableStretchReminder", default: false)
+    static let enableWaterReminder = Key<Bool>("enableWaterReminder", default: true)
+    static let waterReminderInterval = Key<Int>("waterReminderInterval", default: 30)
+    static let enableStretchReminder = Key<Bool>("enableStretchReminder", default: true)
     static let stretchReminderInterval = Key<Int>("stretchReminderInterval", default: 60)
     
     // MARK: Battery
@@ -358,7 +378,7 @@ extension Defaults.Keys {
     static let hideNotchOption = Key<HideNotchOption>("hideNotchOption", default: .nowPlayingOnly)
     
     // MARK: Media Controller
-    static let mediaController = Key<MediaControllerType>("mediaController", default: defaultMediaController)
+    static let mediaController = Key<MediaControllerType>("mediaController", default: .nowPlaying)
     
     // MARK: Advanced Settings
     static let useCustomAccentColor = Key<Bool>("useCustomAccentColor", default: false)
